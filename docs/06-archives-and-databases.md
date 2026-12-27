@@ -106,6 +106,37 @@ The scan inventory and registry are checked separately. Carry a material disagre
 the findings, the log and the affected link. An entry marked `conflict` in the inventory alone
 does not remove a registry link from the count.
 
+## Check a numbered column
+
+Copy the printed numbers in page order, one per entry. Keep each year, section and
+numbering column separate. Include repetitions. Put `null` for an illegible number.
+For a partial run, name the actual range checked. Only include a reported total
+when it covers that same range. Use the book to set the bounds.
+For a mark like `8a`, keep the exact spelling in the transcription and put `null`
+in the number list. Check irregular numbering by eye.
+
+Save one series as `numbers.json`. This example uses five lines of a fictional register.
+
+```json
+{"first": 7, "last": 11, "numbers": [7, 8, 8, 9, 11], "total": 5}
+```
+
+Run `python3 tools/check_scans.py --numbers numbers.json`. The count agrees, but rows
+2 and 3 both say 8 and there is no 10. Row positions start at 1. Missing ranges
+include both endpoints. Numbers and bounds are positive integers. The optional total
+can be zero. Omit `total` when unknown. This leaves `matches_total` unknown.
+Every specified range expects at least one entry, so an empty list always needs review.
+Record a genuinely empty section in the log. Save the file as UTF-8 JSON.
+Run a separate command for each column. Use each option only once.
+
+Exit code 1 asks for review. Look at the original rows and their neighbours.
+Two labels can belong to one event, and two people can share one label.
+Keep both transcriptions. Record the evidence for any proposed correction separately.
+Exit code 0 means only that this sequence and any supplied count agree.
+It cannot rule out a missing page, a repeated event or a wrongly chosen range.
+Exit code 2 means the input or command could not be read.
+This check runs separately from the image and history checks.
+
 ## Check the route before ordering
 
 For example, the [Sverdlovsk archive's rules](https://gaso-ural.ru/uslugi/platnye/) describe a request

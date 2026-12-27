@@ -275,5 +275,106 @@ class ScanHistory(unittest.TestCase):
         self.kept()
 
 
+class Numbering(unittest.TestCase):
+    def run_numbers(self, text, *extra):
+        with TemporaryDirectory() as td:
+            (Path(td) / "list.json").write_text(text, encoding="utf-8")
+            return subprocess.run([sys.executable, str(ROOT / "tools/check_scans.py"),
+                                   "--numbers", "list.json", *extra], cwd=td, capture_output=True, text=True)
+
+    def test_two_errors_can_leave_a_correct_total(self):
+        data = dict(first=7, last=11, numbers=[7, 8, 8, 9, 11], total=5)
+        result = self.run_numbers(json.dumps(data))
+        self.assertEqual(result.returncode, 1)
+        report = json.loads(result.stdout)
+        self.assertIs(report["matches_total"], True)
+        self.assertEqual(report["repeats"], [{"number": 8, "rows": [2, 3]}])
+        self.assertEqual(report["missing_ranges"], [[10, 10]])
+
+    def test_partial_year_is_its_own_range(self):
+        result = self.run_numbers('{"first":7,"last":8,"numbers":[7,8]}')
+        self.assertEqual(result.returncode, 0)
+        self.assertIsNone(json.loads(result.stdout)["matches_total"])
+
+    def test_correct_sequence_but_wrong_reported_count(self):
+        status = check_scans.numbering(dict(first=1, last=1, numbers=[1], total=2))
+        self.assertTrue(status["review"])
+        self.assertFalse(status["matches_total"])
+
+    def test_unclear_label_does_not_fill_a_gap(self):
+        data = dict(first=2, last=8, numbers=[1, 4, None, 6, 9])
+        before = deepcopy(data)
+        status = check_scans.numbering(data)
+        self.assertEqual(status["missing_ranges"], [[2, 3], [5, 5], [7, 8]])
+        self.assertEqual(status["outside_rows"], [1, 5])
+        self.assertEqual(status["unread_rows"], [3])
+        self.assertEqual(data, before)
+
+    def test_transposition_or_renumbering(self):
+        status = check_scans.numbering(dict(first=1, last=4, numbers=[1, 3, None, 2, 4]))
+        self.assertTrue(status["review"])
+        self.assertEqual(status["missing_ranges"], [])
+        self.assertEqual(status["backwards_at"], [4])
+        self.assertEqual(check_scans.numbering(dict(first=1, last=2, numbers=[2, 1]))["backwards_at"], [2])
+
+    def test_empty_column_and_large_gap_stay_compact(self):
+        for values, expected in (([], [[1, 10**12]]), ([1, 10**12], [[2, 10**12 - 1]])):
+            self.assertEqual(check_scans.numbering(dict(first=1, last=10**12, numbers=values))["missing_ranges"],
+                             expected)
+
+    def test_bad_shapes_are_not_a_clean_check(self):
+        good = dict(first=1, last=3, numbers=[1, 2, 3])
+        for bad in [None, {}, [], dict(first=1, last=3), dict(first=True), dict(first=0),
+                    dict(first=4), dict(last=2.5), dict(numbers="123"), dict(numbers=[False]),
+                    dict(numbers=[1, "2"]), dict(numbers=[0]), dict(total=None), dict(total=-1),
+                    dict(total=True), dict(extra="private")]:
+            value = {**good, **bad} if isinstance(bad, dict) and len(bad) == 1 else bad
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                check_scans.numbering(value)
+
+    def test_no_output_from_private_fields_or_duplicate_keys(self):
+        for text in ('{"first":1,"last":1,"numbers":["private"]}',
+                     '{"first":1,"last":1,"numbers":["private"],"numbers":[1]}'):
+            result = self.run_numbers(text)
+            self.assertEqual(result.returncode, 2)
+            self.assertNotIn("private", result.stdout + result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+
+    def test_cannot_skip_manifest_by_adding_numbers(self):
+        for extra in (("manifest.json",), ("--root", "."), ("--before", "previous.json")):
+            self.assertEqual(self.run_numbers('{"first":1,"last":1,"numbers":[1]}', *extra).returncode, 2)
+
+    def test_utf8_signature_and_invalid_total(self):
+        good = '{"first":1,"last":1,"numbers":[1]}'
+        self.assertEqual(self.run_numbers("\ufeff" + good).returncode, 0)
+        bad = self.run_numbers(good[:-1] + ',"total":null}')
+        self.assertEqual(bad.returncode, 2)
+        self.assertIn("omit total", bad.stderr)
+
+    def test_numbering_file_cannot_silently_replace_another(self):
+        good = '{"first":1,"last":1,"numbers":[1]}'
+        for extra in (("--numbers", "list.json"), ("--numbers=list.json",)):
+            result = self.run_numbers(good, *extra)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("only once", result.stderr)
+
+    def test_no_double_input_or_output_path(self):
+        for script, flag, args in (
+                ("check_scans", "--before", ["scan.json"]),
+                ("check_scans", "--root", ["scan.json"]),
+                ("validate_method", "--before", ["--registry", "current.json"]),
+                ("validate_method", "--registry", []),
+                ("check_tree", "--root", ["tree.json"]),
+                ("check_tree", "--html", ["tree.json"])):
+            with self.subTest(script=script, flag=flag), TemporaryDirectory() as temp:
+                result = subprocess.run(
+                    [sys.executable, str(ROOT / "tools" / (script + ".py")), *args, flag, "private", flag + "=other"],
+                    cwd=temp, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("only once", result.stderr)
+                self.assertNotIn("private", result.stderr + result.stdout)
+                self.assertEqual(list(Path(temp).iterdir()), [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check a private scan manifest against local files. Never download a missing image.
 
-With --before, also compare it with the previous manifest: an image, place or first reading must not change silently.
+With --before, compare with a previous manifest. Use --numbers separately to check one numbered column.
 """
 import argparse
 from hashlib import sha256
@@ -12,9 +12,9 @@ import sys
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from check_tree import loads_unique
+    from check_tree import SingleInput, loads_unique
 else:
-    from .check_tree import loads_unique
+    from .check_tree import SingleInput, loads_unique
 
 
 def nonempty(value):
@@ -240,12 +240,70 @@ def report(data):
     }
 
 
+def numbering(data):
+    """Check one uninterrupted sequence in page order. A matching total can hide two errors."""
+    if not isinstance(data, dict) or not {"first", "last", "numbers"} <= data.keys() <= {
+            "first", "last", "numbers", "total"}:
+        raise ValueError("expected first, last, numbers and optional total")
+    first, last, numbers = data["first"], data["last"], data["numbers"]
+    if not isinstance(numbers, list) or any(type(n) is not int or n < 1 for n in (first, last)) or first > last:
+        raise ValueError("expected a list and a positive range")
+    if "total" in data and (type(data["total"]) is not int or data["total"] < 0):
+        raise ValueError("omit total when unknown or give a nonnegative integer")
+    rows, unknown, outside, backwards = {}, [], [], []
+    previous = None
+    for pos, n in enumerate(numbers, 1):
+        if n is None:
+            unknown.append(pos)
+            continue
+        if type(n) is not int or n < 1:
+            raise ValueError("expected positive integers or null")
+        if not first <= n <= last:
+            outside.append(pos)
+        if previous is not None and n < previous:
+            backwards.append(pos)
+        previous = n
+        rows.setdefault(n, []).append(pos)
+
+    # Walk the labels that actually occur. A misread last number must not allocate a huge range.
+    gaps, start = [], first
+    for n in sorted(n for n in rows if first <= n <= last):
+        if n > start:
+            gaps.append([start, n - 1])
+        start = n + 1
+    if start <= last:
+        gaps.append([start, last])
+    repeats = [{"number": n, "rows": hits} for n, hits in rows.items() if len(hits) > 1]
+    matches = len(numbers) == data["total"] if "total" in data else None
+    return {
+        "rows": len(numbers), "matches_total": matches, "missing_ranges": gaps, "repeats": repeats,
+        "unread_rows": unknown, "outside_rows": outside, "backwards_at": backwards,
+        "review": bool(gaps or repeats or unknown or outside or backwards or matches is False),
+    }
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("manifest", type=Path)
-    parser.add_argument("--root", type=Path, help="image directory, defaults to the manifest directory")
-    parser.add_argument("--before", type=Path, help="previous manifest, its images are not needed")
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("manifest", type=Path, nargs="?")
+    inputs.add_argument("--numbers", type=Path, action=SingleInput, help="one numbered column in book order, in a separate JSON file")
+    parser.add_argument("--root", type=Path, action=SingleInput, help="image directory, defaults to the manifest directory")
+    parser.add_argument("--before", type=Path, action=SingleInput, help="previous manifest, its images are not needed")
     args = parser.parse_args(argv)
+    if args.numbers:
+        if args.before or args.root:
+            parser.error("--before and --root require a scan manifest")
+        try:
+            column = loads_unique(args.numbers.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError, RecursionError):
+            parser.error("cannot read the numbering file as UTF-8 JSON with unique keys")
+        try:
+            result = numbering(column)
+        except ValueError as error:
+            # Only numbering's fixed messages are safe to print. JSON errors may contain private data.
+            parser.error(str(error))
+        print(json.dumps(result))
+        return int(result["review"])
     try:
         data = loads_unique(args.manifest.read_text(encoding="utf-8"))
         errors = check(data, args.root or args.manifest.parent)

@@ -140,7 +140,8 @@ but only one ancestor has a continuous cited path from the root. The middle link
 account. Removing it from the calculation disconnects two ancestors. No person is deleted.
 
 - `validate_method.py` checks the fields, both ends of each cited relation, and the journal.
-  Pass every linked findings file with its own `--findings`. Add `--before old.json` to see changes.
+  Pass every linked findings file with its own `--findings` and each log with its own `--log`.
+  Give one registry per run. Add `--before old.json` once to compare with the last accepted version.
   `source_checks.not_crosschecked` counts citations that still require an external or paper check.
   Supply the original log before its corrections. Check `journal_checks.supplied` and
   `direct_origins_unlogged`. In the example the home certificate has no journal row.
@@ -166,6 +167,8 @@ account. Removing it from the calculation disconnects two ancestors. No person i
   and run `python3 tools/check_scans.py path/to/manifest.json`. On each revision add
   `--before path/to/previous-manifest.json` to detect replaced images and lost readings.
   Review scan disagreements against the registry yourself. The two checks run separately.
+  For a numbered register, [check each column in order](docs/06-archives-and-databases.md#check-a-numbered-column).
+  A repeated number and a skipped number can leave the total unchanged.
   The example contains no archive images.
 
 > **Did a step fail, or did you find a better one?** Ask your agent:

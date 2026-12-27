@@ -130,6 +130,14 @@ def sex_of(person, relation=None):
     return known or {"mother": "F", "father": "M"}.get((relation or {}).get("role"), "U")
 
 
+class SingleInput(argparse.Action):
+    """Repeated options silently discard the earlier value under argparse's default action."""
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest, None) is not None:
+            raise argparse.ArgumentError(self, "use this option only once")
+        setattr(namespace, self.dest, values)
+
+
 def loads_unique(text):
     """json.loads, but a key written twice in one object is an error: json.loads would silently drop the first block.
     The message names no key, because a key can be the name of a person."""
@@ -1090,8 +1098,8 @@ def page(tree, lang):
 def main(argv=None):
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("file", type=pathlib.Path)
-    a.add_argument("--root", help="id of the person the tree starts from")
-    a.add_argument("--html", type=pathlib.Path, help="write the review page here")
+    a.add_argument("--root", action=SingleInput, help="id of the person the tree starts from")
+    a.add_argument("--html", action=SingleInput, type=pathlib.Path, help="write the review page here")
     a.add_argument("--lang", choices=T, default="en")
     a.add_argument("--show-living", action="store_true")
     a = a.parse_args(argv)
