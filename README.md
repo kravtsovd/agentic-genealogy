@@ -142,10 +142,15 @@ account. Removing it from the calculation disconnects two ancestors. No person i
 - `validate_method.py` checks the fields, both ends of each cited relation, and the journal.
   Pass every linked findings file with its own `--findings`. Add `--before old.json` to see changes.
   `source_checks.not_crosschecked` counts citations that still require an external or paper check.
-  Check `journal_checks.supplied` before relying on corrections. Supply each journal in order.
+  Supply the original log before its corrections. Check `journal_checks.supplied` and
+  `direct_origins_unlogged`. In the example the home certificate has no journal row.
+  Two readers may correct one row. If their results disagree, resolve the disagreement
+  [in the log](formats/research-log.md#supersedes) before counting the link.
 - `check_tree.py` also accepts GEDCOM. Add `--html review.html` for a private page with
   links to the sources. Each path has its own weakest link. A changed passage, role or person
   resets the check mark. An older tree with only a source address still needs a reading.
+  The standalone page cannot check journal corrections. Run the validator with `--log`
+  before relying on the page. A step or adoptive link does not extend the birth line.
   GEDCOM links marked `disproven` are excluded. A `challenged` link stays visible as disputed.
   Keep generated pages private. A quote about a deceased person may name a living relative.
 - `check_plausibility.py` reports warnings, checks performed and comparisons skipped.

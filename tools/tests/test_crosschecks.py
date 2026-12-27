@@ -30,18 +30,23 @@ class CrossChecks(unittest.TestCase):
     def check(self):
         return method.crosscheck(self.tree, self.findings, self.file)
 
-    def run_case(self, change=None):
+    def run_case(self, change=None, extra_logs=()):
         with TemporaryDirectory() as folder:
             base = Path(folder)
             files = {"people.json": json.dumps(self.tree), self.file: json.dumps(self.findings),
                      "log.jsonl": "\n".join(self.log)}
             for name, content in files.items():
                 (base / name).write_text((change or {}).get(name, content), encoding="utf-8")
+            args = []
+            for n, line in enumerate(extra_logs):
+                log = base / f"extra-{n}.jsonl"
+                log.write_text(json.dumps(line) + "\n", encoding="utf-8")
+                args.extend(["--log", str(log)])
             out = StringIO()
             with redirect_stdout(out), redirect_stderr(out):
                 code = method.main(["--registry", str(base / "people.json"),
                                     "--log", str(base / "log.jsonl"),
-                                    "--findings", str(base / self.file)])
+                                    "--findings", str(base / self.file), *args])
             return code, out.getvalue()
 
     def test_rival_in_findings_alone(self):
@@ -77,6 +82,90 @@ class CrossChecks(unittest.TestCase):
         self.assertEqual(json.loads(output)["report"], {})
         self.log[-1] = json.dumps(dict(correction, outcome="found"))
         self.assertEqual(self.run_case()[0], 0)
+
+    def test_a_second_card_cannot_downgrade_the_same_passage_silently(self):
+        other = self.findings["people"][self.last["parent"]]["facts"][0]
+        other.update(certainty="lead", would_settle="Read both fields on the image.")
+        self.assertTrue(self.check())
+        code, output = self.run_case()
+        self.assertEqual(code, 1)
+        self.assertEqual(json.loads(output)["report"], {})
+        other["locator"] = "  ".join(other["locator"].split())
+        self.assertTrue(self.check())
+        other["locator"] = "a separate note on the back"
+        self.assertFalse(self.check())
+
+    def test_two_copies_in_one_card_or_in_different_files(self):
+        extra = dict(self.card[0], certainty="lead", would_settle="Check the register.")
+        self.card.append(extra)
+        self.assertTrue(self.check())
+        self.card.pop()
+        files = {self.file: self.findings,
+                 "another.json": {"people": {self.last["child"]: {"facts": [extra]}}}}
+        self.assertTrue(method.crosscheck(self.tree, files=files))
+        extra["certainty"] = "record"
+        self.assertFalse(method.crosscheck(self.tree, files=files))
+
+    def correction(self, uid, date, outcome, parent=None):
+        parent = parent or json.loads(self.log[2])
+        ref = {k: parent[k] for k in ("date", "who", "id")}
+        return dict(parent, id=uid, date=date, outcome=outcome, expected="Original register",
+                    supersedes=dict(ref, why="Checked the column again."))
+
+    def test_parallel_corrections_must_agree_in_both_file_orders(self):
+        found = self.correction("yes", "2026-12-16", "found")
+        no = self.correction("no", "2026-12-20", "nothing")
+        for logs in ((found, no), (no, found)):
+            code, output = self.run_case(extra_logs=logs)
+            self.assertEqual(code, 1)
+            self.assertEqual(json.loads(output)["report"], {})
+        confirm = self.correction("later", "2026-12-22", "found", no)
+        self.assertEqual(self.run_case(extra_logs=(no, found, confirm))[0], 0)
+
+    def test_negative_search_or_lead_does_not_back_a_document(self):
+        for outcome in ("lead", "nothing", "blocked", "asked"):
+            row = dict(json.loads(self.log[2]), outcome=outcome, expected="Original register")
+            self.log[2] = json.dumps(row)
+            self.assertEqual(self.run_case()[0], 1, outcome)
+            no = self.correction("no", "2026-12-16", "nothing")
+            self.assertEqual(self.run_case(extra_logs=(no,))[0], 1, outcome)
+            yes = self.correction("yes", "2026-12-17", "found", no)
+            self.assertEqual(self.run_case(extra_logs=(no, yes))[0], 0, outcome)
+
+    def test_positive_rereading_in_another_log_does_not_clear_a_withdrawal(self):
+        no = self.correction("no", "2026-12-16", "nothing")
+        unrelated = dict(json.loads(self.log[2]), id="parallel")
+        for logs in ((unrelated, no), (no, unrelated)):
+            self.assertEqual(self.run_case(extra_logs=logs)[0], 1)
+
+    def test_logs_distinguish_uncovered_from_checked_direct_origins(self):
+        code, output = self.run_case()
+        self.assertEqual(code, 0)
+        coverage = json.loads(output)["report"]["journal_checks"]
+        self.assertEqual(coverage["direct_origins_checked"], 1)
+        self.assertEqual(coverage["direct_origins_unlogged"], 1)
+
+    def test_passage_status_checked_even_with_a_direct_url(self):
+        self.last["source"] = self.card[0]["url"]
+        for card in self.findings["people"].values():
+            for fact in card["facts"]:
+                if fact.get("claim") == self.last["claim"]:
+                    fact.update(certainty="lead", would_settle="Resolve the reading.")
+        self.assertTrue(self.check())
+
+    def test_uncorroborated_record_checked_without_a_registry(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / self.file
+            path.write_text(json.dumps(self.findings), encoding="utf-8")
+            journal = path.with_suffix(".jsonl")
+            row = dict(json.loads(self.log[2]), outcome="lead")
+            journal.write_text(json.dumps(row), encoding="utf-8")
+            out = StringIO()
+            with redirect_stdout(out):
+                code = method.main(["--findings", str(path), "--log", str(journal)])
+            self.assertEqual(code, 1)
+            self.assertNotIn(folder, out.getvalue())
+            self.assertEqual(json.loads(out.getvalue())["report"], {})
 
     def test_duplicate_json_keys_are_not_silently_collapsed(self):
         for name in ("people.json", self.file):

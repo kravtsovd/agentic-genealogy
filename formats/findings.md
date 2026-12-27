@@ -66,6 +66,9 @@ File: `research_log/findings_<researcher-id>.json` — valid JSON. A runnable ex
   in `conflicts_with` and keep that alternative in a hypothesis.
   Even a family account needs `review: "conflict"` and a hypothesis when a source disputes it.
   Do not register a second birth mother to record the disagreement.
+- A single passage can appear on both people's cards. Use the same certainty for the same
+  claim, origin and locator on each copy. If one copy says `lead` and another says `record`,
+  check the image and resolve the disagreement. Keep the earlier reading in the journal.
 
 - Keys under `people` are registry `id`s (see [registry.md](registry.md)); use `line1`...`lineN`
   for facts about a whole line.

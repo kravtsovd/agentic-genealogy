@@ -89,6 +89,17 @@ that confirms the same origin must state `found` and carry the same `independenc
 Check the corrected words against the image. Without `--log`, the report says
 `journal_checks.supplied: false` and cannot catch withdrawals.
 
+Two people can correct the same line independently. Their current conclusions must agree
+on both origin and outcome. File order and dates cannot settle a dispute. Reopen the source.
+Append a correction to each mistaken conclusion using its own id, date, author and the reason.
+Keep the original and both readings. A separate new row with no pointer leaves the withdrawal
+in force.
+
+A direct origin that appears in the log needs a current `found` row. A lead, unanswered
+request, blocked search or negative result does not establish the claim. The report counts
+distinct direct origins covered by the supplied logs in `journal_checks.direct_origins_checked`.
+It reports origins absent from those logs under `direct_origins_unlogged`. Check those separately.
+
 ## Coverage is required
 
 Every entry says what was really read. "Found 4 matches" is not coverage. "First page of seven, 20 of

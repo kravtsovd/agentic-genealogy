@@ -182,28 +182,48 @@ def validate_log(lines, path="research-log.jsonl", known=None, previous=None, hi
     return errors
 
 
-def check_corrections(registry, files, history):
-    """Do not keep relying on an act after its positive reading has been withdrawn."""
-    withdrawn, lineage = set(), {}
+def check_corrections(registry, files, history, stats=None):
+    """Only the active conclusions in a correction chain can support a record."""
+    roots, seen, positive = {}, set(), defaultdict(set)
+    active = defaultdict(dict)
     for uid, row in history.items():
         replaces = row.get("supersedes", {}).get("id")
-        sources = set(lineage.get(replaces, ()))
-        withdrawn.update(sources)
+        root = roots[uid] = roots[replaces] if replaces else uid
+        origin = row["independence_group"].strip()
+        seen.add(origin)
         if row["outcome"] == "found":
-            origin = row["independence_group"].strip()
-            if origin in sources:
-                withdrawn.discard(origin)
-            sources.add(origin)
-        lineage[uid] = sources
-    errors = []
+            positive[root].add(origin)
+        # Two readers may correct the same line. Neither file order nor a later
+        # date resolves that disagreement. A further correction must cite a tip.
+        active[root].pop(replaces, None)
+        active[root][uid] = (origin, row["outcome"])
+    confirmed, withdrawn, errors = set(), set(), []
+    for root, tips in active.items():
+        answers = set(tips.values())
+        if len(answers) != 1:
+            errors.append("competing corrections in the log, reconcile the outstanding readings")
+            continue
+        origin, outcome = answers.pop()
+        kept = {origin} if outcome == "found" else set()
+        confirmed.update(kept)
+        withdrawn.update(positive[root] - kept)
+    unavailable = (seen - confirmed) | withdrawn
+    direct = set()
     for i, r in enumerate(registry.get("relations", [])):
-        if r["evidence"] == "document" and any(
-                complete(s) and s["independence_group"].strip() in withdrawn for s in citations(r)):
+        if r["evidence"] != "document":
+            continue
+        sources = {s["independence_group"].strip() for s in citations(r) if complete(s)}
+        direct.update(sources)
+        if sources & withdrawn:
             errors.append(f"relations[{i}]: a direct source was withdrawn in the log")
+        elif sources & unavailable:
+            errors.append(f"relations[{i}]: no current found reading for a logged direct source")
     for name, data in files.items():
-        if any(f["certainty"] == "record" and f["independence_group"].strip() in withdrawn
+        if any(f["certainty"] == "record" and f["independence_group"].strip() in unavailable
                for card in data["people"].values() for f in card["facts"]):
-            errors.append(f"{name}: a record still relies on a withdrawn reading")
+            errors.append(f"{Path(name).name}: a record relies on a withdrawn or unconfirmed reading")
+    if stats is not None:
+        stats.update(direct_origins_checked=len(direct & seen), direct_origins_unlogged=len(direct - seen))
     return errors
 
 
@@ -219,11 +239,35 @@ def relation_claim(r):
     return claim_key((r["type"], r["a"], r["b"]))
 
 
+def check_passages(files, relations=()):
+    """A claim repeated across cards or files still has one current reading at a given location."""
+    states = defaultdict(set)
+    for rel in relations:
+        if rel["evidence"] == "document":
+            for source in citations(rel):
+                if complete(source):
+                    position = (relation_claim(rel), source["independence_group"].strip(),
+                                " ".join(source["locator"].split()))
+                    states[position].add("record")
+    for data in files.values():
+        for card in data["people"].values():
+            for fact in card["facts"]:
+                claim = fact.get("claim")
+                if (not isinstance(claim, list) or len(claim) != 3 or not all(map(text, claim))
+                        or not text(fact.get("locator")) or not text(fact.get("independence_group"))):
+                    continue
+                position = (claim_key(claim), fact["independence_group"].strip(), " ".join(fact["locator"].split()))
+                states[position].add(fact["certainty"])
+    if any("record" in values and len(values) > 1 for values in states.values()):
+        return ["inconsistent certainty for the same claim, origin and locator in findings"]
+    return []
+
+
 def crosscheck(registry, findings=None, name=None, *, files=None, stats=None):
     """Resolve only findings explicitly supplied by the caller, relative to the registry."""
-    errors = []
     if files is None:
         files = {name: findings} if name is not None else {}
+    errors = check_passages(files, registry["relations"])
     counts = {"matched": 0, "not_crosschecked": 0}
     by_id = {p["id"] for p in registry["persons"]}
     registered = {relation_claim(r) for r in registry["relations"]}
@@ -324,19 +368,23 @@ def main(argv=None):
                 except ValueError:
                     errors.append("findings must be in the registry directory or a subdirectory")
                     continue
-                if name in files:
-                    errors.append("duplicate findings file")
-                files[name] = findings
+            else:
+                name = str(path.resolve())
+            if name in files:
+                errors.append("duplicate findings file")
+            files[name] = findings
         if args.registry and not errors:
             result["source_checks"] = {}
             errors += crosscheck(registry, files=files, stats=result["source_checks"])
+        elif not errors:
+            errors += check_passages(files)
         previous, history = {}, {}
         for path in args.log:
             errors += validate_log(path.read_text(encoding="utf-8").splitlines(),
                                    path.name, known=known, previous=previous, history=history)
         if not errors:
-            errors += check_corrections(registry, files, history)
             result["journal_checks"] = {"supplied": bool(args.log), "rows": len(history)}
+            errors += check_corrections(registry, files, history, result["journal_checks"])
         if args.before and not errors:
             old = loads_unique(args.before.read_text(encoding="utf-8"))
             errors += structural(old)

@@ -35,7 +35,8 @@ T = {
                age_unknown="The age cannot be checked: a birth year is missing", links="links", mother="mother", father="father", parent="parent",
                document="document", family="family story", hypothesis="hypothesis", none="no status", path="The whole chain to here", weakest="weakest link", sources="Sources",
                no="none", opened="I opened the source and it says this", done="checked by eye", gen="Generation", people="people", problems="What the code found",
-               limit="The code finds the impossible. It does not prove kinship: a namesake of the right age passes. So open each source and compare.",
+               limit="The code finds the impossible. It does not prove kinship: a namesake of the right age passes. So open each source and compare. "
+                     "This page skips the research log. Run validate_method.py with --log to check corrections.",
                private="This page is about your family. It stays on your computer: think before you send it.", not_connected="Not connected to the root person",
                parents="birth parents", conflict="disputed", claimed="called a document, not confirmed", record="record", lead="lead", context="context", lost_tag="not found", indirect="indirect", unread="not read",
                disputed="something in the file speaks against this link: {c} - {p} ({why})", unconfirmed="called a document, but the file itself is not sure yet: {c} - {p} ({why})",
@@ -47,7 +48,10 @@ T = {
                bad_sex="{p}: the sex is written in an unknown way, so mother and father cannot be told apart", two_kinds="one person is both a birth parent and another kind of parent: {c} - {p}",
                same_id="two people have one id, so only the last of them was checked: {p}", bad_root="the root person is not in the file, so no link is connected to them",
                absent="not in the file", absent_at="id hidden, parent or couple link no. {n}", hidden="hidden, a living person", age_hidden="The age is hidden: a living person",
-               no_tick="Nothing to tick: a source is missing, hidden, disputed or only context", and_more="and other ways", disputed_n="Disputed links", not_tickable="cannot be ticked"),
+               no_tick="Nothing to tick: a source is missing, hidden, disputed or only context, or the link is in doubt", and_more="and other ways", disputed_n="Disputed links", not_tickable="cannot be ticked",
+               birth="birth", odd="unknown kind", not_blood="not a blood line", blood_open="blood line not established", role_open="role in doubt", doubt_n="Links in doubt",
+               roles="one parent has different roles in the file: {c} - {p} ({what})", r_status="one passage has different statuses in the findings: {n}",
+               adoption="{c}: an adoption is written, but no family in the file can be matched to it, so it was not used"),
     "ru": dict(living="ныне живущий", unknown="без имени", too_young="{c}: на момент рождения родителю ({p}) было не больше {n}. Так не бывает",
                too_old="{c}: на момент рождения матери ({p}) было не меньше {n}", old="{c}: на момент рождения родителю ({p}) было не меньше {n}. Бывает, но проверьте тёзку",
                after_death="{c}: рождение - {y} или позже, а смерть родителя ({p}) - не позже {d}", died_before="{p}: смерть ({d}) раньше рождения ({b})",
@@ -62,7 +66,8 @@ T = {
                age_unknown="Возраст не проверить: нет года рождения", links="связей", mother="мать", father="отец", parent="родитель",
                document="документ", family="рассказ семьи", hypothesis="гипотеза", none="без пометки", path="Вся цепочка досюда", weakest="самое слабое звено", sources="Источники",
                no="нет", opened="Я открыл источник, там так и написано", done="проверено глазами", gen="Поколение", people="чел.", problems="Что нашёл код",
-               limit="Код ловит невозможное. Родства он не доказывает: тёзка подходящего возраста пройдёт. Поэтому откройте каждый источник и сравните.",
+               limit="Код ловит невозможное. Родства он не доказывает: тёзка подходящего возраста пройдёт. Поэтому откройте каждый источник и сравните. "
+                     "Страница не читает журнал поиска. Для проверки исправлений запустите validate_method.py с --log.",
                private="Эта страница о вашей семье. Она лежит только у вас: подумайте, прежде чем пересылать.", not_connected="Не связаны с вами",
                parents="кровных родителей", conflict="спорно", claimed="назван документом, не подтверждено", record="запись", lead="зацепка", context="контекст", lost_tag="не найдено", indirect="косвенно", unread="не прочитано",
                disputed="в файле есть довод против этой связи: {c} - {p} ({why})", unconfirmed="связь названа документом, но сам файл в ней пока не уверен: {c} - {p} ({why})",
@@ -74,7 +79,10 @@ T = {
                bad_sex="{p}: пол записан непонятно, мать и отца не различить", two_kinds="один человек записан и кровным родителем, и другим: {c} - {p}",
                same_id="у двух людей один id, проверен только последний: {p}", bad_root="главного человека нет в файле, поэтому с ним не связана ни одна связь",
                absent="нет в файле", absent_at="id скрыт, связь с родителем или пара № {n}", hidden="скрыто, ныне живущий", age_hidden="Возраст скрыт: ныне живущий",
-               no_tick="Отмечать нечего: источник потерян, скрыт, спорный или это только контекст", and_more="и другие пути", disputed_n="Спорных связей", not_tickable="нельзя отметить"),
+               no_tick="Отмечать нечего: источник потерян, скрыт, спорный, это только контекст или сама связь под вопросом", and_more="и другие пути", disputed_n="Спорных связей", not_tickable="нельзя отметить",
+               birth="кровное родство", odd="неизвестный вид связи", not_blood="не кровная линия", blood_open="кровная линия не установлена", role_open="роль под вопросом", doubt_n="Связей под вопросом",
+               roles="у одного родителя в файле разные роли: {c} - {p} ({what})", r_status="у одного и того же отрывка в находках разный статус: {n}",
+               adoption="{c}: записано усыновление, но в файле нет семьи, к которой его можно отнести, поэтому оно не учтено"),
 }
 WEAK = ["conflict", "none", "hypothesis", "claimed", "family", "document"]      # from the weakest. "claimed": called a document, not confirmed
 BIRTH = ("birth", "biological")      # a parent link without parent_kind means birth
@@ -355,16 +363,30 @@ def read_gedcom(raw):
         lines = [f for f in get(people.get(child, {"kids": []}), "FAMC") if f["value"].strip("@") == family]
         return {k["value"].strip().lower() for f in lines for k in get(f, "STAT")} & {"challenged", "disproven"}
 
-    def kind(link, family, side):
-        """How the file calls this parent: _FREL or _MREL beside the child, else the adoption event, else PEDI. "" if it does not say."""
-        words = [k["value"] for k in get(link, "_FREL" if side == "HUSB" else "_MREL")]
-        child = people.get(link["value"].strip("@"), {"kids": []})
-        for f in (f for e in get(child, "ADOP") for f in get(e, "FAMC") if f["value"].strip("@") == family):
-            if ([k["value"].upper() for k in get(f, "ADOP")] or ["BOTH"])[0] in (side, "BOTH"):
-                words.append("adopted")
-        words += [k["value"] for f in get(child, "FAMC") if f["value"].strip("@") == family for k in get(f, "PEDI")]
-        word = next((x.strip().lower() for x in words if x.strip()), "")
-        return KINDS.get(word, word)
+    def adoptions(child):
+        """[(family or "", HUSB, WIFE, BOTH or "")] from the adoption events. "": the file does not say."""
+        out = []
+        for e in get(people.get(child, {"kids": []}), "ADOP"):
+            for f in get(e, "FAMC") or [dict(value="", kids=[])]:
+                who = [k["value"].upper() for k in get(f, "ADOP")]
+                out += [(f["value"].strip("@"), x if x in ("HUSB", "WIFE", "BOTH") else "") for x in who or [""]]
+        return out
+
+    def roles(lines, child, family, side):
+        """Every different role the file gives this parent: _FREL or _MREL beside the child, the adoption event, PEDI. [] if it does not say."""
+        events = [who for f, who in adoptions(child) if f == family]
+
+        def read(words):
+            return [KINDS.get(x, x) for x in (word.strip().lower() for word in words) if x]
+
+        def own(side):
+            return read([k["value"] for line in lines for k in get(line, "_FREL" if side == "HUSB" else "_MREL")]
+                        + ["adopted" for who in events if who in (side, "BOTH")])
+        mine, other = own(side), own("WIFE" if side == "HUSB" else "HUSB")
+        both = read(["adopted" for who in events if not who]
+                    + [k["value"] for f in get(people.get(child, {"kids": []}), "FAMC") if f["value"].strip("@") == family for k in get(f, "PEDI")])
+        # One word for the whole family is explained when it fits the other parent: a birth mother and a husband who adopted her child.
+        return list(dict.fromkeys(mine + [k for k in both if not mine or k not in other]))
     this_year, persons, relations = datetime.date.today().year, [], []
     for r in records:
         if r["tag"] != "INDI":
@@ -384,28 +406,49 @@ def read_gedcom(raw):
             named_by.setdefault(f, []).append(child)
             if f not in fams:
                 remarks.append(dict(key="no_family", c=child))
+    placed, unsaid = {}, {}      # placed: (child, family) -> its HUSB and WIFE tags. unsaid: child -> links whose role is only assumed
     for r in records:
         if r["tag"] != "FAM":
             continue
         parents = [(k["tag"], k["value"].strip("@")) for k in get(r, "HUSB", "WIFE")]
         if len(parents) == 2:
             relations.append(dict(type="couple", a=parents[0][1], b=parents[1][1], sources=sources(r)))
-        children = {k["value"].strip("@"): k for k in get(r, "CHIL")}
+        children = {}
+        for k in get(r, "CHIL"):
+            children.setdefault(k["value"].strip("@"), []).append(k)
         for child in dict.fromkeys([*children, *named_by.get(r["id"], [])]):
-            listed, back = children.get(child), families(child).get(r["id"])
+            listed, back = children.get(child, []), families(child).get(r["id"])
+            placed[child, r["id"]] = [side for side, _ in parents]
             for side, parent in parents:
                 if "disproven" in doubt(child, r["id"]):
                     remarks.append(dict(key="disproven", c=child, p=parent))
                     continue
                 if not listed or (uses_famc and not back and child in people):      # keep the link, so that the arithmetic still sees it
                     remarks.append(dict(key="one_sided", c=child, p=parent))
-                named = kind(listed or dict(value=child, kids=[]), r["id"], side)
+                said = roles(listed, child, r["id"], side)
+                named = min(said, key=lambda k: (k == "birth", k not in OTHER_KINDS), default="")      # in doubt, never pass an adoption off as blood
                 disputed = "challenged" in doubt(child, r["id"])
-                own = [s for node in (listed, back) if node for s in sources(node)] + sources(r, True) + sources(people.get(child, {"kids": []}), True)
+                own = [s for node in (*listed, back) if node for s in sources(node)] + sources(r, True) + sources(people.get(child, {"kids": []}), True)
                 link = links.setdefault((parent, child, named or "birth", disputed), dict(
                     type="parent", parent=parent, child=child, role="father" if side == "HUSB" else "mother", sources=[],
                     **({"parent_kind": named} if named else {}), **({"identity": "conflict"} if disputed else {})))
                 link["sources"] += [x for x in own if x not in link["sources"]]
+                if len(said) > 1:
+                    link["role_doubt"] = said
+                    remarks.append(dict(key="roles", c=child, p=parent, kinds=said))
+                elif not said:
+                    unsaid.setdefault(child, []).append(link)
+    for child in people:
+        for family, who in adoptions(child):
+            if family and family not in fams:
+                remarks.append(dict(key="no_family", c=child))
+            elif not any(who in (side, "BOTH", "") for side in placed.get((child, family), [])):
+                # No family is guessed. But if no other family is adoptive, a parent without a stated role may be the adoptive one.
+                known = family or any(x["child"] == child and parent_kind(x) == "adoptive" for x in links.values())
+                in_doubt = [] if known else unsaid.get(child, [])
+                for link in in_doubt:
+                    link["role_doubt"] = ["birth"]
+                remarks.append(dict(key="adoption", c=child, about=[x["parent"] for x in in_doubt]))
     return dict(meta=dict(root=persons[0]["id"] if persons else None), persons=persons,      # the first person is usually the owner
                 relations=relations + list(links.values()), remarks=remarks)
 
@@ -421,8 +464,9 @@ class Tree:
             self.persons[p["id"]] = p
         self.parents = [r for r in data["relations"] if r["type"] == "parent"]
         self.couples = [r for r in data["relations"] if r["type"] == "couple"]
-        self.birth_parents, self.claims = {}, None
+        self.birth_parents, self.kinds, self.claims = {}, {}, None
         for r in self.parents:
+            self.kinds.setdefault((r["parent"], r["child"]), set()).add(parent_kind(r))
             if parent_kind(r) == "birth":
                 self.birth_parents.setdefault(r["child"], set()).add(r["parent"])
         self.root = root or (data.get("meta") or {}).get("root")
@@ -521,30 +565,75 @@ class Tree:
             out += [dict(self.shown(f), support=support) for f in facts]
         return out
 
-    def against(self, r):
-        """What the findings files say against this link, wherever it is written: a conflict about the same two people,
-        or a record of another parent in the same role. The order of the two names and the word for the role do not matter here."""
+    def kind_words(self, kinds):
+        return ", ".join(self.w[k if k in ("birth", *OTHER_KINDS) else "odd"] for k in kinds)
+
+    def claimed(self, r):
+        """Every finding with a parent claim about this child, in any card: (kind of parent, the two ids, card, finding).
+        A word like "mother" does not name the kind, so it is read as the kind of this link."""
         if self.claims is None:      # person -> findings with a claim about them
             self.claims = {}
-            for f in (f for file in self.cited for facts in self.facts(file).values() for f in facts):
+            for owner, f in ((pid, f) for file in self.cited for pid, facts in self.facts(file).items() for f in facts):
                 claim = f.get("claim")
                 if isinstance(claim, list) and len(claim) == 3 and all(isinstance(x, str) for x in claim) and claim[0] not in ("couple", "kin"):
                     for pid in set(claim[1:]):
-                        self.claims.setdefault(pid, []).append(f)
+                        self.claims.setdefault(pid, []).append((owner, f))
+        for owner, f in self.claims.get(r["child"], []):
+            role, a, b = f["claim"]
+            yield role if role in OTHER_KINDS else "birth" if role in (*BIRTH, "parent") else parent_kind(r), a, b, owner, f
+
+    def row(self, fact, owner, *people, status=None):
+        """A finding for the card of a link. It stays closed if it is about a living person, or stands in the card of one."""
+        s, about = self.shown(fact, status), [*people, *([owner] if owner in self.persons else [])]      # a card can also be a whole line
+        return dict(s, text=self.w["hidden"], literal=False, ref="", url="") if self.private(*about) else s
+
+    def against(self, r):
+        """What the findings files say against this link, wherever it is written: a conflict about the same two people,
+        another parent in the same role, or another role for the same parent.
+        The order of the two names and the word for the role do not matter here."""
         out, kind, linked = [], parent_kind(r), self.birth_parents.get(r["child"], ())
-        for f in self.claims.get(r["child"], []):
-            (role, a, b), status = f["claim"], f.get("certainty")
-            about = role if role in OTHER_KINDS else "birth" if role in (*BIRTH, "parent") else kind
-            if about != kind:
+        for about, a, b, owner, f in self.claimed(r):
+            status = f.get("certainty")
+            if status not in ("record", "family", "conflict"):
                 continue
-            if status == "conflict" and {a, b} == {r["parent"], r["child"]}:
-                out.append(self.shown(f))
-            elif status in ("record", "family") and b == r["child"] and a not in linked and kind == "birth":
-                here, other = sex_of(self.persons.get(r["parent"]), r), sex_of(self.persons.get(a), {"role": role})
-                if other == here != "U" or (other == "U" and len(linked) > 1):
-                    row = dict(self.shown(f, "conflict"), rival=self.name(a))
-                    out.append(dict(row, text=self.w["hidden"], literal=False, ref="", url="") if self.private(a) else row)
+            if {a, b} == {r["parent"], r["child"]}:
+                if about == kind and status == "conflict":
+                    out.append(self.row(f, owner))
+                elif (kind != "unknown" and about not in self.kinds[r["parent"], r["child"]]
+                      and ("birth" in (kind, about) or status == "conflict")):      # a stepfather can adopt the child later: no contradiction
+                    out.append(dict(self.row(f, owner), role=about))
+            elif about == kind == "birth" and b == r["child"] and a not in linked:
+                here, other = sex_of(self.persons.get(r["parent"]), r), sex_of(self.persons.get(a), {"role": f["claim"][0]})
+                # An open conflict already says that a parent is disputed: only a parent of the other sex is no rival.
+                if other == here != "U" or (other == "U" and len(linked) > 1) or (status == "conflict" and "U" in (here, other)):
+                    out.append(dict(self.row(f, owner, a, status="conflict"), rival=self.name(a)))
         return [x for i, x in enumerate(out) if x not in out[:i]]
+
+    def mixed_status(self, r):
+        """(statuses, rows to show) if one passage about this link is a record in one place and, say, a lead in another.
+        Two readers may transcribe the same claim at the same location differently."""
+        def field(f, key):
+            return " ".join(f[key].split()) if isinstance(f.get(key), str) else ""
+
+        known = ("record", "lead", "context", "family", "conflict")
+        statuses, same = {}, []
+        # A paper citation may have no record in the cards, only a later downgrade.
+        for obs in (r, *(r.get("sources") or [])):
+            if (isinstance(obs, dict) and obs.get("kind", "document") == "document"
+                    and obs.get("support", "direct") == "direct" and self.address(obs) and field(obs, "quote")):
+                passage = field(obs, "independence_group"), field(obs, "locator")
+                if all(passage):
+                    statuses[passage] = {"record"}
+        for about, a, b, owner, f in self.claimed(r):
+            if about != parent_kind(r) or {a, b} != {r["parent"], r["child"]}:
+                continue
+            passage = field(f, "independence_group"), field(f, "locator")
+            if all(passage):
+                statuses.setdefault(passage, set()).add(f.get("certainty") if f.get("certainty") in known else "none")
+                same.append((passage, owner, f))
+        mixed = [(owner, f) for passage, owner, f in same if len(statuses[passage]) > 1]
+        words = [word for word in (*known, "none") if any(len(v) > 1 and word in v for v in statuses.values())]
+        return words, [self.row(f, owner) for owner, f in mixed if f.get("certainty") != "record"]
 
     def cites_pair(self, r):
         """The standalone page must also catch a passage copied from a different link."""
@@ -578,15 +667,19 @@ class Tree:
         return matched
 
     def view(self, r):
-        """How far this link can be trusted: {strength, disputed, reasons, sources}. The label in the file is only the upper limit."""
+        """How far this link can be trusted: {strength, disputed, doubt, mixed, locked, roles, reasons, sources}. The label in the file is only the upper limit.
+        doubt: the file contradicts itself about the role or the status, so the link is not green. locked: opening the source cannot settle it, so no tick."""
         if id(r) in self.views:
             return self.views[id(r)]
         own, src, w = r.get("evidence") if r.get("evidence") in ("hypothesis", "family", "document") else "none", self.sources(r), self.w
-        extra = [s for s in self.against(r) if s not in src]
+        against, (statuses, copies) = self.against(r), self.mixed_status(r) if own == "document" else ([], [])
+        roles = list(dict.fromkeys(s["role"] for s in against if "role" in s))
+        extra = [s for s in against if s not in src]
+        extra += [s for i, s in enumerate(copies) if s not in copies[:i] + extra + [dict(x, support="") for x in src]]
         bad, open_, weak = [], [], []
         if "conflict" in (r.get("review"), r.get("identity")):
             bad.append(w["r_marked"])
-        if any("conflict" in (s["status"], s["support"]) and "rival" not in s for s in src + extra):
+        if any("conflict" in (s["status"], s["support"]) and "rival" not in s and "role" not in s for s in src + extra):
             bad.append(w["r_source"])
         bad += dict.fromkeys(w["r_rival"].format(n=s["rival"]) for s in extra if "rival" in s)
         if r.get("hypothesis") is not None:
@@ -602,6 +695,8 @@ class Tree:
                 weak.append(w["r_no_record"])
             elif direct and not self.cites_pair(r):
                 weak.append(w["r_passage"])
+            if statuses:
+                weak.append(w["r_status"].format(n=", ".join(w[x] for x in statuses)))
         if bad:
             strength = "conflict"
         elif own == "none":
@@ -610,7 +705,9 @@ class Tree:
             strength = "hypothesis"
         else:
             strength = "claimed" if own == "document" and (weak or not any(map(self.can_open, direct))) else own
-        self.views[id(r)] = dict(strength=strength, disputed=bool(bad), reasons=bad + open_ + weak, sources=src + extra)
+        self.views[id(r)] = dict(strength=strength, disputed=bool(bad), doubt=bool(roles or statuses or r.get("role_doubt")), roles=roles,
+                                    mixed=bool(statuses), locked=bool(statuses) or any("role" in s and s["status"] == "conflict" for s in against),
+                                    reasons=bad + open_ + weak, sources=src + extra)
         return self.views[id(r)]
 
     def order(self, key, ids, test, *events, **k):
@@ -628,8 +725,8 @@ class Tree:
         self.found = []
         for m in self.remarks:
             who = {k: m[k] for k in ("c", "p") if k in m}
-            self.add("warning", m["key"], who.values(), **{k: self.name(pid) for k, pid in who.items()},
-                     what=self.w["hidden"] if self.private(*who.values()) else m.get("what"))
+            self.add("warning", m["key"], [*who.values(), *m.get("about", [])], **{k: self.name(pid) for k, pid in who.items()},
+                     what=self.w["hidden"] if self.private(*who.values()) else self.kind_words(m["kinds"]) if "kinds" in m else m.get("what"))
         if self.root and self.root not in self.persons:
             self.add("error", "bad_root", [])
         for pid in self.repeated:
@@ -662,14 +759,18 @@ class Tree:
     def check_parent(self, r):
         p, c, ids = self.persons[r["parent"]], self.persons[r["child"]], [r["parent"], r["child"]]
         k = dict(p=self.name(p["id"]), c=self.name(c["id"]))
-        if parent_kind(r) == "birth":
+        if parent_kind(r) == "birth" or "birth" in (r.get("role_doubt") or []):      # an impossible birth helps to settle the role
             self.check_birth(p, c, ids, k, sex_of(p, r))
         elif parent_kind(r) == "unknown":
             self.add("warning", "kind", ids, **k)
         view, src = self.view(r), self.sources(r)
+        if view["roles"]:
+            self.add("warning", "roles", ids, what=self.w["hidden"] if self.private(*ids) else self.kind_words([parent_kind(r), *view["roles"]]), **k)
         there = [s for s in src if s["status"] != "lost"]
         said = [s for s in src if s["status"] not in ("context", "lead")]      # a record of the death alone does not name the parents
-        if not said and r.get("evidence") not in ("family", "hypothesis"):      # those two already say "not proven"
+        if view["mixed"] and not view["disputed"]:      # the exact reason, not a general "no source"
+            self.add("warning", "unconfirmed", ids, why="; ".join(view["reasons"]), **k)
+        elif not said and r.get("evidence") not in ("family", "hypothesis"):      # those two already say "not proven"
             self.add("warning", "no_source", ids, **k)
         elif there and r.get("evidence") == "document" and not any(map(self.can_open, there)):
             self.add("warning", "no_address", ids, **k)
@@ -769,6 +870,21 @@ class Tree:
         return ([(x["gen"], x["ways"], x["r"]["child"] in cut, x["r"]) for x in out.values()]
                 + [(0, [([r["child"], r["parent"]], [r])], False, r) for r in self.parents if id(r) not in out])
 
+    def reach(self, *kinds):
+        """Everybody whom links of these kinds alone reach from the root. The ways on the page are cut at MAX_WAYS, this is not."""
+        seen, todo, up = set(), [self.root], self.up()
+        while todo:
+            x = todo.pop()
+            if x not in seen:
+                seen.add(x)
+                todo += [r["parent"] for r in up.get(x, []) if parent_kind(r) in kinds]
+        return seen
+
+    def not_blood(self, rels):
+        """"" for a chain of birth links only, else the words that say what it is instead."""
+        kinds = {parent_kind(r) for r in rels}
+        return "" if kinds <= {"birth"} else self.w["not_blood" if kinds & set(OTHER_KINDS) else "blood_open"]
+
     def weakest(self, rels):
         return min((self.view(r)["strength"] for r in rels), key=WEAK.index)
 
@@ -776,7 +892,7 @@ class Tree:
         """A tick means "I opened it and it says this". So every source must be on the page, and nothing may speak against the link."""
         src = self.view(r)["sources"]
         there = r["parent"] in self.persons and r["child"] in self.persons
-        return (there and not self.private(r["parent"], r["child"]) and not self.view(r)["disputed"] and all(s["status"] != "lost" for s in src)
+        return (there and not self.private(r["parent"], r["child"]) and not self.view(r)["disputed"] and not self.view(r)["locked"] and all(s["status"] != "lost" for s in src)
                 and any(s["status"] not in ("context", "lead") for s in src))
 
     def tick_key(self, r):
@@ -839,15 +955,30 @@ b.forEach(x=>{const k='tree-review:'+location.pathname+x.id;try{x.checked=localS
 
 def source_html(s, w):
     e = html.escape
-    against = "conflict" in (s["status"], s["support"])
+    against = "conflict" in (s["status"], s["support"]) and "role" not in s
     tags = ["conflict"] if against else [x for x in (s["status"], s["support"]) if x in ("record", "document", "family", "lead", "context", "lost", "indirect", "unread")]
     tag = "".join(f"<span class='t {x}'>{e(w['lost_tag' if x == 'lost' else x])}</span> " for x in tags)
+    if "role" in s:      # it speaks about the role of this parent, not against the link itself
+        tag = f"<span class='t warning'>{e(w['role_open'])}: {e(w[s['role']])}</span> "
     quote = (f"«{e(s['text'])}»<br>" if s["literal"] else f"{e(s['text'])}<br>") if s["text"] else ""
     link = f" <a href='{e(s['url'])}' target='_blank' rel='noopener noreferrer'>{e(s['url'][:70])}</a>" if re.match(r"https?://", s["url"]) else ""
     return f"<div class='src{' against' if against else ''}'>{tag}{quote}<span class='dim'>{e(s['ref'])}</span>{link}</div>"
 
 
-def link_html(tree, ways, more, r, key):
+def path_html(tree, ids, rels):
+    """One way from the root. Every parent who is not a birth parent is marked, and only an undoubted chain of birth links may be green."""
+    w, e, weak, other = tree.w, html.escape, tree.weakest(rels), tree.not_blood(rels)
+    names = [tree.name(ids[0])]
+    for pid, r in zip(ids[1:], rels):
+        marks = [tree.kind_words([parent_kind(r)])] if parent_kind(r) != "birth" else []
+        marks += [w["role_open"]] if r.get("role_doubt") or tree.view(r)["roles"] else []
+        names.append(tree.name(pid) + (f" ({', '.join(marks)})" if marks else ""))
+    kind = f" (<span class='warning'>{e(other)}</span>)" if other else ""
+    color = "warning" if weak == "document" and (other or any(tree.view(r)["doubt"] for r in rels)) else weak
+    return f"<p class='dim'>{e(w['path'])}{kind}: {e(' → '.join(names))}. {e(w['weakest'].capitalize())}: <span class='{color}'>{e(w[weak])}</span></p>"
+
+
+def link_html(tree, ways, more, r, key, other=""):
     w, e, view = tree.w, html.escape, tree.view(r)
     parent, child = r["parent"], r["child"]
     p, c, own, src = tree.persons.get(parent, {}), tree.persons.get(child, {}), view["strength"], view["sources"]
@@ -859,8 +990,9 @@ def link_html(tree, ways, more, r, key):
         age = w["age"].format(p=tree.name(parent), c=tree.name(child), n=show(years))
     about = [f for f in tree.found if {parent, child} <= f[2] or f[2] == {parent}]
     inside = "".join(f"<p class='{f[0]}'>{e(f[1])}</p>" for f in about)
-    if view["reasons"]:
-        inside += f"<p><span class='t {own}'>{e(w[own])}</span> {e('; '.join(view['reasons']))}</p>"
+    reasons = "; ".join(view["reasons"])
+    if reasons and not any(reasons in text for _, text, _ in about):
+        inside += f"<p><span class='t {own}'>{e(w[own])}</span> {e(reasons)}</p>"
     question = (tree.hypotheses.get(r.get("hypothesis")) or {}).get("question")
     if question and not hidden:
         inside += f"<p>{e(w['hypothesis'].capitalize())}: {e(str(question))}</p>"
@@ -871,13 +1003,13 @@ def link_html(tree, ways, more, r, key):
     role = {"F": w["mother"], "M": w["father"]}.get(sex_of(p, r), w["parent"])
     if parent_kind(r) in OTHER_KINDS:
         role += f" ({w[parent_kind(r)]})"
-    chains = ""
-    for ids, rels in ways:
-        weak = tree.weakest(rels)
-        chains += f"<p class='dim'>{e(w['path'])}: {e(' → '.join(map(tree.name, ids)))}. {e(w['weakest'].capitalize())}: <span class='{weak}'>{e(w[weak])}</span></p>"
+    if other:
+        flag += f"<span class='t warning'>{e(other)}</span>"
+    color = "warning" if own == "document" and (other or view["doubt"]) else own
+    chains = "".join(path_html(tree, *way) for way in ways)
     chains += f"<p class='dim'>{e(w['and_more'])}</p>" if more else ""
     tick = f"<label><input type='checkbox' id='{key}'> {e(w['opened'])}</label>" if key else f"<p class='dim'>{e(w['no_tick'])}</p>"
-    return f"""<details><summary><span class='t {own}'>{e(w[own])}</span><span>{e(tree.name(child))} - {e(role)}: <b>{e(tree.name(parent))}</b></span>{flag}<span class='seen t good'>{e(w['done'])}</span></summary>
+    return f"""<details><summary><span class='t {color}'>{e(w[own])}</span><span>{e(tree.name(child))} - {e(role)}: <b>{e(tree.name(parent))}</b></span>{flag}<span class='seen t good'>{e(w['done'])}</span></summary>
 <div>{chains}<p>{e(age)}</p>{inside}
 {tick}</div></details>"""
 
@@ -885,7 +1017,8 @@ def link_html(tree, ways, more, r, key):
 def page(tree, lang):
     w, e, links = tree.w, html.escape, tree.links()
     errors = sum(f[0] == "error" for f in tree.found)
-    disputed = sum(tree.view(r)["disputed"] for r in tree.parents)
+    disputed, doubt = (sum(tree.view(r)[k] for r in tree.parents) for k in ("disputed", "doubt"))
+    by_birth, perhaps = tree.reach("birth"), tree.reach("birth", "unknown")
     body, last, keys = [], None, {}
     for gen, ways, more, r in links:
         key = ""
@@ -896,9 +1029,12 @@ def page(tree, lang):
         if gen != last:
             body.append(f"<h2>{e(w['gen'] + ' ' + str(gen) if gen else w['not_connected'])}</h2>")
             last = gen
-        body.append(link_html(tree, ways, more, r, key))
+        other = tree.not_blood([r])      # an ancestor of a stepmother is marked too, unless a chain of birth links leads there as well
+        if gen and r["child"] not in by_birth:
+            other = w["not_blood"] if r["child"] not in perhaps else other or w["blood_open"]
+        body.append(link_html(tree, ways, more, r, key, other))
     rows = "".join(f"<li><span class='t {f[0]}'>{e(w[f[0]])}</span> {e(f[1])}</li>" for f in tree.found)
-    top, color = (f"{w['error']}: {errors}", "error") if errors else (f"{w['disputed_n']}: {disputed}", "warning") if disputed else (w["ok"], "good")
+    top, color = (f"{w['error']}: {errors}", "error") if errors else (f"{w['disputed_n']}: {disputed}", "warning") if disputed else (f"{w['doubt_n']}: {doubt}", "warning") if doubt else (w["ok"], "good")
     ticks = sum(keys.values())
     left = f" ({e(w['not_tickable'])}: {len(links) - ticks})" if ticks < len(links) else ""
     return f"""<!doctype html><html lang='{lang}'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><meta name='color-scheme' content='light dark'>
