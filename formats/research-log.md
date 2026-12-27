@@ -90,10 +90,22 @@ Check the corrected words against the image. Without `--log`, the report says
 `journal_checks.supplied: false` and cannot catch withdrawals.
 
 Two people can correct the same line independently. Their current conclusions must agree
-on both origin and outcome. File order and dates cannot settle a dispute. Reopen the source.
+on the origin, outcome and people, in any order. File order and dates cannot settle a dispute. Reopen the source.
 Append a correction to each mistaken conclusion using its own id, date, author and the reason.
 Keep the original and both readings. A separate new row with no pointer leaves the withdrawal
 in force.
+
+Suppose a reader finds that the record names a different Vera. The corrected outcome may
+still be `found`. Change `people` to the people actually identified. Every document link
+and record that relies on the removed person needs review. This also applies when someone
+else still reports the old reading. A correction that drops an unrelated witness leaves
+the parents' link intact.
+
+Two separate logs can disagree without a correction pointer. The validator flags
+`found` and `nothing` for the same person, origin and exact URL. For entries without a URL,
+it compares the source and query together. Use the exact frame address consistently.
+Search results for another frame or another person can differ. Empty `people` lists cannot
+identify a dispute about one person.
 
 A direct origin that appears in the log needs a current `found` row. A lead, unanswered
 request, blocked search or negative result does not establish the claim. The report counts

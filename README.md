@@ -146,11 +146,15 @@ account. Removing it from the calculation disconnects two ancestors. No person i
   `direct_origins_unlogged`. In the example the home certificate has no journal row.
   Two readers may correct one row. If their results disagree, resolve the disagreement
   [in the log](formats/research-log.md#supersedes) before counting the link.
+  If a reader reassigns the entry to a namesake, revisit each link to the former person.
+  Dropping a hypothesis pointer cannot settle competing accounts in the previous version.
 - `check_tree.py` also accepts GEDCOM. Add `--html review.html` for a private page with
   links to the sources. Each path has its own weakest link. A changed passage, role or person
   resets the check mark. An older tree with only a source address still needs a reading.
-  The standalone page cannot check journal corrections. Run the validator with `--log`
-  before relying on the page. A step or adoptive link does not extend the birth line.
+  The page flags [different roles for one pair](formats/registry.md#a-relation).
+  Run the validator with `--log` and, when revising a tree, `--before`.
+  The standalone page reads neither the journal nor the previous tree.
+  A step or adoptive link does not extend the birth line.
   GEDCOM links marked `disproven` are excluded. A `challenged` link stays visible as disputed.
   Keep generated pages private. A quote about a deceased person may name a living relative.
 - `check_plausibility.py` reports warnings, checks performed and comparisons skipped.

@@ -36,11 +36,13 @@ T = {
                document="document", family="family story", hypothesis="hypothesis", none="no status", path="The whole chain to here", weakest="weakest link", sources="Sources",
                no="none", opened="I opened the source and it says this", done="checked by eye", gen="Generation", people="people", problems="What the code found",
                limit="The code finds the impossible. It does not prove kinship: a namesake of the right age passes. So open each source and compare. "
-                     "This page skips the research log. Run validate_method.py with --log to check corrections.",
+                     "This page skips the research log and earlier versions of the tree. "
+                     "Run validate_method.py with --log to check corrections, and with --before to compare with an earlier version.",
                private="This page is about your family. It stays on your computer: think before you send it.", not_connected="Not connected to the root person",
                parents="birth parents", conflict="disputed", claimed="called a document, not confirmed", record="record", lead="lead", context="context", lost_tag="not found", indirect="indirect", unread="not read",
                disputed="something in the file speaks against this link: {c} - {p} ({why})", unconfirmed="called a document, but the file itself is not sure yet: {c} - {p} ({why})",
                r_marked="the file marks the link as disputed", r_source="a source or a finding disagrees", r_rival="a finding names another parent in the same role: {n}", r_hypothesis="it is part of an open hypothesis",
+               r_overlap="the file gives these two people different roles, compare the records by hand: {what}", couple="couple", kin="relative of unknown degree",
                r_passage="verify both people, their roles and the exact passage in this record",
                r_identity="it is not settled that this is the same person", r_review="the reading is indirect or not done", r_no_record="no source here is a record that says it directly",
                disproven="the file calls this link disproven, so it was left out: {c} - {p}", one_sided="only one side of the file names this link, the person or the family: {c} - {p}",
@@ -67,11 +69,13 @@ T = {
                document="документ", family="рассказ семьи", hypothesis="гипотеза", none="без пометки", path="Вся цепочка досюда", weakest="самое слабое звено", sources="Источники",
                no="нет", opened="Я открыл источник, там так и написано", done="проверено глазами", gen="Поколение", people="чел.", problems="Что нашёл код",
                limit="Код ловит невозможное. Родства он не доказывает: тёзка подходящего возраста пройдёт. Поэтому откройте каждый источник и сравните. "
-                     "Страница не читает журнал поиска. Для проверки исправлений запустите validate_method.py с --log.",
+                     "Страница не читает журнал поиска и не сравнивает дерево с прошлыми версиями. "
+                     "Для проверки исправлений запустите validate_method.py с --log, для сравнения с прошлой версией добавьте --before.",
                private="Эта страница о вашей семье. Она лежит только у вас: подумайте, прежде чем пересылать.", not_connected="Не связаны с вами",
                parents="кровных родителей", conflict="спорно", claimed="назван документом, не подтверждено", record="запись", lead="зацепка", context="контекст", lost_tag="не найдено", indirect="косвенно", unread="не прочитано",
                disputed="в файле есть довод против этой связи: {c} - {p} ({why})", unconfirmed="связь названа документом, но сам файл в ней пока не уверен: {c} - {p} ({why})",
                r_marked="файл помечает связь как спорную", r_source="источник или находка говорит другое", r_rival="находка называет другого родителя в той же роли: {n}", r_hypothesis="связь входит в открытую гипотезу",
+               r_overlap="у этих двух людей в файле разные роли, сверьте записи вручную: {what}", couple="пара", kin="родня неясной степени",
                r_passage="проверьте обоих людей, их роли и точный отрывок в этой записи",
                r_identity="не решено, что это один и тот же человек", r_review="прочитано косвенно или не прочитано", r_no_record="здесь нет записи, где это сказано прямо",
                disproven="файл называет связь опровергнутой, она не учтена: {c} - {p}", one_sided="связь записана только с одной стороны, у человека или у семьи: {c} - {p}",
@@ -93,6 +97,30 @@ def parent_kind(relation):
     """birth, one of OTHER_KINDS, or unknown. Only birth links obey the arithmetic of age, death and "one mother"."""
     kind = relation.get("parent_kind") or "birth"
     return "birth" if kind in BIRTH else kind if kind in OTHER_KINDS else "unknown"
+
+
+def ends_of(relation):
+    fields = ("child", "parent") if relation.get("type") == "parent" else ("a", "b")
+    return tuple(relation.get(k) for k in fields)
+
+
+def role_overlaps(relations):
+    """Flag differing roles for review. A relative may also be a guardian or adoptive parent."""
+    clash = {"parent": {"kin", "couple"}, "care": {"couple"},
+             "kin": {"parent", "couple"}, "couple": {"parent", "care", "kin"}}
+    pairs = {}
+    for n, r in enumerate(relations):
+        if not isinstance(r, dict) or r.get("type") not in ("parent", "kin", "couple"):
+            continue
+        ends = ends_of(r)
+        if all(isinstance(x, str) and x for x in ends):
+            role = "care" if r["type"] == "parent" and parent_kind(r) in OTHER_KINDS else r["type"]
+            pairs.setdefault(frozenset(ends), []).append((n, role))
+    flagged = set()
+    for rows in pairs.values():
+        roles = {role for _, role in rows}
+        flagged.update(n for n, role in rows if clash[role] & roles)
+    return flagged
 
 
 def sex_of(person, relation=None):
@@ -464,6 +492,9 @@ class Tree:
             self.persons[p["id"]] = p
         self.parents = [r for r in data["relations"] if r["type"] == "parent"]
         self.couples = [r for r in data["relations"] if r["type"] == "couple"]
+        self.overlaps = {}      # two people -> their relations in clashing roles
+        for n in sorted(role_overlaps(data["relations"])):
+            self.overlaps.setdefault(frozenset(ends_of(data["relations"][n])), []).append(data["relations"][n])
         self.birth_parents, self.kinds, self.claims = {}, {}, None
         for r in self.parents:
             self.kinds.setdefault((r["parent"], r["child"]), set()).add(parent_kind(r))
@@ -666,6 +697,11 @@ class Tree:
             matched = True
         return matched
 
+    def overlap(self, rows):
+        """Why the relations of one pair need a reader. The roles of a living person stay out."""
+        roles = [self.w[x] for x in ("parent", "couple", "kin") if any(r["type"] == x for r in rows)]
+        return self.w["r_overlap"].format(what=self.w["hidden"] if self.private(*ends_of(rows[0])) else ", ".join(roles))
+
     def view(self, r):
         """How far this link can be trusted: {strength, disputed, doubt, mixed, locked, roles, reasons, sources}. The label in the file is only the upper limit.
         doubt: the file contradicts itself about the role or the status, so the link is not green. locked: opening the source cannot settle it, so no tick."""
@@ -679,6 +715,9 @@ class Tree:
         bad, open_, weak = [], [], []
         if "conflict" in (r.get("review"), r.get("identity")):
             bad.append(w["r_marked"])
+        rows = self.overlaps.get(frozenset(ends_of(r)), [])
+        if any(x is r for x in rows):
+            bad.append(self.overlap(rows))
         if any("conflict" in (s["status"], s["support"]) and "rival" not in s and "role" not in s for s in src + extra):
             bad.append(w["r_source"])
         bad += dict.fromkeys(w["r_rival"].format(n=s["rival"]) for s in extra if "rival" in s)
@@ -752,6 +791,11 @@ class Tree:
             a, b = self.persons.get(r["a"]), self.persons.get(r["b"])
             for x, y in ((a, b), (b, a)) if a and b else ():
                 self.order("never_met", [a["id"], b["id"]], lambda born, died: born[0] > died[1], x.get("birth"), y.get("death"), a=self.name(a["id"]), b=self.name(b["id"]))
+        for rows in self.overlaps.values():
+            links, papers = [r for r in rows if r["type"] == "parent"], [r for r in rows if r.get("evidence") == "document"]
+            if not links or (papers and not any(r["type"] == "parent" for r in papers)):      # else check_parent has said it at this level
+                c, p = ends_of((links or rows)[0])
+                self.add("error" if papers else "warning", "disputed", [c, p], c=self.name(c), p=self.name(p), why=self.overlap(rows))
         self.check_shape()
         self.found = sorted(dict.fromkeys(self.found), key=lambda f: f[0] != "error")
         return self.found

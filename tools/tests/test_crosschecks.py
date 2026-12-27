@@ -30,7 +30,7 @@ class CrossChecks(unittest.TestCase):
     def check(self):
         return method.crosscheck(self.tree, self.findings, self.file)
 
-    def run_case(self, change=None, extra_logs=()):
+    def run_case(self, change=None, extra_logs=(), before=None):
         with TemporaryDirectory() as folder:
             base = Path(folder)
             files = {"people.json": json.dumps(self.tree), self.file: json.dumps(self.findings),
@@ -38,6 +38,10 @@ class CrossChecks(unittest.TestCase):
             for name, content in files.items():
                 (base / name).write_text((change or {}).get(name, content), encoding="utf-8")
             args = []
+            if before is not None:
+                old = base / "old.json"
+                old.write_text(json.dumps(before), encoding="utf-8")
+                args.extend(["--before", str(old)])
             for n, line in enumerate(extra_logs):
                 log = base / f"extra-{n}.jsonl"
                 log.write_text(json.dumps(line) + "\n", encoding="utf-8")
@@ -144,6 +148,99 @@ class CrossChecks(unittest.TestCase):
         coverage = json.loads(output)["report"]["journal_checks"]
         self.assertEqual(coverage["direct_origins_checked"], 1)
         self.assertEqual(coverage["direct_origins_unlogged"], 1)
+
+    def test_correction_reassigns_the_same_act_to_a_namesake(self):
+        changed = self.correction("change", "2026-12-16", "found")
+        pid = self.last["child"]
+        self.tree["persons"].append(dict(self.people[pid], id="namesake"))
+        changed["people"] = [self.last["parent"], "namesake"]
+        code, output = self.run_case(extra_logs=(changed,))
+        self.assertEqual(code, 1)
+        self.assertIn("removed a participant", output)
+        self.assertNotIn("namesake", output)
+        self.assertEqual(json.loads(output)["report"], {})
+        restored = self.correction("restore", "2026-12-17", "found", changed)
+        restored["people"] = [pid, self.last["parent"]]
+        self.assertEqual(self.run_case(extra_logs=(changed, restored))[0], 0)
+
+    def test_another_reader_cannot_restore_a_dropped_person(self):
+        edited = self.correction("edit", "2026-12-16", "found")
+        independent = dict(json.loads(self.log[2]), id="parallel")
+        for ids in ([self.last["parent"]], []):
+            edited["people"] = ids
+            self.assertEqual(self.run_case(extra_logs=(edited, independent))[0], 1)
+            self.assertEqual(self.run_case(extra_logs=(independent, edited))[0], 1)
+
+    def test_omitting_an_unrelated_witness_does_not_change_parentage(self):
+        row = json.loads(self.log[2])
+        self.log[2] = json.dumps(dict(row, people=row["people"] + [self.root["child"]]))
+        edited = self.correction("edit", "2026-12-16", "found")
+        edited["people"] = row["people"]
+        self.assertEqual(self.run_case(extra_logs=(edited,))[0], 0)
+
+    def test_parallel_found_readings_must_agree_on_identity_not_order(self):
+        a = self.correction("a", "2026-12-16", "found")
+        b = self.correction("b", "2026-12-17", "found")
+        b["people"].reverse()
+        self.assertEqual(self.run_case(extra_logs=(a, b))[0], 0)
+        b["people"].append(self.root["child"])
+        self.assertEqual(self.run_case(extra_logs=(a, b))[0], 1)
+
+    def test_independent_reader_does_not_find_the_same_person(self):
+        positive = json.loads(self.log[2])
+        no = dict(positive, id="no", outcome="nothing", expected="same entry", who="another reader",
+                  people=[self.last["child"]])
+        code, output = self.run_case(extra_logs=(no,))
+        self.assertEqual(code, 1)
+        self.assertIn("readers disagree", output)
+        self.assertEqual(self.run_case(extra_logs=(dict(no, url=no["url"] + "-other"),))[0], 0)
+        self.assertEqual(self.run_case(extra_logs=(dict(no, people=[self.root["child"]]),))[0], 0)
+        lead = dict(no, id="lead", outcome="lead")
+        recheck = self.correction("redo", "2026-12-17", "nothing", lead)
+        self.assertEqual(self.run_case(extra_logs=(lead, recheck))[0], 1)
+        confirm = self.correction("confirm", "2026-12-18", "found", recheck)
+        self.assertEqual(self.run_case(extra_logs=(lead, recheck, confirm))[0], 0)
+
+    def test_paper_checks_share_the_same_source_and_query(self):
+        paper = dict(json.loads(self.log[2]), url="")
+        self.log[2] = json.dumps(paper)
+        no = dict(paper, id="no", expected="same entry", outcome="nothing", who="second reader")
+        self.assertEqual(self.run_case(extra_logs=(no,))[0], 1)
+        self.assertEqual(self.run_case(extra_logs=(dict(no, query="different section"),))[0], 0)
+
+    def test_detaching_an_open_hypothesis_does_not_settle_it(self):
+        rival = dict(id="rival", status="open", claim="another mother",
+                     **{"for": ["household list"], "against": []})
+        chosen = dict(rival, id="chosen", claim="first reading")
+        self.tree["hypotheses"].append(dict(id="choice", question="Which mother?",
+                                            would_settle="a birth record", variants=[chosen, rival]))
+        old = deepcopy(self.tree)
+        old["relations"][2].update(hypothesis="choice", evidence="hypothesis", identity="open")
+        old["relations"].reverse()
+        code, output = self.run_case(before=old)
+        self.assertEqual(code, 1)
+        self.assertIn("previous hypothesis", output)
+        self.assertIn("changes", json.loads(output)["report"]["comparison"])
+        self.assertNotIn("cited_chain", output)
+        rival.update(status="rejected", against=["wrong household"])
+        self.assertEqual(self.run_case(before=old)[0], 0)
+        chosen.update(status="rejected", against=["wrong entry"])
+        self.assertEqual(self.run_case(before=old)[0], 1)
+
+    def test_overlapping_pair_roles_stop_a_document_in_either_order(self):
+        a, b = self.last["child"], self.last["parent"]
+        for x, y in ((a, b), (b, a)):
+            for role in ("couple", "kin"):
+                alt = dict(type=role, a=x, b=y, label="unknown relative", union="marriage",
+                           hypothesis=self.tree["hypotheses"][0]["id"], evidence="hypothesis",
+                           review="conflict", identity="conflict", source="a second list",
+                           coverage="one household", independence_group="another-list")
+                self.tree["relations"].append(alt)
+                code, output = self.run_case()
+                self.tree["relations"].pop()
+                self.assertEqual(code, 1)
+                self.assertIn("different roles", output)
+                self.assertNotIn("cited_chain", output)
 
     def test_passage_status_checked_even_with_a_direct_url(self):
         self.last["source"] = self.card[0]["url"]

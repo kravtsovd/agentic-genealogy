@@ -89,6 +89,13 @@ They cannot settle parentage.
 | `couple` | `a`, `b`, `union` | Use `marriage`, `partner` or `co_parents` |
 | `kin` | `a`, `b`, `label`, `hypothesis` | A proposed relative whose degree is unknown |
 
+Check the roles if one pair appears under different types in either order.
+The validator stops a document claim for a couple also listed as parent and child,
+or for a couple or birth pair also marked as relatives of uncertain degree.
+Record the competing explanations under a hypothesis until you resolve the roles.
+A relative can adopt a child. A separate `kin` entry can coexist with an adoptive,
+step, foster or guardian role. These checks flag questions for a reader to settle.
+
 An omitted `parent_kind`, `birth` and `biological` all count in birth ancestry.
 Use `adoptive`, `step`, `foster` or `guardian` to describe other roles. Keep competing birth
 parents in a hypothesis. A separate entry for a parent by adoption can coexist with birth parents.
@@ -150,6 +157,11 @@ python3 tools/validate_method.py --registry example/people.json --findings examp
 
 Competing versions live inside one hypothesis as `variants`, each with a status. A rejected variant
 **stays in the file** with its reason, so nobody proposes it again.
+
+When you promote a link to `document`, pass the preceding registry with `--before`.
+If the same link previously cited a hypothesis, exactly one variant must remain open.
+Explain each rejection. Verify that the surviving text actually identifies this pair.
+The checker compares ids and counts. It cannot interpret a claim written in prose.
 
 ```json
 {

@@ -10,11 +10,11 @@ import sys
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from check_tree import loads_unique
-    from evidence_audit import address, audit, citations, claim_matches, compare, complete, structural, text
+    from check_tree import loads_unique, role_overlaps
+    from evidence_audit import address, audit, citations, claim_matches, compare, complete, key, structural, text
 else:
-    from .check_tree import loads_unique
-    from .evidence_audit import address, audit, citations, claim_matches, compare, complete, structural, text
+    from .check_tree import loads_unique, role_overlaps
+    from .evidence_audit import address, audit, citations, claim_matches, compare, complete, key, structural, text
 
 STATUSES = ("record", "lead", "context", "family", "conflict")
 OUTCOMES = ("found", "lead", "asked", "nothing", "blocked")
@@ -65,6 +65,7 @@ def validate_registry(data, path="people.json"):
                 errors.append(f"{v}: for and against must be lists of reasons")
             elif variant["status"] == "rejected" and not variant["against"]:
                 errors.append(f"{v}: explain the rejection")
+    overlaps = role_overlaps(data["relations"])
     for i, r in enumerate(data["relations"]):
         where = f"{path}: relations[{i}]"
         h = r.get("hypothesis")
@@ -101,6 +102,8 @@ def validate_registry(data, path="people.json"):
                 if origin_by_location.setdefault(place, group) != group:
                     errors.append(f"{loc}: conflicting origin for the same source and locator")
         if r["evidence"] == "document":
+            if i in overlaps:
+                errors.append(f"{where}: review different roles for the same two people")
             if h is not None or any(s.get("support") == "conflict" for s in observations):
                 errors.append(f"{where}: unresolved alternative or conflict on document link")
             if not any(map(complete, observations)) or r.get("review") != "direct":
@@ -186,6 +189,7 @@ def check_corrections(registry, files, history, stats=None):
     """Only the active conclusions in a correction chain can support a record."""
     roots, seen, positive = {}, set(), defaultdict(set)
     active = defaultdict(dict)
+    named = defaultdict(set)
     for uid, row in history.items():
         replaces = row.get("supersedes", {}).get("id")
         root = roots[uid] = roots[replaces] if replaces else uid
@@ -193,21 +197,34 @@ def check_corrections(registry, files, history, stats=None):
         seen.add(origin)
         if row["outcome"] == "found":
             positive[root].add(origin)
+            named[root, origin].update(row["people"])
         # Two readers may correct the same line. Neither file order nor a later
         # date resolves that disagreement. A further correction must cite a tip.
         active[root].pop(replaces, None)
-        active[root][uid] = (origin, row["outcome"])
+        active[root][uid] = (origin, row["outcome"], frozenset(row["people"]))
     confirmed, withdrawn, errors = set(), set(), []
+    removed, at_location = defaultdict(set), defaultdict(set)
     for root, tips in active.items():
         answers = set(tips.values())
         if len(answers) != 1:
             errors.append("competing corrections in the log, reconcile the outstanding readings")
             continue
-        origin, outcome = answers.pop()
+        origin, outcome, people = answers.pop()
+        if outcome == "found":
+            # Correcting a namesake can leave both the source and outcome unchanged.
+            removed[origin].update(named[root, origin] - people)
+        if outcome in ("found", "nothing"):
+            for uid in tips:
+                row = history[uid]
+                target = row["url"].strip() or (row["source"].strip(), row["query"].strip())
+                for pid in people:
+                    at_location[origin, target, pid].add(outcome)
         kept = {origin} if outcome == "found" else set()
         confirmed.update(kept)
         withdrawn.update(positive[root] - kept)
     unavailable = (seen - confirmed) | withdrawn
+    if any(len(results) > 1 for results in at_location.values()):
+        errors.append("readers disagree about a person at the same location, correct the mistaken reading")
     direct = set()
     for i, r in enumerate(registry.get("relations", [])):
         if r["evidence"] != "document":
@@ -218,13 +235,34 @@ def check_corrections(registry, files, history, stats=None):
             errors.append(f"relations[{i}]: a direct source was withdrawn in the log")
         elif sources & unavailable:
             errors.append(f"relations[{i}]: no current found reading for a logged direct source")
+        if any(removed[g].intersection(key(r)[1:]) for g in sources):
+            errors.append(f"relations[{i}]: a correction removed a participant from the cited record")
     for name, data in files.items():
         if any(f["certainty"] == "record" and f["independence_group"].strip() in unavailable
                for card in data["people"].values() for f in card["facts"]):
             errors.append(f"{Path(name).name}: a record relies on a withdrawn or unconfirmed reading")
+        for pid, card in data["people"].items():
+            for fact in card["facts"]:
+                if fact["certainty"] != "record":
+                    continue
+                group = fact["independence_group"].strip()
+                claim = fact.get("claim")
+                parties = claim[1:] if isinstance(claim, list) else ()
+                if pid in removed[group] or removed[group].intersection(parties):
+                    errors.append(f"{Path(name).name}: a correction removed a person named in a record")
     if stats is not None:
         stats.update(direct_origins_checked=len(direct & seen), direct_origins_unlogged=len(direct - seen))
     return errors
+
+
+def check_promotions(before, after):
+    """Removing a link's pointer does not settle the previous alternatives."""
+    prior = {key(r): r["hypothesis"] for r in before["relations"] if text(r.get("hypothesis"))}
+    open_counts = {h["id"]: sum(v["status"] == "open" for v in h["variants"])
+                   for h in after.get("hypotheses", [])}
+    return [f"relations[{i}]: previous hypothesis still needs one surviving alternative"
+            for i, r in enumerate(after["relations"])
+            if r["evidence"] == "document" and key(r) in prior and open_counts.get(prior[key(r)]) != 1]
 
 
 def claim_key(claim):
@@ -390,6 +428,7 @@ def main(argv=None):
             errors += structural(old)
             if not errors:
                 result["comparison"] = compare(old, registry)
+                errors += check_promotions(old, registry)
                 if result["comparison"]["removed_variants"]:
                     errors.append("comparison: a previous variant disappeared, keep rejected alternatives")
     except (ValueError, TypeError, KeyError, OSError, AttributeError, RecursionError) as exc:
@@ -397,7 +436,8 @@ def main(argv=None):
         return 2
     if errors:
         # Keep the diff available for repair, never show a failed tree as verified.
-        result = {"comparison": result["comparison"]} if "comparison" in result else {}
+        result = ({"comparison": {k: result["comparison"][k] for k in ("changes", "removed_variants")}}
+                  if "comparison" in result else {})
     print(json.dumps({"errors": errors, "report": result}, indent=2))
     return int(bool(errors))
 
