@@ -14,6 +14,9 @@ people.json
 /cases/
 *.ged
 *.gedcom
+!example/broken_tree.ged
+# the review page made by tools/check_tree.py
+review*.html
 
 # OS / editor
 .DS_Store

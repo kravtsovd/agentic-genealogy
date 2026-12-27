@@ -1,0 +1,61 @@
+0 HEAD
+1 SOUR agentic-genealogy
+1 GEDC
+2 VERS 5.5.1
+1 CHAR UTF-8
+1 NOTE Invented family with five planted mistakes. Try: python3 tools/check_tree.py example/broken_tree.ged --lang ru --html review.html
+0 @I1@ INDI
+1 NAME Вера Петровна /Соколова/
+1 SEX F
+1 BIRT
+2 DATE 7 SEP 1916
+2 SOUR @S1@
+3 PAGE лист 41, запись 12, https://example.org/case/1005/41
+1 DEAT
+2 DATE 1989
+0 @I2@ INDI
+1 NAME Пётр Ильич /Соколов/
+1 SEX M
+1 BIRT
+2 DATE 1885
+1 DEAT
+2 DATE 1912
+0 @I3@ INDI
+1 NAME Мария Ивановна /Соколова/
+1 SEX F
+1 BIRT
+2 DATE ABT 1890
+1 DEAT
+2 DATE 1961
+0 @I4@ INDI
+1 NAME Степан Кузьмич /Соколов/
+1 SEX M
+1 BIRT
+2 DATE 1875
+1 DEAT
+2 DATE 1920
+0 @I5@ INDI
+1 NAME Иван Фомич /Лебедев/
+1 SEX M
+1 BIRT
+2 DATE 1882
+1 DEAT
+2 DATE 1935
+0 @I6@ INDI
+1 NAME Иван Фомич /Лебедев/
+1 SEX M
+1 BIRT
+2 DATE 1882
+0 @F1@ FAM
+1 HUSB @I2@
+1 WIFE @I3@
+1 CHIL @I1@
+0 @F2@ FAM
+1 HUSB @I4@
+1 CHIL @I2@
+0 @F3@ FAM
+1 HUSB @I5@
+1 CHIL @I3@
+0 @S1@ SOUR
+1 TITL Метрическая книга, 1916 (пример)
+0 TRLR

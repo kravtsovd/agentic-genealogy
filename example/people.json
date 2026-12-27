@@ -16,6 +16,15 @@
       "places": [], "sources": [], "note": "The root person. Living, so masked in every export."
     },
     {
+      "id": "demo-father",
+      "name": {"surname": "Sokolov", "given": "Demo", "patronymic": "", "birth_surname": "", "aka": []},
+      "sex": "M", "display": "Demo Sokolov senior (father)", "role": "father",
+      "generation": -1, "lines": [1], "side": "ours", "kind": "person",
+      "confidence": "documented", "living": true,
+      "mask": {"words": ["Demo"], "as": "Father"},
+      "places": [], "sources": [], "note": "Living, so masked in every export."
+    },
+    {
       "id": "demo-grandmother",
       "name": {"surname": "Sokolova", "given": "Vera", "patronymic": "Petrovna", "birth_surname": "", "aka": []},
       "sex": "F", "display": "Vera Petrovna Sokolova", "role": "grandmother",
@@ -53,10 +62,17 @@
   ],
   "relations": [
     {
-      "type": "parent", "parent": "demo-grandmother", "child": "demo-you-parent-placeholder",
+      "type": "parent", "parent": "demo-father", "child": "demo-you",
+      "evidence": "document", "independence_group": "own-birth-certificate",
+      "source": "own birth certificate, kept at home", "locator": "certificate No. 000000 (demo), field: father",
+      "quote": "Father: Sokolov Demo",
+      "note": "Your own papers are the first link of the chain."
+    },
+    {
+      "type": "parent", "parent": "demo-grandmother", "child": "demo-father",
       "evidence": "family", "independence_group": "family-memory",
       "source": "findings_demo.json#demo-grandmother",
-      "note": "Placeholder omitted from this demo; shown only to illustrate a parent relation."
+      "note": "Known in the family. His birth certificate would turn this into a document."
     },
     {
       "type": "parent", "parent": "demo-great-grandmother", "child": "demo-grandmother",
