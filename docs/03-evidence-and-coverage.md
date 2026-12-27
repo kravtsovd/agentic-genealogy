@@ -40,6 +40,21 @@ father — those are two. A database card and the scan it was keyed from — tha
 When you record a relation, note its **independence group**: a short label for the origin of the
 information. Two relations resting on the same origin do not strengthen each other.
 
+### Three separate decisions
+
+1. What does the source say? Keep a short literal `quote`, `locator`, `coverage` and the role
+   and ids in `claim`. Use the same claim in the finding. Put your reading of an uncertain letter
+   in a note. Keep the image and the first transcription.
+2. Who is this person? Give reasons for joining two entries and search for a competing household.
+   If the identity is open, keep the proposed link as a hypothesis even when the quote is clear.
+3. Is this part of a continuous chain? A well documented grandparent does not fill a gap
+   between the root and the parent. Compare the possible chain, the chain by document labels
+   and the chain supported by complete, reviewed links. [See the exact fields](../formats/registry.md).
+
+Two readers can agree and still read the wrong row. Check both halves of a spread.
+Write down the child's sex and column when entry numbers repeat. Treat birth, baptism,
+death and burial as separate events. Record the calendar before comparing dates.
+
 ## Coverage: say what you actually looked at
 
 This is the field that stops the most common lie (see
@@ -62,7 +77,7 @@ So write coverage as a plain phrase:
 Before you log `nothing`, say what the source would have had to contain for its silence to mean
 something. A land-tax roll does not list wives and children; its silence about a woman is not
 evidence she was absent. If the source could not have held your person even if he were there, the
-outcome is `blocked` or `context` — never `nothing`.
+journal outcome is `blocked` if the relevant material was unavailable. Use `context` in the findings for background.
 
 ### The seen-mark belongs to the frame
 
@@ -70,18 +85,28 @@ When you read scanned archive cases, an *opened* frame is not a *read* frame. In
 write: the case id, the frame numbers as the viewer shows them, which columns you read, and the
 frame to resume from. This is the one universal "already seen this" mark that most projects lack.
 
-## When a conclusion changes: supersede, do not delete
+## When a conclusion changes
 
-Research is revision. When a new check overturns an earlier conclusion, do not quietly edit the old
-line away. Record the new line with a `supersedes` pointer to the old one:
+Append a [journal entry](../formats/research-log.md) with a `supersedes` pointer to an earlier id.
+Correct the derived notes and leave the original observation intact. Save the old registry first.
 
-```json
-"supersedes": {"date": "2026-12-14", "who": "line-2 researcher",
-               "why": "the church-name search is impossible in this inventory, not merely unhelpful"}
+```sh
+python3 tools/validate_method.py --before example/people.json --registry example/people.json --findings example/findings_demo.json
 ```
 
-Why: a reader — or you, in a month — needs to see that the answer changed, and on what evidence.
-A tree whose history is erased cannot be trusted or corrected.
+Both inputs are identical here, so no links should move. In your case supply two versions
+with the same root. The report names changed fields and people gained or lost on each path.
+It reports a deleted alternative even if the number of ancestors stays the same.
+The comparison uses the citations saved in each registry. Only the current registry is
+cross-checked against the supplied findings.
+
+For each proposed parent, `ancestry.edges` holds out that link in memory. Its zero-based
+`row` points into `relations`. The `loss` counts ancestors no longer reachable by any birth
+path. Rows with no loss are omitted. Losses overlap, so never sum the column.
+Use this measure to choose what to check first. It says nothing about how likely a claim is.
+
+Before accepting a change, inspect the contrary evidence. Record the decision, its author
+and the remaining uncertainty. Rebuild the pages that depend on it and check the links again.
 
 ---
 

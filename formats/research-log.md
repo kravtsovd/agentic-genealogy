@@ -7,27 +7,37 @@ traced to the check that produced it.
 File: `research_log/log_<researcher-id>.jsonl` — one JSON object per line, UTF-8. A runnable example
 is in [`../example/research_log/log_demo.jsonl`](../example/research_log/log_demo.jsonl).
 
-Save as you go — rewrite the whole file every few checks — so a stopped agent loses nothing. But
-**never rewrite the file from a stale in-memory copy** (see
-[docs/02, failure 5](../docs/02-how-an-agent-misleads-you.md)).
+Append one complete line after each check. Give each writer a separate log.
+Keep the first reading even when it changes. See [the failure modes](../docs/02-how-an-agent-misleads-you.md).
 
 ## One entry
 
+Shown with line breaks for reading. Write it as one line in the file.
+
 ```json
-{"date": "2026-12-11",
- "who": "line-1 researcher",
- "line": 1,
- "people": ["demo-grandmother"],
- "source": "a WWII loss database",
- "url": "https://example-archive.org/record/12345",
- "query": "Sokolov, born 1905-1915",
- "outcome": "nothing",
- "coverage": "first page of results, 20 of 134",
- "note": "Only a namesake from another region. Not ours."}
+{
+  "id": "demo-1",
+  "date": "2026-12-11",
+  "who": "line-1 researcher",
+  "line": 1,
+  "people": [
+    "demo-grandmother"
+  ],
+  "source": "a WWII loss database",
+  "url": "https://example-archive.org/search?q=Sokolov",
+  "query": "Sokolov, born 1905-1915",
+  "outcome": "nothing",
+  "coverage": "first page of results, 20 of 134",
+  "note": "Only a namesake from another region. Not ours.",
+  "independence_group": "loss-database-search",
+  "expected": "The database lists casualties by surname and birth year. This query covers the reported year range."
+}
 ```
 
 | Key | Value |
 |---|---|
+| `id` | stable, unique across the logs supplied together |
+| `expected` | required for `nothing`. Explain why this source and query could have found the person |
 | `date` | the day of the check, `YYYY-MM-DD` |
 | `who` | your researcher label |
 | `line` | which family line (1-N); `0` for the whole family or for method |
@@ -37,6 +47,7 @@ Save as you go — rewrite the whole file every few checks — so a stopped agen
 | `query` | the words searched or the section read |
 | `outcome` | exactly one of `found`, `lead`, `asked`, `nothing`, `blocked` — **no other word** |
 | `coverage` | what you actually looked at (see [docs/03](../docs/03-evidence-and-coverage.md)) |
+| `independence_group` | stable origin label; copies and extracts from the same act share it |
 | `note` | one or two short sentences, plain words |
 | `supersedes` | optional — when this check changes an earlier conclusion (see below) |
 
@@ -55,12 +66,28 @@ you sent is `asked`. Any sixth word breaks tools that read the log — keep to t
 
 ## `supersedes`
 
-When a later check overturns an earlier conclusion, do not delete the old line. Add the new line with:
+Append a correction that points to the earlier entry. This is the pointer in the second example line.
 
 ```json
-"supersedes": {"date": "2026-12-14", "who": "line-1 researcher",
-               "why": "the first negative only checked page 1; pages turn with a different parameter"}
+{
+  "supersedes": {
+    "id": "demo-1",
+    "date": "2026-12-11",
+    "who": "line-1 researcher",
+    "why": "pagination turned with a different parameter; earlier nothing covered only page 1"
+  }
+}
 ```
+
+A date and author can repeat on the same day. The id must point to an earlier row with that date
+and author. Pass separate logs in order, original first, using one `--log` per file.
+A missing row, duplicate id, forward reference or self-reference fails validation.
+
+If a correction withdraws a positive reading, review every link that relied on that origin.
+The checker flags a remaining direct citation or `record` in the supplied files. A correction
+that confirms the same origin must state `found` and carry the same `independence_group`.
+Check the corrected words against the image. Without `--log`, the report says
+`journal_checks.supplied: false` and cannot catch withdrawals.
 
 ## Coverage is required
 

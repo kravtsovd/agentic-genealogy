@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": "1.0",
-    "updated": "2026-12-25",
+    "updated": "2026-12-27",
     "root": "demo-you",
     "note": "SYNTHETIC DEMO FAMILY. Every person, place, date, and DNA match below is invented to show the format. It is not anyone's real family."
   },
@@ -56,7 +56,7 @@
       "confidence": "hypothesis", "living": true,
       "mask": {"words": ["match"], "as": "the match"},
       "places": ["tomsk-region"],
-      "sources": ["findings_demo.json#dna"],
+      "sources": ["findings_demo.json#demo-dna-match"],
       "note": "Living, masked. Link to our line is a hypothesis, see hyp-sokolov-bridge."
     }
   ],
@@ -64,21 +64,30 @@
     {
       "type": "parent", "parent": "demo-father", "child": "demo-you",
       "evidence": "document", "independence_group": "own-birth-certificate",
+      "claim": ["parent", "demo-father", "demo-you"],
       "source": "own birth certificate, kept at home", "locator": "certificate No. 000000 (demo), field: father",
-      "quote": "Father: Sokolov Demo",
+      "coverage": "child and father fields on the certificate", "quote": "Father: Sokolov Demo",
+      "review": "direct", "identity": "resolved",
       "note": "Your own papers are the first link of the chain."
     },
     {
       "type": "parent", "parent": "demo-grandmother", "child": "demo-father",
       "evidence": "family", "independence_group": "family-memory",
+      "claim": ["parent", "demo-grandmother", "demo-father"],
       "source": "findings_demo.json#demo-grandmother",
+      "coverage": "one family account of the parent and child", "review": "indirect",
       "note": "Known in the family. His birth certificate would turn this into a document."
     },
     {
       "type": "parent", "parent": "demo-great-grandmother", "child": "demo-grandmother",
       "evidence": "document", "independence_group": "sokolov-1916-baptism",
+      "claim": ["parent", "demo-great-grandmother", "demo-grandmother"],
       "source": "findings_demo.json#demo-grandmother",
-      "note": "The 1916 baptism names Maria Ivanovna as the mother."
+      "coverage": "frame 41 of 212, child and parents",
+      "locator": "frame 41, baptism entry, child and parents",
+      "quote": "Vera, daughter of Maria Ivanovna Sokolova",
+      "review": "direct", "identity": "resolved",
+      "note": "The entry names the mother of the child on this page. The father's own birth record is missing."
     }
   ],
   "hypotheses": [
@@ -89,7 +98,7 @@
         {"status": "open", "claim": "1915 per the certificate",
          "for": ["the certificate carries this date"], "against": ["three relatives say she was younger"]},
         {"status": "open", "claim": "~1918 per family",
-         "for": ["three relatives agree"], "against": ["no document yet"]}
+         "for": ["three relatives agree"], "against": ["a 1916 baptism predates this birth year if the child is the same Vera"]}
       ],
       "would_settle": "the earliest document predating the certificate that carries an age and a parent's name"
     },

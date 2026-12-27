@@ -1,16 +1,8 @@
 # 02 — How an agent misleads you
 
-This is the most important page in the repository.
-
-An AI agent researching your family is fast, tireless, and — unless you hold it to the rules — a
-confident liar. Below are **five real ways** an agent got a family tree wrong on real searches, each
-with the check that catches it. Run the five checks against your own findings before you call
-anything done.
-
-These five come from a practitioner who ran agent-driven searches on his own family for months.
-Everything here generalizes beyond genealogy: it is how any agent oversells a result.
-
----
+The first five cases come from a practitioner's family research. The next three are checks
+you can reproduce, including a deliberately wrong link in the synthetic example.
+Run them before accepting a new branch.
 
 ## 1. It made a find sound bigger than it was
 
@@ -58,14 +50,39 @@ rather than deleting — so it stays visible why the answer changed.
 
 ---
 
-## The pattern behind all five
+## 6. A real quotation gets attached to the wrong child
 
-Four of the five are the same mistake wearing different clothes: **the agent reported its activity
-as if it were a result.** A test, a table, a similar spelling, an opened page — none of these is a
-finding until it survives the three-part rule: source, coverage, status.
+In the [example](../example/people.json), a baptism names Vera as Maria's daughter.
+Copy that citation onto the link between Vera and her son. The words are still correct.
+The child in the quote has changed.
 
-The fifth is about never trusting your own process to be careful. Make the data format force
-honesty (see [the formats](../formats/)) and the agent cannot quietly lose or inflate a result.
+**Test it.** Use a private copy of the example. The validator compares the two endpoints
+and the role in `claim` against the finding. Changing a label or redirecting the link to
+a file with the same name in another folder cannot supply the missing act.
+
+## 7. Three copies look like three witnesses
+
+An index, a scan and a transcript can all come from the same register entry. A second
+reader can catch a mistake while adding no independent evidence about the event.
+
+**Test it.** Give copies of one act the same `independence_group`. Count origins.
+Ask how the information entered the next source. A second register copied from the first
+can carry the very same error.
+
+## 8. Zero warnings hides a gap in the dates
+
+Remove a parent's birth date. Their age at the child's birth can no longer raise a warning.
+
+**Test it.** Run the [date check](../tools/check_plausibility.py) and look at
+`coverage.parent_age` and `skipped`. Separate exact comparisons, rough estimates and missing
+dates. Record the calendar. A death in late December in the Julian calendar can fall in
+January of the next Gregorian year.
+
+## What to ask the reviewer
+
+Show the passage, the people it names and the strongest competing explanation.
+Then show what you checked, what you could not read and which branches depend on the decision.
+The [regression tests](../tools/tests/test_counterexamples.py) let you try the same mistakes again.
 
 ---
 

@@ -1,0 +1,163 @@
+"""Contradictions at the boundaries between a journal, findings, and a registry."""
+from contextlib import redirect_stdout, redirect_stderr
+from copy import deepcopy
+from io import StringIO
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import check_plausibility as dates
+import check_scans
+import evidence_audit as evidence
+import validate_method as method
+
+
+class CrossChecks(unittest.TestCase):
+    def setUp(self):
+        example = ROOT / "example"
+        self.tree = json.loads((example / "people.json").read_text())
+        self.file = "findings_demo.json"
+        self.findings = json.loads((example / self.file).read_text())
+        self.log = (example / "research_log/log_demo.jsonl").read_text().splitlines()
+        self.root, self.middle, self.last = self.tree["relations"]
+        self.card = self.findings["people"][self.last["child"]]["facts"]
+        self.people = {p["id"]: p for p in self.tree["persons"]}
+
+    def check(self):
+        return method.crosscheck(self.tree, self.findings, self.file)
+
+    def run_case(self, change=None):
+        with TemporaryDirectory() as folder:
+            base = Path(folder)
+            files = {"people.json": json.dumps(self.tree), self.file: json.dumps(self.findings),
+                     "log.jsonl": "\n".join(self.log)}
+            for name, content in files.items():
+                (base / name).write_text((change or {}).get(name, content), encoding="utf-8")
+            out = StringIO()
+            with redirect_stdout(out), redirect_stderr(out):
+                code = method.main(["--registry", str(base / "people.json"),
+                                    "--log", str(base / "log.jsonl"),
+                                    "--findings", str(base / self.file)])
+            return code, out.getvalue()
+
+    def test_rival_in_findings_alone(self):
+        rival = dict(self.people[self.last["parent"]], id="rival")
+        self.tree["persons"].append(rival)
+        self.card.append(dict(self.card[0], claim=["parent", "rival", self.last["child"]]))
+        self.assertTrue(self.check())
+        code, data = self.run_case()
+        self.assertEqual(code, 1)
+        self.assertNotIn("usable", json.loads(data)["report"])
+
+    def test_unrecognized_or_reversed_claim_does_not_hide_a_conflict(self):
+        a, b = self.last["claim"][1:]
+        for claim in (["mother", a, b], ["biological", a, b], ["parent", b, a], None):
+            self.card[2]["claim"] = claim
+            self.assertTrue(self.check(), claim)
+
+    def test_family_account_also_needs_a_dispute_flag(self):
+        self.card[2]["claim"] = self.middle["claim"]
+        self.assertTrue(self.check())
+        self.middle.update(review="conflict", hypothesis=self.tree["hypotheses"][0]["id"])
+        self.assertFalse(self.check())
+
+    def test_correction_withdraws_the_origin(self):
+        prior = json.loads(self.log[2])
+        correction = dict(prior, id="demo-7", outcome="nothing", expected="same register",
+                          supersedes={k: prior[k] for k in ("date", "who", "id")})
+        correction["supersedes"]["why"] = "Read the wrong column"
+        self.log.append(json.dumps(correction))
+        code, output = self.run_case()
+        self.assertEqual(code, 1)
+        self.assertIn("withdrawn", output)
+        self.assertEqual(json.loads(output)["report"], {})
+        self.log[-1] = json.dumps(dict(correction, outcome="found"))
+        self.assertEqual(self.run_case()[0], 0)
+
+    def test_duplicate_json_keys_are_not_silently_collapsed(self):
+        for name in ("people.json", self.file):
+            data = json.dumps(self.tree if name == "people.json" else self.findings)
+            change = '{"hidden":1,"hidden":2,' + data[1:]
+            code, output = self.run_case({name: change})
+            self.assertNotEqual(code, 0)
+            self.assertNotIn("hidden", output)
+        code, _ = self.run_case({"log.jsonl": '{"outcome":"blocked",' + self.log[0][1:]})
+        self.assertNotEqual(code, 0)
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "duplicate.json"
+            path.write_text('{"frames":[],"frames":[]}')
+            for tool in (dates, check_scans):
+                with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+                    tool.main([str(path)])
+
+    def test_copy_of_one_act_under_a_url_and_a_pointer(self):
+        self.last["sources"] = [dict(self.last, source=self.card[0]["url"], independence_group="another")]
+        self.assertTrue(self.check())
+        self.last["sources"][0]["independence_group"] = self.last["independence_group"]
+        self.assertFalse(self.check())
+        self.assertEqual(len(evidence.origins(self.last)), 1)
+
+    def test_bad_json_pointer_is_not_an_external_document(self):
+        for suffix in (" ", "\t", "?version=2", "/"):
+            self.last["source"] = self.file + suffix + "#" + self.last["child"]
+            self.last["quote"] = "Different child"
+            self.assertTrue(self.check())
+
+    def test_unknown_person_kind_or_sex(self):
+        who = self.people[self.root["parent"]]
+        for k, value in (("kind", "persn"), ("kind", "placeholder"), ("sex", "m")):
+            original = who[k]
+            who[k] = value
+            self.assertTrue(method.validate_registry(self.tree))
+            who[k] = original
+
+    def test_guardian_can_be_a_grandparent(self):
+        self.tree["relations"].append(dict(type="parent", parent_kind="guardian",
+            parent=self.middle["parent"], child=self.root["child"], evidence="family"))
+        self.assertFalse(evidence.structural(self.tree))
+
+    def test_dna_and_alias_changes_are_visible_without_values(self):
+        previous = deepcopy(self.tree)
+        self.tree.update(dna_matches=[], aliases=[])
+        delta = evidence.compare(previous, self.tree)
+        self.assertEqual([v["key"] for v in delta["changes"]], [["aliases"], ["dna_matches"]])
+        self.assertNotIn(previous["dna_matches"][0]["note"], json.dumps(delta))
+
+    def test_assign_stable_ids_then_rephrase(self):
+        old = deepcopy(self.tree)
+        variant = self.tree["hypotheses"][0]["variants"][0]
+        variant["id"] = "certificate"
+        self.assertFalse(evidence.compare(old, self.tree)["removed_variants"])
+        with_id = deepcopy(self.tree)
+        variant["claim"] += "."
+        self.assertFalse(evidence.compare(with_id, self.tree)["removed_variants"])
+        self.assertTrue(evidence.compare(old, self.tree)["removed_variants"])
+
+    def test_skip_an_undated_parent_but_check_grandparent(self):
+        self.people[self.root["child"]]["birth"] = {"year": 1900}
+        self.people[self.root["parent"]].pop("birth", None)
+        report = dates.audit(self.tree)
+        self.assertIn("descendant_before_ancestor", {v["kind"] for v in report["warnings"]})
+        self.assertGreater(report["coverage"]["ancestry_gaps"]["checked"], 0)
+        self.middle["parent_kind"] = "guardian"
+        self.assertNotIn("descendant_before_ancestor", {v["kind"] for v in dates.check(self.tree)})
+
+    def test_marriage_must_fit_both_lifetimes(self):
+        pair = dict(type="couple", a=self.last["child"], b=self.root["parent"],
+                    union="Marriage", start={"year": 1900}, end={"year": 1995}, evidence="family")
+        self.tree["relations"].append(pair)
+        self.people[pair["b"]]["death"] = {"year": 1970}
+        warnings = dates.check(self.tree)
+        self.assertTrue(any(w["kind"] == "marriage_before_birth" and w["person"] == pair["a"] for w in warnings))
+        self.assertTrue(any(w["kind"] == "marriage_after_death" and w["person"] == pair["b"] for w in warnings))
+        self.assertTrue(any("union" in m for m in method.validate_registry(self.tree)))
+        pair["union"] = "marrige"
+        self.assertIn("unknown_union", {w["kind"] for w in dates.check(self.tree)})
+
+
+if __name__ == "__main__":
+    unittest.main()

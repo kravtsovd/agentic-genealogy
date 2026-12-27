@@ -1,8 +1,9 @@
 # 06 — Archives and databases
 
-Where the records are, and the traps that waste a search. This catalog is for the former USSR.
-Everything here is a public source; none of it needs a paid account to *search* (opening some scans
-does — that is a human decision, see [05 — Privacy](05-privacy.md)).
+These sources cover the former USSR. Check the terms for the particular collection and service.
+An index, a timed reading room, a copy and a search by an archivist can have four different prices.
+Record the service, currency, date, time limit and any extra charge for the answer.
+Leave account creation, orders and payment to the person running the search. See [05 - Privacy](05-privacy.md).
 
 > **See it in a real search.** Agents read open databases and parish registers and log every check:
 > [English, 0:20](https://www.youtube.com/watch?v=GROqVLBTnNc&t=20s) · [Русский, 0:19](https://www.youtube.com/watch?v=--nQjr6KWSA&t=19s).
@@ -25,12 +26,11 @@ Search both, start with Cyrillic, and after a hit **open the record and read whi
 matched** — then log that spelling. A search by a short stem can surface a different, longer
 surname; that is a search hypothesis, never a confirmed variant.
 
-### A 403 is not a country block
+### Describe what failed
 
-An automated fetch is often refused where an ordinary browser opens the same file. Try, in order:
-a browser-like user agent, plain `http`, then the Internet Archive copy
-(`https://web.archive.org/web/<address>`). Only then log it — and if you never tried a browser,
-log it as "not checked in a browser", not `blocked`.
+A timeout or an HTTP 403 alone says little about the cause. Record the address, time and method tried.
+Look for an authorized catalogue, public edition or second copy. Respect access and copying restrictions.
+Log a blocked image separately from an index you could search. Never report a missing person from a failed request.
 
 ### Read how an inventory titles a record type before choosing a search word
 
@@ -40,6 +40,56 @@ are there under the district name. Walk the inventory's case titles in full befo
 gap — the visible list often truncates long titles with an ellipsis, and your settlement can hide
 behind exactly that cut.
 
+## Read a scan twice
+
+1. Read the cover, section title, place, date and column headings. A catalogue section can group several parishes.
+   Record the viewer's frame number and the manuscript's folio separately. Check the reverse side.
+   See the [catalogue example in issue 4](https://github.com/kravtsovd/agentic-genealogy/issues/4).
+2. Keep the full spread where permitted. Enlarge the row with its neighbours and the right-hand columns.
+   A birth number can occur in both the male and female columns. Include the column in the locator.
+3. Give a second reader the same spread, crop and locator under a neutral filename. Withhold names, OCR,
+   the proposed relationship and the first answer. Save both readings before discussing them.
+4. Compare letters against a nearby line in the same hand. Keep uncertain letters, alternatives and gaps.
+   Record a modern spelling separately. A human checks the original before accepting the conclusion.
+5. Check the closest wrong row on purpose. State whether an adult was a parent, witness or godparent.
+   Keep two godparents separate unless a source actually describes their relationship.
+
+**Brief for a reader**
+
+> Transcribe the entry and its headings. Give the section, number, column, event dates and each person's role.
+> Quote the words of kinship. Mark letters you cannot read. Which fields come from the cover or a neighbouring row?
+> Save the literal text before suggesting names or identities.
+
+**Private image inventory.** List the expected frame ids before reading. Save one JSON file next to the images.
+The following fields go into [the scan checker](../tools/check_scans.py).
+
+| Object | What to store |
+|---|---|
+| Inventory | `expected` (unique frame ids) and `frames` (one object per image) |
+| Frame | `id`, relative `file`, `archive` including collection and volume, `frame` as text, lowercase `sha256` of the bytes, `entries` |
+| Entry | unique `locator` on this frame, `independence_group` of the act, `coverage`, `decision`, `status` and `readings` |
+| Reading | unique `id`, `reader`, literal `text` and `blind` (true only if no prior reading or suggested answer was seen) |
+
+Use `read`, `partial`, `unread` or `conflict`. An unread entry has an empty list of readings.
+Describe what to inspect next in `decision`. A transcription difference can be as small as spelling.
+The reader decides whether it changes a claim. An extract, OCR, two readings and two scans of one act
+all share a single origin.
+
+```sh
+python3 tools/check_scans.py manifest.json
+```
+
+Use `--root` for a different image directory. The checker compares the inventory to local files.
+It cannot tell whether the supplied list covers a whole book or a reader was actually blind.
+
+## Check the route before ordering
+
+For example, the [Sverdlovsk archive's rules](https://gaso-ural.ru/uslugi/platnye/) describe a request
+about one event in one year. The archive declines these requests from individuals by email.
+It bills the search and the answer separately. Its [copy form](https://gaso-ural.ru/zaprosy/zsd/)
+requires the collection, inventory, volume and folio. Check the current rules before each order.
+Someone else's price, turnaround or successful email describes their particular case.
+
 ## The public bases
 
 | Base | Holds | Note |
@@ -47,7 +97,7 @@ behind exactly that cut.
 | **FamilySearch** | church books, civil records worldwide | free account to view many images; huge but uneven for the ex-USSR |
 | **MyHeritage / Ancestry / 23andMe** | trees and DNA matches | Cyrillic-first; trees are user-made, treat as leads |
 | **GEDmatch** | cross-service DNA, segment tools | the place to compare segments pairwise |
-| **Yandex Archive** (`ya.ru/archive`) | digitized Russian archive cases, OCR'd | **the recognized text is free to read**; opening a frame image asks for an account |
+| **Yandex Archive** (`ya.ru/archive`) | digitized Russian archive cases and OCR | record separately whether you read an index, machine text or a scan. See the [service terms](https://yandex.ru/legal/archive/ru/) |
 | **OBD Memorial / Pamyat Naroda / 1418museum.ru** | WWII service, loss, award, and POW records | award cards often carry a home address and relatives |
 | **Repression and deportation lists** (regional "memorial" books) | arrests, sentences, rehabilitation | names a person to a place and year with precision |
 | **Regional state archives** (oblast/krai) | the actual parish and civil books | often a paid desk or a formal request; this is where a hired archivist helps |
@@ -60,10 +110,8 @@ behind exactly that cut.
 - **`&searchArea=title` is ignored** on that service too; a search never restricts itself to headings.
   To read a whole inventory's headings, walk the catalog pages and take each case's full long name
   from the page's embedded data, because the visible list truncates.
-- **Russian/Kazakh/Belarusian/Ukrainian archive sites** often refuse robots or serve only over plain
-  `http`. Expect to try the three fallbacks above.
-- **Handwritten scans** (19th-century Russian cursive) need a vision OCR pass and then a human read.
-  Keep the literal reading apart from the modern normalized form.
+- **A machine reading** can point to an entry. Check the original and follow the
+  [two readings](#read-a-scan-twice) above before relying on it.
 - **An extract is not the act.** A full act carries columns an extract drops. A record held only as a
   database card or an extract is not finished.
 
