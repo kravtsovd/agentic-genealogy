@@ -10,7 +10,7 @@
 2. Откройте список книг этого прихода и выпишите годы. Если книги кончаются в 1849-м, а вам нужен 1870-й, искать там нечего.
 3. Откройте обложку книги, первые кадры. Название раздела на сайте - ещё не название прихода ([урок](https://github.com/kravtsovd/agentic-genealogy/issues/4)).
 
-Где смотреть, что сохранилось: каталог на сайте архива, [FamilySearch](https://www.familysearch.org/ru/), [Яндекс Архив](https://ya.ru/archive), сводка [«Метрические книги в архивных фондах России»](https://metrics.tilda.ws/), для Беларуси [указатель на archives.gov.by](https://archives.gov.by/home/genealogiya/metricheskie-knigi) (Виленская, Гродненская и Минская губернии).
+Где смотреть, что сохранилось: каталог на сайте архива, [FamilySearch](https://www.familysearch.org/ru/), [Яндекс Архив](https://ya.ru/archive), [каталог метрических книг](https://metrics.tilda.ws/) по архивам России, Украины и Беларуси, для Беларуси [указатель на archives.gov.by](https://archives.gov.by/home/genealogiya/metricheskie-knigi) (Виленская, Гродненская и Минская губернии).
 
 ## Куда писать
 

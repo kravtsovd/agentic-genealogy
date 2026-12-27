@@ -31,7 +31,7 @@ This repository is the **method, the data formats, and the archive catalog**. It
 
 ---
 
-> **По-русски: [гид в шести коротких страницах](guide/ru/README.md).** «ИИ всё выдумает», «ничего не оцифровано», «куда писать», «это однофамильцы», «ДНК - развод» - ответы на частые споры и вопросы.
+> **По-русски: [гид в семи коротких страницах](guide/ru/README.md).** «ИИ всё выдумает», «ничего не оцифровано», «куда писать», «это однофамильцы», «ДНК - развод» - ответы на частые споры и вопросы.
 
 ---
 
@@ -83,7 +83,7 @@ The whole method is one rule, applied everywhere:
 | [06 Archives and databases](docs/06-archives-and-databases.md) | The public bases and archives, with their real gotchas |
 | [07 Economics](docs/07-economics.md) | What costs money, when to pay, the "deciding sentence" and stop rule |
 | [08 Geography and time](docs/08-geography-and-time.md) | Mapping people onto places and a timeline |
-| [guide/ru/](guide/ru/README.md) | A short guide in Russian: six pages, one per common question or objection |
+| [guide/ru/](guide/ru/README.md) | A short guide in Russian: seven pages, one per common question or objection |
 | [formats/](formats/) | `people.json` registry, research log, and findings formats |
 | [example/](example/) | A synthetic family so the formats are runnable |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to send back what you learned — three ways, one of them needs no Git |
