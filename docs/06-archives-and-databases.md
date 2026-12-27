@@ -83,10 +83,28 @@ blind checks and differences between transcriptions.
 
 ```sh
 python3 tools/check_scans.py manifest.json
+python3 tools/check_scans.py manifest.json --before previous-manifest.json
 ```
 
-Use `--root` for a different image directory. The checker compares the inventory to local files.
-It cannot tell whether the supplied list covers a whole book or a reader was actually blind.
+Use `--root` for a different image directory. The first command compares the inventory to local files.
+Save the accepted inventory separately. On each revision, use the second command with that earlier file.
+You need only the current images. The comparison flags a replaced frame even after a checksum update.
+It also flags removed frames, lost entries, moved or rewritten readings and unexplained changes in coverage.
+File names and order may change. A better image gets a new id, a distinct frame description
+such as `41, second scan`, new readings and the original act's origin label.
+When reading an unread entry, keep its locator. You can add a column, for example
+`male column, No. 8` for `No. 8`. An unrelated entry cannot stand in for the missing one.
+A change of coordinates or a correction to an old locator needs human review.
+
+A correction always has `blind: false`. The checker also flags identical readings of two or more
+words by one reader in separate entries of the same origin if both are marked blind.
+A short name can trigger this check. Verify the reading order. A single word or a changed
+transcription can escape it. The checker cannot establish what a reader saw or whether the
+supplied list covers a whole book. Without the earlier inventory it cannot detect lost history.
+
+The scan inventory and registry are checked separately. Carry a material disagreement into
+the findings, the log and the affected link. An entry marked `conflict` in the inventory alone
+does not remove a registry link from the count.
 
 ## Check the route before ordering
 

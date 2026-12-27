@@ -147,7 +147,9 @@ account. Removing it from the calculation disconnects two ancestors. No person i
   Two readers may correct one row. If their results disagree, resolve the disagreement
   [in the log](formats/research-log.md#supersedes) before counting the link.
   If a reader reassigns the entry to a namesake, revisit each link to the former person.
-  Dropping a hypothesis pointer cannot settle competing accounts in the previous version.
+  Compare each save to the last accepted version. Keep the hypothesis attached while two
+  accounts remain open, even when you downgrade a link to a family account.
+  Changing an origin label cannot settle a disagreement about the same people on the same frame.
 - `check_tree.py` also accepts GEDCOM. Add `--html review.html` for a private page with
   links to the sources. Each path has its own weakest link. A changed passage, role or person
   resets the check mark. An older tree with only a source address still needs a reading.
@@ -161,7 +163,10 @@ account. Removing it from the calculation disconnects two ancestors. No person i
   `--strict` returns a nonzero exit code for warnings. Missing dates remain visible in `skipped`.
   It can also catch a grandchild born before a grandparent across a gap in the dates.
 - For local photographs, [make a scan inventory](docs/06-archives-and-databases.md#read-a-scan-twice)
-  and run `python3 tools/check_scans.py path/to/manifest.json`. The example contains no archive images.
+  and run `python3 tools/check_scans.py path/to/manifest.json`. On each revision add
+  `--before path/to/previous-manifest.json` to detect replaced images and lost readings.
+  Review scan disagreements against the registry yourself. The two checks run separately.
+  The example contains no archive images.
 
 > **Did a step fail, or did you find a better one?** Ask your agent:
 > *"Read `agents/contribute-back.md` and draft a note."* You see the text before anything is sent.

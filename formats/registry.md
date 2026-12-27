@@ -158,10 +158,14 @@ python3 tools/validate_method.py --registry example/people.json --findings examp
 Competing versions live inside one hypothesis as `variants`, each with a status. A rejected variant
 **stays in the file** with its reason, so nobody proposes it again.
 
-When you promote a link to `document`, pass the preceding registry with `--before`.
-If the same link previously cited a hypothesis, exactly one variant must remain open.
+Pass the last accepted registry with `--before` on each save. Do not use a failed save as the baseline.
+Keep the same hypothesis attached to the link while alternatives compete. This includes a
+middle step such as changing `hypothesis` to `family`. Detaching or replacing that pointer,
+or promoting the link to `document`, requires exactly one surviving variant.
+When every variant was rejected, you can remove the link and keep the rejected variants.
 Explain each rejection. Verify that the surviving text actually identifies this pair.
-The checker compares ids and counts. It cannot interpret a claim written in prose.
+The checker compares ids and counts. It cannot interpret a claim written in prose or
+recover a pointer that was already missing in both versions.
 
 ```json
 {

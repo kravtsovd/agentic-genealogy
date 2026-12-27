@@ -102,8 +102,18 @@ else still reports the old reading. A correction that drops an unrelated witness
 the parents' link intact.
 
 Two separate logs can disagree without a correction pointer. The validator flags
-`found` and `nothing` for the same person, origin and exact URL. For entries without a URL,
-it compares the source and query together. Use the exact frame address consistently.
+`found` and `nothing` for the same person, origin and exact URL. If the origin labels differ,
+independent searches are compared by person, address and query. Two different searches can
+share a search page. Use a link to the exact passage whenever possible.
+
+When a correction retracts a positive reading, the original address and each removed person
+remain disputed. This includes a reassignment to a namesake or a downgrade to a lead.
+Adding another witness, splitting the group or relabelling the origin cannot restore that person
+at that address. Correct a mistaken withdrawal using `supersedes`.
+If the right entry was on another row of that frame, cite the withdrawal, give the
+new row and explain the correction. Changing the query alone cannot move a citation.
+For entries without a URL, the checker compares the source and query together.
+Use the exact frame address consistently. It cannot identify the same page behind two different URLs.
 Search results for another frame or another person can differ. Empty `people` lists cannot
 identify a dispute about one person.
 

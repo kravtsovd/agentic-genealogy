@@ -185,11 +185,15 @@ def validate_log(lines, path="research-log.jsonl", known=None, previous=None, hi
     return errors
 
 
+def log_target(row):
+    return row["url"].strip() or (row["source"].strip(), row["query"].strip())
+
+
 def check_corrections(registry, files, history, stats=None):
     """Only the active conclusions in a correction chain can support a record."""
     roots, seen, positive = {}, set(), defaultdict(set)
     active = defaultdict(dict)
-    named = defaultdict(set)
+    named, passages = defaultdict(set), defaultdict(set)
     for uid, row in history.items():
         replaces = row.get("supersedes", {}).get("id")
         root = roots[uid] = roots[replaces] if replaces else uid
@@ -198,12 +202,15 @@ def check_corrections(registry, files, history, stats=None):
         if row["outcome"] == "found":
             positive[root].add(origin)
             named[root, origin].update(row["people"])
+            if row["people"]:
+                passages[root].add((log_target(row), frozenset(row["people"])))
         # Two readers may correct the same line. Neither file order nor a later
         # date resolves that disagreement. A further correction must cite a tip.
         active[root].pop(replaces, None)
         active[root][uid] = (origin, row["outcome"], frozenset(row["people"]))
     confirmed, withdrawn, errors = set(), set(), []
-    removed, at_location = defaultdict(set), defaultdict(set)
+    removed, at_location, by_query = defaultdict(set), defaultdict(set), defaultdict(set)
+    lost, found = set(), set()
     for root, tips in active.items():
         answers = set(tips.values())
         if len(answers) != 1:
@@ -216,14 +223,23 @@ def check_corrections(registry, files, history, stats=None):
         if outcome in ("found", "nothing"):
             for uid in tips:
                 row = history[uid]
-                target = row["url"].strip() or (row["source"].strip(), row["query"].strip())
+                target = log_target(row)
+                query = " ".join(row["query"].split())
                 for pid in people:
                     at_location[origin, target, pid].add(outcome)
+                    by_query[target, query, pid].add(outcome)
+                    if outcome == "found":
+                        found.add((target, pid))
+        # A withdrawal may point to a different image. Keep the original passage
+        # in scope even if another reader gives the same act a different label.
+        for target, prior_people in passages[root]:
+            remaining = people if outcome == "found" else frozenset()
+            lost.update((target, pid) for pid in prior_people - remaining)
         kept = {origin} if outcome == "found" else set()
         confirmed.update(kept)
         withdrawn.update(positive[root] - kept)
     unavailable = (seen - confirmed) | withdrawn
-    if any(len(results) > 1 for results in at_location.values()):
+    if lost & found or any(len(results) > 1 for table in (at_location, by_query) for results in table.values()):
         errors.append("readers disagree about a person at the same location, correct the mistaken reading")
     direct = set()
     for i, r in enumerate(registry.get("relations", [])):
@@ -256,13 +272,24 @@ def check_corrections(registry, files, history, stats=None):
 
 
 def check_promotions(before, after):
-    """Removing a link's pointer does not settle the previous alternatives."""
-    prior = {key(r): r["hypothesis"] for r in before["relations"] if text(r.get("hypothesis"))}
+    """Check the first edit that detaches the alternatives, including an intermediate downgrade."""
+    current = {key(r): r for r in after["relations"]}
     open_counts = {h["id"]: sum(v["status"] == "open" for v in h["variants"])
                    for h in after.get("hypotheses", [])}
-    return [f"relations[{i}]: previous hypothesis still needs one surviving alternative"
-            for i, r in enumerate(after["relations"])
-            if r["evidence"] == "document" and key(r) in prior and open_counts.get(prior[key(r)]) != 1]
+    errors = []
+    for i, old in enumerate(before["relations"]):
+        prior = old.get("hypothesis")
+        if not text(prior):
+            continue
+        link = current.get(key(old))
+        remaining = open_counts.get(prior)
+        if link is None and remaining == 0:
+            continue
+        if link and link.get("hypothesis") == prior and link["evidence"] != "document":
+            continue
+        if remaining != 1:
+            errors.append(f"before.relations[{i}]: previous hypothesis still needs one surviving alternative")
+    return errors
 
 
 def claim_key(claim):

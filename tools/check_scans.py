@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Check a private scan manifest against local files. Never download a missing image."""
+"""Check a private scan manifest against local files. Never download a missing image.
+
+With --before, also compare it with the previous manifest: an image, place or first reading must not change silently.
+"""
 import argparse
 from hashlib import sha256
 import json
@@ -28,16 +31,24 @@ def digest(path):
 
 def check(manifest, root):
     """One frame may hold many entries. Additional readings never count as new frames."""
-    root = Path(root).resolve(strict=True)
+    return inspect(manifest, Path(root).resolve(strict=True))[0]
+
+
+def inspect(manifest, root=None):
+    """Return errors and the reading ids whose blind flag is false by its own evidence.
+
+    Without a root the images are not opened. This is for an earlier manifest: its files may be gone,
+    and it may predate the rules on blind corrections and repeats, so those are returned but are not errors.
+    """
     frames = manifest.get("frames") if isinstance(manifest, dict) else None
-    if not isinstance(frames, list) or not frames or not root.is_dir():
-        return ["expected a nonempty frames list and an image directory"]
+    if not isinstance(frames, list) or not frames or (root and not root.is_dir()):
+        return ["expected a nonempty frames list and an image directory"], set()
     errors, ids, hashes, files, readings = [], set(), set(), set(), set()
-    coordinates = set()
+    coordinates, blind_texts, not_blind = set(), {}, set()
     expected = manifest.get("expected")
     if (not isinstance(expected, list) or not all(map(nonempty, expected))
             or len(set(expected)) != len(expected) or not expected):
-        return ["expected must list unique frame ids fixed before reading"]
+        return ["expected must list unique frame ids fixed before reading"], set()
     for i, frame in enumerate(frames):
         at = f"frames[{i}]"
         fields = ("id", "file", "archive", "frame", "sha256")
@@ -50,7 +61,7 @@ def check(manifest, root):
         ids.add(fid)
         position = (frame["archive"].strip(), frame["frame"].strip())
         if position in coordinates:
-            errors.append(f"{at}: duplicate archive and frame, attach all entries to one image")
+            errors.append(f"{at}: duplicate archive and frame, combine entries or add the scan version to frame")
         coordinates.add(position)
         if not re.fullmatch("[a-f0-9]{64}", frame["sha256"]):
             errors.append(f"{at}: invalid sha256")
@@ -92,6 +103,20 @@ def check(manifest, root):
                     if version["blind"] and reader in readers:
                         errors.append(f"{loc}: a repeat by the same reader cannot be blind")
                     readers.add(reader)
+                    if version["blind"] and "supersedes" in version:
+                        not_blind.add(version["id"])
+                        if root:
+                            errors.append(f"{loc}: a correction of an earlier reading cannot be blind")
+                    words = version["text"].split()
+                    # One word, such as "unclear", may honestly recur on two images of one act.
+                    if version["blind"] and len(words) > 1:
+                        identity = (entry["independence_group"].strip(), reader, " ".join(words))
+                        first = blind_texts.setdefault(identity, version["id"])
+                        if first != version["id"]:
+                            not_blind.update((first, version["id"]))
+                            if root:
+                                errors.append(f"{loc}: the same reader repeats this text of one act "
+                                              "in another entry, so both cannot be blind")
                     if type(version.get("withdrawn", False)) is not bool:
                         errors.append(f"{loc}: withdrawn must be a boolean")
                     if "supersedes" in version:
@@ -110,14 +135,15 @@ def check(manifest, root):
             name = Path(frame["file"])
             if name.is_absolute() or ".." in name.parts:
                 raise ValueError
-            file = (root / name).resolve(strict=True)
-            file.relative_to(root)
-            if not file.is_file() or not file.stat().st_size:
-                raise ValueError
+            file = (root / name).resolve(strict=True) if root else name
+            if root:
+                file.relative_to(root)
+                if not file.is_file() or not file.stat().st_size:
+                    raise ValueError
             if file in files:
                 errors.append(f"{at}: duplicate file")
             files.add(file)
-            actual = digest(file)
+            actual = digest(file) if root else frame["sha256"]
         except (OSError, ValueError, RuntimeError):
             errors.append(f"{at}: missing, empty or outside the image directory")
             continue
@@ -128,6 +154,71 @@ def check(manifest, root):
         hashes.add(actual)
     if set(expected) != ids:
         errors.append(f"inventory: missing {len(set(expected) - ids)}, unexpected {len(ids - set(expected))}")
+    return errors, not_blind
+
+
+def compare(before, after):
+    """List what an earlier manifest loses in a later one. Both must be valid.
+
+    Additions, order and file names do not matter. Positions refer to the earlier manifest, never to its text.
+    """
+    errors, not_blind = [], inspect(before)[1]
+    frames = {f["id"]: f for f in after["frames"]}
+    places = {v["id"]: (f["id"], e["locator"].strip(), v)
+              for f in after["frames"] for e in f["entries"] for v in e.get("readings") or []}
+    for i, old in enumerate(before["frames"]):
+        at = f"before.frames[{i}]"
+        new, entries = frames.get(old["id"]), {}
+        if new is None:
+            errors.append(f"{at}: the frame disappeared")
+        else:
+            entries = {e["locator"].strip(): e for e in new["entries"]}
+            if new["sha256"] != old["sha256"]:
+                errors.append(f"{at}: another image, add it as a new frame and read it again")
+            if any(new[k].strip() != old[k].strip() for k in ("archive", "frame")):
+                errors.append(f"{at}: the archive or frame changed")
+        added = set(entries) - {e["locator"].strip() for e in old["entries"]}
+        for j, entry in enumerate(old["entries"]):
+            loc = f"{at}.entries[{j}]"
+            place = entry["locator"].strip()
+            now, versions = entries.get(place), entry.get("readings") or []
+            if new and not now:
+                # Adding a column to "No. 8" is a refinement. Reading "No. 80" does not cover it.
+                if versions:
+                    errors.append(f"{loc}: the locator of an earlier reading changed or disappeared")
+                else:
+                    matches = [n for n in added if entries[n].get("readings")
+                               and re.search(r"(?<!\w)" + re.escape(place) + r"(?!\w)", n)]
+                    if len(matches) == 1:
+                        added.remove(matches[0])
+                    else:
+                        errors.append(f"{loc}: an unread entry disappeared")
+            if now and versions:
+                if now["independence_group"].strip() != entry["independence_group"].strip():
+                    errors.append(f"{loc}: earlier readings were attached to another origin")
+                status, later = entry.get("status", "read"), now.get("status", "read")
+                settled = status != later and status != "read" and later != "conflict"
+                fresh = {v["id"] for v in now.get("readings") or []} - {v["id"] for v in versions}
+                if ((settled or now["coverage"].strip() != entry["coverage"].strip())
+                        and not fresh and now["decision"].strip() == entry["decision"].strip()):
+                    errors.append(f"{loc}: coverage or status changed without a new reading or decision")
+            for k, version in enumerate(versions):
+                spot = f"{loc}.readings[{k}]"
+                if version["id"] not in places:
+                    errors.append(f"{spot}: the reading disappeared, keep it and mark it withdrawn")
+                    continue
+                frame_id, locator, current = places[version["id"]]
+                if now and (frame_id, locator) != (old["id"], place):
+                    errors.append(f"{spot}: the reading moved to another entry")
+                changed = [f for f in ("reader", "text", "supersedes", "correction")
+                           if str(current.get(f, "")).strip() != str(version.get(f, "")).strip()]
+                # The only flag to repair in place is one that this manifest itself disproves.
+                if current["blind"] != version["blind"] and (current["blind"] or version["id"] not in not_blind):
+                    changed.append("blind")
+                if version.get("withdrawn") and not current.get("withdrawn"):
+                    changed.append("withdrawn")
+                if changed:
+                    errors.append(f"{spot}: changed in place ({', '.join(changed)}), append a correction instead")
     return errors
 
 
@@ -153,12 +244,21 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--root", type=Path, help="image directory, defaults to the manifest directory")
+    parser.add_argument("--before", type=Path, help="previous manifest, its images are not needed")
     args = parser.parse_args(argv)
     try:
         data = loads_unique(args.manifest.read_text(encoding="utf-8"))
         errors = check(data, args.root or args.manifest.parent)
     except (OSError, ValueError, RecursionError, RuntimeError):
         parser.error("cannot read manifest or image directory")
+    if args.before:
+        try:
+            old = loads_unique(args.before.read_text(encoding="utf-8"))
+            invalid = [f"before: {error}" for error in inspect(old)[0]]
+        except (OSError, ValueError, RecursionError, RuntimeError):
+            parser.error("cannot read the previous manifest")
+        # A comparison needs two valid manifests. Until then the errors above come first.
+        errors += invalid or ([] if errors else compare(old, data))
     if errors:
         print(json.dumps({"errors": errors}, indent=2))
         return 1
