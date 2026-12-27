@@ -78,7 +78,7 @@ def check(manifest, root):
             if not isinstance(versions, list) or not versions:
                 errors.append(f"{loc}: missing reading")
                 continue
-            blind_readers = set()
+            previous, withdrawn, replaced, readers = set(), set(), set(), set()
             for version in versions:
                 if (not isinstance(version, dict)
                         or not all(nonempty(version.get(k)) for k in ("id", "reader", "text"))
@@ -88,11 +88,24 @@ def check(manifest, root):
                     errors.append(f"{loc}: duplicate reading id")
                 else:
                     readings.add(version["id"])
-                    if version["blind"]:
-                        reader = version["reader"].strip()
-                        if reader in blind_readers:
-                            errors.append(f"{loc}: a repeat by the same reader cannot be blind")
-                        blind_readers.add(reader)
+                    reader = version["reader"].strip()
+                    if version["blind"] and reader in readers:
+                        errors.append(f"{loc}: a repeat by the same reader cannot be blind")
+                    readers.add(reader)
+                    if type(version.get("withdrawn", False)) is not bool:
+                        errors.append(f"{loc}: withdrawn must be a boolean")
+                    if "supersedes" in version:
+                        prior = version["supersedes"]
+                        if (not nonempty(prior) or prior not in previous or prior not in withdrawn
+                                or prior in replaced or not nonempty(version.get("correction"))):
+                            errors.append(f"{loc}: explain the correction and cite an earlier withdrawn reading here")
+                        else:
+                            replaced.add(prior)
+                    previous.add(version["id"])
+                    if version.get("withdrawn"):
+                        withdrawn.add(version["id"])
+            if withdrawn != replaced:
+                errors.append(f"{loc}: keep each withdrawn reading and append a replacement with a reason")
         try:
             name = Path(frame["file"])
             if name.is_absolute() or ".." in name.parts:
@@ -121,18 +134,18 @@ def check(manifest, root):
 def report(data):
     entries = [entry for frame in data["frames"] for entry in frame["entries"]]
     reviewed = [e for e in entries if e.get("status") != "unread"]
+    active = [[v for v in e["readings"] if not v.get("withdrawn")] for e in reviewed]
+    total = sum(len(e["readings"]) for e in reviewed)
     return {
         "frames": len(data["frames"]), "entries": len(entries),
-        "readings": sum(len(e["readings"]) for e in reviewed),
+        "readings": total, "withdrawn": total - sum(map(len, active)),
         "reported_origins": len({e["independence_group"].strip() for e in reviewed}),
         "unread": len(entries) - len(reviewed),
         "partial": sum(e.get("status") == "partial" for e in reviewed),
         "conflicts": sum(e.get("status") == "conflict" for e in reviewed),
-        "with_blind_read": sum(any(v["blind"] for v in e["readings"]) for e in reviewed),
-        "multiple_readers": sum(len({v["reader"].strip() for v in e["readings"]}) > 1
-                                for e in reviewed),
-        "different_transcriptions": sum(len({v["text"].strip() for v in e["readings"]}) > 1
-                                        for e in reviewed),
+        "with_blind_read": sum(any(v["blind"] for v in group) for group in active),
+        "multiple_readers": sum(len({v["reader"].strip() for v in group}) > 1 for group in active),
+        "different_transcriptions": sum(len({v["text"].strip() for v in group}) > 1 for group in active),
     }
 
 

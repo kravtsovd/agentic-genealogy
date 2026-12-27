@@ -147,6 +147,28 @@ class Counterexamples(unittest.TestCase):
                                        str(folder / "before.json")]), 1)
             self.assertTrue(json.loads(out.getvalue())["report"]["comparison"]["removed_variants"])
 
+    def test_withdrawn_reading_stays_in_history_but_does_not_count(self):
+        with TemporaryDirectory() as td:
+            d = Path(td)
+            (d / "page").write_bytes(b"page")
+            old = dict(id="r1", reader="A", text="unclear", blind=True, withdrawn=True)
+            new = dict(id="r2", reader="A", text="revised", blind=False,
+                       supersedes="r1", correction="wider view includes both columns")
+            entry = dict(locator="entry", independence_group="act", coverage="leaf", decision="use r2",
+                         readings=[old, new])
+            data = dict(expected=["a"], frames=[dict(id="a", file="page", frame="12", archive="book",
+                        sha256=sha256(b"page").hexdigest(), entries=[entry])])
+            self.assertFalse(check_scans.check(data, d))
+            result = check_scans.report(data)
+            self.assertEqual((result["readings"], result["withdrawn"]), (2, 1))
+            for key in ("with_blind_read", "multiple_readers", "different_transcriptions"):
+                self.assertEqual(result[key], 0)
+            for change in ({"supersedes": "r2"}, {"correction": ""}, {"blind": True}, {"supersedes": []}):
+                entry["readings"] = [old, dict(new, **change)]
+                self.assertTrue(check_scans.check(data, d), change)
+            entry["readings"] = [old]
+            self.assertTrue(check_scans.check(data, d))
+
     def test_frame_id_and_reading_id_do_not_create_independence(self):
         with TemporaryDirectory() as td:
             d = Path(td)

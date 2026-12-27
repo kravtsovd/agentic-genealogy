@@ -75,6 +75,12 @@ Describe what to inspect next in `decision`. A transcription difference can be a
 The reader decides whether it changes a claim. An extract, OCR, two readings and two scans of one act
 all share a single origin.
 
+If a reader withdraws a reading, keep it with `withdrawn: true`. Append a new reading
+in the same entry with `supersedes` set to the old reading id. Say what changed in
+`correction`. A second look by the same reader has `blind: false`, even on a new crop.
+The report retains both in `readings` but excludes withdrawals from the counts of readers,
+blind checks and differences between transcriptions.
+
 ```sh
 python3 tools/check_scans.py manifest.json
 ```
