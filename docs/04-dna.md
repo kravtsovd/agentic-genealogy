@@ -7,6 +7,11 @@ This page is the method for turning a match into a letter and, maybe, a document
 to 23andMe, Ancestry, MyHeritage, and GEDmatch. Services compute differently, so numbers are not
 comparable across them.
 
+> **See it in a real search.** A 2017 test showed a close match, and for nine years nobody knew through whom:
+> [English, 0:18](https://www.youtube.com/watch?v=HTy-GFWPSdU&t=18s) · [Русский, 0:17](https://www.youtube.com/watch?v=GQcb7bFFi4s&t=17s).
+> The answer started with one more match, who knew a maiden name:
+> [English, 0:54](https://www.youtube.com/watch?v=HTy-GFWPSdU&t=54s) · [Русский, 0:53](https://www.youtube.com/watch?v=GQcb7bFFi4s&t=53s).
+
 ## There is no centimorgan threshold
 
 The most valuable result in one long search came from a **24 cM** match — small by any rule of

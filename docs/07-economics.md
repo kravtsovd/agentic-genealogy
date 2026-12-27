@@ -4,6 +4,11 @@ Most of this research is free. The money goes to three things: formal archive re
 local archivist, and DNA tests. This page is about spending it well — mostly, about not spending it
 on a question the result cannot answer.
 
+> **See it in a real search.** A hired researcher found a 1911 marriage record for 120 euros:
+> [English, 0:44](https://www.youtube.com/watch?v=GROqVLBTnNc&t=44s) · [Русский, 0:44](https://www.youtube.com/watch?v=--nQjr6KWSA&t=44s).
+> It named the bride's maiden name, the fact the search was missing:
+> [English, 1:02](https://www.youtube.com/watch?v=HTy-GFWPSdU&t=62s) · [Русский, 1:01](https://www.youtube.com/watch?v=GQcb7bFFi4s&t=61s).
+
 The figures below are **rough ranges**, not quotes. Prices vary by country, archive, and year.
 
 | What | Rough cost | When it is worth it |

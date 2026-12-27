@@ -4,6 +4,9 @@ Where the records are, and the traps that waste a search. This catalog is for th
 Everything here is a public source; none of it needs a paid account to *search* (opening some scans
 does — that is a human decision, see [05 — Privacy](05-privacy.md)).
 
+> **See it in a real search.** Agents read open databases and parish registers and log every check:
+> [English, 0:20](https://www.youtube.com/watch?v=GROqVLBTnNc&t=20s) · [Русский, 0:19](https://www.youtube.com/watch?v=--nQjr6KWSA&t=19s).
+
 ## The mechanics that save the most time
 
 ### Cyrillic first, and check which spelling matched

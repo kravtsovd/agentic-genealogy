@@ -2,6 +2,11 @@
 
 How a claim earns a status, and how to say what you actually looked at.
 
+> **See it in a real search.** The theory was that two great-grandmothers were sisters. Both were named Anna, so it did not hold:
+> [English, 0:47](https://www.youtube.com/watch?v=HTy-GFWPSdU&t=47s) · [Русский, 0:46](https://www.youtube.com/watch?v=GQcb7bFFi4s&t=46s).
+> The record that came later made the link likely. One common ancestor is still not proven, and the film says so:
+> [English, 1:15](https://www.youtube.com/watch?v=HTy-GFWPSdU&t=75s) · [Русский, 1:15](https://www.youtube.com/watch?v=GQcb7bFFi4s&t=75s).
+
 ## Status: five words
 
 Every fact in your findings carries exactly one status. The first three are the everyday ones;

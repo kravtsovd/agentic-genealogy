@@ -2,12 +2,14 @@
 
 **Find your family history with an AI agent — without fooling yourself.**
 
-▶ **Watch the film** — where one family tree came from, with AI agents:
+▶ **Watch the films** — one family, two searches with AI agents:
 
 | English | Русский |
 |:--:|:--:|
 | [![Where my tree came from](https://img.youtube.com/vi/GROqVLBTnNc/hqdefault.jpg)](https://www.youtube.com/shorts/GROqVLBTnNc) | [![Откуда взялось моё дерево](https://img.youtube.com/vi/--nQjr6KWSA/hqdefault.jpg)](https://www.youtube.com/shorts/--nQjr6KWSA) |
 | [Where my tree came from ↗](https://www.youtube.com/shorts/GROqVLBTnNc) | [Откуда взялось моё дерево ↗](https://www.youtube.com/shorts/--nQjr6KWSA) |
+| [![Our families parted in the Urals 115 years ago](https://img.youtube.com/vi/HTy-GFWPSdU/hqdefault.jpg)](https://www.youtube.com/shorts/HTy-GFWPSdU) | [![Наши семьи разошлись на Урале 115 лет назад](https://img.youtube.com/vi/GQcb7bFFi4s/hqdefault.jpg)](https://www.youtube.com/shorts/GQcb7bFFi4s) |
+| [A DNA match nobody could explain for nine years ↗](https://www.youtube.com/shorts/HTy-GFWPSdU) | [ДНК-совпадение, которое девять лет никто не мог объяснить ↗](https://www.youtube.com/shorts/GQcb7bFFi4s) |
 
 > **Full story, the film, and a live family map → [agentic-genealogy on dkravt.ai](https://dkravt.ai/agentic-genealogy/).**
 > This repo is the technical home (method, formats, archive catalog); the site is the walk-through.
@@ -83,6 +85,21 @@ The whole method is one rule, applied everywhere:
 | [field-notes/](field-notes/) | What people tried on their own families, each with coverage and status |
 | [sources/](sources/) | Archives and databases people added or corrected, with access and price |
 | [ECOSYSTEM.md](ECOSYSTEM.md) | Related work: DenisSergeevitch's skill, Improvado, Token Metabolism |
+
+## See each step in a real search
+
+Two short films show this method on one family. Each link opens at the moment where the step happens.
+
+| Step | Watch | Read |
+|---|---|---|
+| Start with what the family remembers, then list the open questions | [English, 0:14](https://www.youtube.com/watch?v=GROqVLBTnNc&t=14s) · [Русский, 0:13](https://www.youtube.com/watch?v=--nQjr6KWSA&t=13s) | [01 Principles](docs/01-principles.md) |
+| Agents read open databases and parish registers, every check goes into a log | [English, 0:20](https://www.youtube.com/watch?v=GROqVLBTnNc&t=20s) · [Русский, 0:19](https://www.youtube.com/watch?v=--nQjr6KWSA&t=19s) | [06 Archives](docs/06-archives-and-databases.md) |
+| Letters to archives, museums and newspapers: 209 sent, 115 answered | [English, 0:33](https://www.youtube.com/watch?v=HTy-GFWPSdU&t=33s) · [Русский, 0:32](https://www.youtube.com/watch?v=GQcb7bFFi4s&t=32s) | [07 Economics](docs/07-economics.md) |
+| A DNA match says you are related, not through whom | [English, 0:18](https://www.youtube.com/watch?v=HTy-GFWPSdU&t=18s) · [Русский, 0:17](https://www.youtube.com/watch?v=GQcb7bFFi4s&t=17s) | [04 DNA](docs/04-dna.md) |
+| A good theory fails on one detail and is dropped | [English, 0:47](https://www.youtube.com/watch?v=HTy-GFWPSdU&t=47s) · [Русский, 0:46](https://www.youtube.com/watch?v=GQcb7bFFi4s&t=46s) | [03 Evidence](docs/03-evidence-and-coverage.md) |
+| One more DNA relative knows the missing maiden name | [English, 0:54](https://www.youtube.com/watch?v=HTy-GFWPSdU&t=54s) · [Русский, 0:53](https://www.youtube.com/watch?v=GQcb7bFFi4s&t=53s) | [04 DNA](docs/04-dna.md) |
+| A hired researcher finds the 1911 marriage record for 120 euros | [English, 0:44](https://www.youtube.com/watch?v=GROqVLBTnNc&t=44s) · [Русский, 0:44](https://www.youtube.com/watch?v=--nQjr6KWSA&t=44s) | [07 Economics](docs/07-economics.md) |
+| What is still not proven is said out loud | [English, 1:15](https://www.youtube.com/watch?v=HTy-GFWPSdU&t=75s) · [Русский, 1:15](https://www.youtube.com/watch?v=GQcb7bFFi4s&t=75s) | [03 Evidence](docs/03-evidence-and-coverage.md) |
 
 ## Quickstart (do-it-yourself path)
 
