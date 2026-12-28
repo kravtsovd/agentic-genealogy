@@ -67,6 +67,25 @@ from distinct people. A repeated name can describe one person serving many times
 If the clerk never labels married women as sisters, silence cannot rule out a sister in that group.
 Check the marriage record for her earlier surname and compare the other witnesses.
 
+### Test the nearest alternative
+
+Compare a household across lists by named relationships. Write down the father, siblings,
+spouses and children on both sides. Men's and women's household numbers can drift apart,
+even within a village. Check each join by name. A surname change in one household
+does not give permission to merge everyone with either surname.
+
+If the ages are off by a year, try the same calculation on nearby households.
+Set the selection rule first. Hide the ages while matching by names and kinship.
+Keep the family under study out of the comparison. Report how many matches were
+clear, ambiguous or missing. Show the age differences among the clear matches.
+A common error can explain why a match is plausible. It cannot identify the child.
+
+For a bride listed in a different village, test two explanations separately.
+Look for a source that gives both place names for the same settlement. Then check
+whether her mother remarried there. A widow with the right name is a lead.
+Look for her first husband's death and a household list naming her daughter.
+Check the groom's parish for a later marriage as well as the bride's parish.
+
 ## Coverage: say what you actually looked at
 
 This is the field that stops the most common lie (see

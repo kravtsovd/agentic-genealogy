@@ -54,6 +54,11 @@ behind exactly that cut.
 5. Check the closest wrong row on purpose. State whether an adult was a parent, witness or godparent.
    Keep two godparents separate unless a source actually describes their relationship.
 
+For an independent search, let each reader list a whole section before naming a target.
+Save the first transcription and its checksum. Verify the file in a separate step before
+opening the comparison images. Record any headings, totals or hints already visible.
+A matching checksum shows that the saved text stayed the same. It cannot show what the reader saw first.
+
 **Brief for a reader**
 
 > Transcribe the entry and its headings. Give the section, number, column, event dates and each person's role.
@@ -122,6 +127,16 @@ and keep one origin for the shared entry. Count a shared statement about the
 godparents once. If the clerk lists four names together, preserve the order and
 leave each child's pairing open unless the text resolves it.
 
+Twins can even share a given name. Two later deaths may account for both children
+without telling you which twin died first. Try swapping the two assignments.
+If both still fit, report the two deaths together and leave the individual matches open.
+
+Check the last row on one page against the first on the next. A clerk can copy an entry
+twice and change one word, even a godparent's name. Look for a correction further on
+or in the closing notes. If it confirms a repeat, count the event once. Keep the
+disputed name open. A repeated photograph, a repeated entry and a repeated number
+each need a separate decision.
+
 Save one series as `numbers.json`. This example uses five lines of a fictional register.
 
 ```json
@@ -143,6 +158,37 @@ Exit code 0 means only that this sequence and any supplied count agree.
 It cannot rule out a missing page, a repeated event or a wrongly chosen range.
 Exit code 2 means the input or command could not be read.
 This check runs separately from the image and history checks.
+
+## Check a monthly total
+
+Copy the totals before changing any disputed row. Count births and baptisms separately.
+For a death register, count deaths and burials. Read into the adjoining month, including
+the next book at the turn of a year. Keep the months in the book's own calendar.
+
+Run `python3 tools/check_scans.py --months months.json` with a separate file.
+Here is a fictional example. One child died in December and was buried in January.
+
+```json
+{
+  "section": "deaths",
+  "totals": {"1901-01": [1, 1]},
+  "rows": [["m", "1901-01", "1901-01"], ["f", "1900-12", "1901-01"]]
+}
+```
+
+- Give the written totals in male, female order for each month checked. Use `null` for a missing
+  count and zero only for a known zero. Omit months outside the check.
+- Include every row touching a checked month, once per child or deceased person, in page order.
+  Each row gives the column (`m` or `f`) and two months as `YYYY-MM`. For `births` the order is
+  birth, baptism. For `deaths` it is death, burial. Use `null` for each unreadable field.
+- The example returns 1. The January burial counts agree. The deaths give one male and zero females.
+  Check row 2 in `different_months_at`. Read each column even if the combined count agrees.
+- The output counts the readable cells. A comparison is `null` where a gap might affect it.
+  Row numbers start at 1. Check `unknown_at`, reversed months in `backwards_at`, and rows
+  entirely outside the chosen months in `outside_at`. Each needs review, as does an empty list.
+- Exit 0 means both sets of counts match the supplied totals. Exit 1 asks for review.
+  Exit 2 means the command or file is invalid. Keep checking duplicates, missing pages and dates
+  within a month separately. This count alone cannot tell you which date the clerk used.
 
 ## Check the route before ordering
 

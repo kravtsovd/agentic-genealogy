@@ -275,6 +275,101 @@ class ScanHistory(unittest.TestCase):
         self.kept()
 
 
+class MonthlyCounts(unittest.TestCase):
+    def setUp(self):
+        self.data = dict(section="deaths", totals={"1901-01": [1, 1]},
+                         rows=[["m", "1901-01", "1901-01"], ["f", "1901-01", "1901-01"]])
+
+    def run_months(self, text, *extra):
+        with TemporaryDirectory() as td:
+            (Path(td) / "list.json").write_text(text, encoding="utf-8")
+            return subprocess.run([sys.executable, str(ROOT / "tools/check_scans.py"),
+                                   "--months", "list.json", *extra], cwd=td, capture_output=True, text=True)
+
+    def test_separate_columns_can_disagree_when_the_total_is_right(self):
+        self.data["totals"]["1901-01"] = [2, 0]
+        result = self.run_months(json.dumps(self.data))
+        self.assertEqual(result.returncode, 1)
+        record = json.loads(result.stdout)["months"]["1901-01"]
+        self.assertEqual(record["burial_matches"], [False, False])
+        self.assertEqual(sum(record["burial"]), sum(record["written"]))
+
+    def test_turn_of_year(self):
+        self.data["rows"][1][1] = "1900-12"
+        self.data["totals"]["1900-12"] = [0, 1]
+        result = check_scans.monthly_counts(self.data)
+        self.assertTrue(result["review"])
+        self.assertEqual(result["different_months_at"], [2])
+        self.assertEqual(result["backwards_at"], [])
+        year_end, new_year = (result["months"][key] for key in ("1900-12", "1901-01"))
+        self.assertEqual(year_end["burial"], [0, 0])
+        self.assertEqual(year_end["death_matches"], [True, True])
+        self.assertEqual(new_year["death"], [1, 0])
+        self.assertEqual(new_year["burial_matches"], [True, True])
+
+    def test_births_and_baptisms(self):
+        self.data["section"] = "births"
+        result = self.run_months("\ufeff" + json.dumps(self.data))
+        self.assertEqual(result.returncode, 0)
+        item = json.loads(result.stdout)["months"]["1901-01"]
+        self.assertEqual(item["birth"], [1, 1])
+        self.assertEqual(item["baptism"], [1, 1])
+        self.assertNotIn("death", item)
+
+    def test_unknown_month_preserves_other_count(self):
+        self.data["rows"][0][2] = None
+        self.data["totals"]["1901-01"] = [0, 1]
+        result = check_scans.monthly_counts(self.data)
+        self.assertEqual(result["unknown_at"], [1])
+        self.assertTrue(result["review"])
+        item = result["months"]["1901-01"]
+        self.assertEqual(item["death_matches"], [False, True])
+        self.assertEqual(item["burial_matches"], [None, True])
+
+    def test_unknown_column_does_not_affect_other_months(self):
+        self.data["totals"]["1901-02"] = [0, None]
+        self.data["rows"][0][0] = None
+        item = check_scans.monthly_counts(self.data)["months"]
+        self.assertEqual(item["1901-01"]["burial_matches"], [None, None])
+        self.assertEqual(item["1901-02"]["burial_matches"], [True, None])
+
+    def test_two_opposite_errors_cannot_cancel(self):
+        self.data["rows"] = [["m", "1901-01", "1901-02"], ["m", "1901-02", "1901-01"]]
+        self.data["totals"] = {"1901-01": [1, 0], "1901-02": [1, 0]}
+        item = check_scans.monthly_counts(self.data)
+        self.assertTrue(item["review"])
+        self.assertEqual(item["different_months_at"], [1, 2])
+        self.assertEqual(item["backwards_at"], [2])
+
+    def test_empty_input_outside_or_missing_total_needs_review(self):
+        self.data["totals"] = {"1901-02": [0, 0]}
+        item = check_scans.monthly_counts(self.data)
+        self.assertTrue(item["review"])
+        self.assertEqual(item["outside_at"], [1, 2])
+        self.assertTrue(check_scans.monthly_counts(dict(self.data, rows=[]))["review"])
+        self.assertTrue(check_scans.monthly_counts(dict(self.data, totals={"1901-01": [1, None]}))["review"])
+
+    def test_malformed_periods_and_rows(self):
+        for patch in (dict(section=[]), dict(section="marriages"), dict(extra=None), dict(totals={}), dict(rows=True),
+                      dict(rows=[{}]), dict(rows=[["m", "1901-01"]]), dict(rows=[[{}, None, None]]),
+                      dict(rows=[["f", 1901, None]]), dict(rows=[["m", None, "1900-1"]]),
+                      dict(rows=[["m", "1900-00", None]]), dict(totals={"1901-13": [0, 0]}),
+                      dict(totals={"0000-01": [0, 0]}), dict(totals={"1901-01": [True, 1]}),
+                      dict(totals={"1901-01": [0, -1]}), dict(totals={"1901-01": [1]})):
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
+                check_scans.monthly_counts(dict(self.data, **patch))
+
+    def test_cli_hides_input_and_enforces_mode(self):
+        for value in ('{"private":1,"private":2}', '{"section":"private","totals":{},"rows":[]}'):
+            result = self.run_months(value)
+            self.assertEqual(result.returncode, 2)
+            self.assertNotIn("private", result.stdout + result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+        for extra in (("manifest.json",), ("--numbers", "list.json"), ("--months", "list.json"),
+                      ("--root", "."), ("--before", "previous.json")):
+            self.assertEqual(self.run_months(json.dumps(self.data), *extra).returncode, 2)
+
+
 class Numbering(unittest.TestCase):
     def run_numbers(self, text, *extra):
         with TemporaryDirectory() as td:

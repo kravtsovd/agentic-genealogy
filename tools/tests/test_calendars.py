@@ -62,7 +62,8 @@ def skipped(data, check):
 
 class DayCount(unittest.TestCase):
     def test_known_pairs(self):
-        for julian, gregorian in (((1582, 10, 5), (1582, 10, 15)), ((1700, 2, 29), (1700, 3, 11)), ((1900, 2, 28), (1900, 3, 12)),
+        for julian, gregorian in (((1582, 10, 5), (1582, 10, 15)), ((1700, 2, 29), (1700, 3, 11)),
+                                  ((1800, 2, 29), (1800, 3, 12)), ((1900, 2, 28), (1900, 3, 12)),
                                   ((1900, 2, 29), (1900, 3, 13)), ((1899, 12, 26), (1900, 1, 7)), ((1918, 2, 1), (1918, 2, 14))):
             self.assertEqual(tree.day_number(julian, "julian"), tree.day_number(gregorian, "gregorian"), julian)
 

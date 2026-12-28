@@ -2,6 +2,7 @@
 """Check a private scan manifest against local files. Never download a missing image.
 
 With --before, compare with a previous manifest. Use --numbers separately to check one numbered column.
+Use --months separately to compare written totals with both date columns.
 """
 import argparse
 from hashlib import sha256
@@ -282,25 +283,90 @@ def numbering(data):
     }
 
 
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A month heading may follow the rite even when the event fell in another year.
+def monthly_counts(data):
+    """Compare each column independently. An unreadable cell must not silently become zero."""
+    events = {"births": ("birth", "baptism"), "deaths": ("death", "burial")}
+    if not isinstance(data, dict) or set(data) != {"section", "totals", "rows"}:
+        raise ValueError("expected section, totals and rows")
+    section, totals, rows = data["section"], data["totals"], data["rows"]
+    if not isinstance(section, str) or section not in events:
+        raise ValueError("expected births or deaths")
+    if not isinstance(totals, dict) or not totals or not isinstance(rows, list):
+        raise ValueError("expected monthly totals and a list of rows")
+
+    def month(key):
+        return (isinstance(key, str) and not key.startswith("0000") and
+                re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", key) is not None)
+
+    fields = events[section]
+    counts = {}
+    for key, pair in totals.items():
+        if (not month(key) or not isinstance(pair, list) or len(pair) != 2 or
+                any(n is not None and (type(n) is not int or n < 0) for n in pair)):
+            raise ValueError("expected YYYY-MM and two nonnegative counts or nulls")
+        counts[key] = {"written": pair, **{field: [0, 0] for field in fields}}
+
+    unknown, moved, backwards, outside = [], [], [], []
+    # A missing month affects only its own date column. A missing sex affects both counts for that month.
+    uncertain = set()
+    for i, row in enumerate(rows, 1):
+        if not isinstance(row, list) or len(row) != 3 or row[0] not in ("m", "f", None):
+            raise ValueError("expected a column (m, f or null) and two months per row")
+        sex, first, second = row
+        if any(key is not None and not month(key) for key in (first, second)):
+            raise ValueError("expected YYYY-MM or null in each date column")
+        if None in row:
+            unknown.append(i)
+        if first and second:
+            if first != second:
+                moved.append(i)
+            if first > second:
+                backwards.append(i)
+            if first not in counts and second not in counts:
+                outside.append(i)
+        for field, key in zip(fields, (first, second)):
+            if sex is None or key is None:
+                for col in (0, 1) if sex is None else (int(sex == "f"),):
+                    uncertain.add((key, field, col))
+            elif key in counts:
+                counts[key][field][int(sex == "f")] += 1
+
+    review = bool(not rows or unknown or backwards or outside)
+    for key, values in counts.items():
+        for field in fields:
+            matches = []
+            for col, written in enumerate(values["written"]):
+                unclear = (key, field, col) in uncertain or (None, field, col) in uncertain
+                matches.append(None if unclear or written is None else written == values[field][col])
+            values[field + "_matches"] = matches
+            if not all(matches):
+                review = True
+    return {"months": counts, "rows": len(rows), "unknown_at": unknown, "different_months_at": moved,
+            "backwards_at": backwards, "outside_at": outside, "review": review}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("manifest", type=Path, nargs="?")
     inputs.add_argument("--numbers", type=Path, action=SingleInput, help="one numbered column in book order, in a separate JSON file")
+    inputs.add_argument("--months", type=Path, action=SingleInput, help="monthly totals and two months per row in a separate JSON file")
     parser.add_argument("--root", type=Path, action=SingleInput, help="image directory, defaults to the manifest directory")
     parser.add_argument("--before", type=Path, action=SingleInput, help="previous manifest, its images are not needed")
     args = parser.parse_args(argv)
-    if args.numbers:
+    if args.numbers or args.months:
         if args.before or args.root:
             parser.error("--before and --root require a scan manifest")
+        path, evaluate = (args.months, monthly_counts) if args.months else (args.numbers, numbering)
         try:
-            column = loads_unique(args.numbers.read_text(encoding="utf-8-sig"))
+            column = loads_unique(path.read_text(encoding="utf-8-sig"))
         except (OSError, ValueError, RecursionError):
-            parser.error("cannot read the numbering file as UTF-8 JSON with unique keys")
+            parser.error("cannot read the input file as UTF-8 JSON with unique keys")
         try:
-            result = numbering(column)
+            result = evaluate(column)
         except ValueError as error:
-            # Only numbering's fixed messages are safe to print. JSON errors may contain private data.
+            # Only fixed messages from the checks are safe to print. JSON errors may contain private data.
             parser.error(str(error))
         print(json.dumps(result))
         return int(result["review"])
