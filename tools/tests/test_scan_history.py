@@ -411,6 +411,78 @@ class MonthlyCounts(unittest.TestCase):
         self.assertEqual(item["different_months_at"], [1, 2])
         self.assertEqual(item["backwards_at"], [2])
 
+    def test_different_people_can_give_two_matching_counts_with_dates_in_order(self):
+        for section, event, rite in [("deaths", "death", "burial"), ("births", "birth", "baptism")]:
+            with self.subTest(section=section):
+                rows = [["f", "1900-12", "1901-01"], ["f", "1901-01", "1901-02"]]
+                data = dict(section=section, rows=rows, totals={"1901-01": [0, 1]})
+                result = self.run_months(json.dumps(data))
+                self.assertEqual(result.returncode, 1)
+                report = json.loads(result.stdout)
+                self.assertEqual(report["different_months_at"], [1, 2])
+                self.assertEqual(report["backwards_at"], [])
+                month = report["months"]["1901-01"]
+                for which, row in ((event, 2), (rite, 1)):
+                    self.assertEqual(month[which + "_matches"], [True, True])
+                    self.assertEqual(month[which + "_only_at"], [row])
+
+    def test_reversed_days_within_one_month(self):
+        self.data.update(calendar="gregorian", rows=[["m", "1901-01-26", "1901-01-25"],
+                                                     ["f", "1901-01-20", "1901-01-20"]])
+        report = check_scans.monthly_counts(self.data)
+        self.assertTrue(report["review"])
+        self.assertEqual(report["backwards_at"], [1])
+        self.assertEqual(report["different_months_at"], [])
+        self.assertEqual(report["months"]["1901-01"]["burial_matches"], [True, True])
+        self.data["rows"][0] = ["m", "1901-01-25", "1901-01-26"]
+        self.assertFalse(check_scans.monthly_counts(self.data)["review"])
+
+    def test_calendar_changes_day_validity_but_never_the_written_month(self):
+        data = dict(section="births", calendar="julian", totals={"1900-02": [1, 0]},
+                    rows=[["m", "1900-02-28", "1900-02-29"]])
+        report = check_scans.monthly_counts(data)
+        self.assertFalse(report["review"])
+        self.assertEqual(report["invalid_days_at"], [])
+        data["calendar"] = "gregorian"
+        result = self.run_months(json.dumps(data))
+        self.assertEqual(result.returncode, 1)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["invalid_days_at"], [1])
+        self.assertEqual(report["months"]["1900-02"]["baptism_matches"], [True, True])
+
+    def test_unreadable_day_retains_the_month_and_unknown_month_stays_unknown(self):
+        self.data.update(calendar="julian", rows=[["m", "1901-01-06", "1901-01"], ["f", None, "1901-01-07"]])
+        report = check_scans.monthly_counts(self.data)
+        self.assertEqual(report["unknown_at"], [1, 2])
+        self.assertEqual(report["invalid_days_at"], [])
+        self.assertEqual(report["backwards_at"], [])
+        month = report["months"]["1901-01"]
+        self.assertEqual(month["death_matches"], [True, None])
+        self.assertEqual(month["burial_matches"], [True, True])
+        self.assertEqual(month["burial_only_at"], [])
+        self.assertTrue(report["review"])
+
+    def test_unreadable_column_and_bad_days_do_not_hide_a_crossing(self):
+        self.data.update(calendar="gregorian", rows=[[None, "1901-01-00", "1900-12-32"]])
+        report = check_scans.monthly_counts(self.data)
+        for key in ("unknown_at", "invalid_days_at", "different_months_at", "backwards_at"):
+            self.assertEqual(report[key], [1])
+        self.assertEqual(report["months"]["1901-01"]["death_only_at"], [1])
+
+    def test_dates_require_a_single_known_calendar_and_a_valid_month(self):
+        for field in (None, "", [], True, "other"):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                check_scans.monthly_counts(dict(self.data, calendar=field))
+        with self.assertRaises(ValueError):
+            check_scans.monthly_counts(dict(self.data, section="weddings", calendar="julian",
+                                            totals={"1901-01": [1, 0, 0, 0]}, rows=[["1901-01", "first", "first"]]))
+        for value in ("1900-02-01", [], "1901-01-7", "1901-00-02", "0000-02-01", "1901-01-09 extra"):
+            data = dict(self.data, rows=[["f", value, "1901-01"]])
+            if value != "1900-02-01":
+                data["calendar"] = "gregorian"
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                check_scans.monthly_counts(data)
+
     def test_empty_input_outside_or_missing_total_needs_review(self):
         self.data["totals"] = {"1901-02": [0, 0]}
         item = check_scans.monthly_counts(self.data)

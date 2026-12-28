@@ -29,6 +29,8 @@ They are short on purpose. The reasoning behind the sharpest ones is in
    independent points of agreement. A name, date and place can fit two people. List other
    households, remarriages, migration and reuse of a child's name. Leave the identity open if a
    rival fits just as well. Record where you looked and what you could not check.
+   Two children born on the same day in the same village can have fathers who are brothers.
+   Compare the occupation, rank and spouse in each row before assigning a later death.
 6. **Trace the information back to its origin.** An index, photograph, extract and repeated readings
    of one act share one `independence_group`. A separate source must have its own origin.
    Two relatives may be repeating the same story.
@@ -52,6 +54,8 @@ They are short on purpose. The reasoning behind the sharpest ones is in
 10. **Say what you actually looked at.** "Found 4 matches" is not a check. "First page of seven,
     20 records of 134" is. The reviewed part of a tree is not the whole tree; the first page of
     results is not all the results. See [03](03-evidence-and-coverage.md).
+    [Compare the people behind a total](06-archives-and-databases.md#check-a-monthly-total).
+    Births and baptisms can balance while counting different children. Read both sides of the year boundary.
 11. **Coverage before the word "nothing".** Say what the source would have had to contain for its
     silence to mean anything. A land tax list does not name inhabitants; its silence about a person
     is not evidence of absence. Use `context` in the findings for background and `blocked`

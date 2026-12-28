@@ -15,9 +15,9 @@ import sys
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from check_tree import SingleInput, loads_unique
+    from check_tree import STYLES, SingleInput, loads_unique, month_end
 else:
-    from .check_tree import SingleInput, loads_unique
+    from .check_tree import STYLES, SingleInput, loads_unique, month_end
 
 
 def nonempty(value):
@@ -339,11 +339,22 @@ def _wedding_counts(totals, rows):
     return {"months": counts, "rows": len(rows), "unknown_at": unknown, "outside_at": outside, "review": review}
 
 
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. An impossible day does not erase the month that the clerk actually wrote.
+def _register_date(value, style):
+    """Return the written month, an optional day, and whether that day is impossible."""
+    if value is None or _month(value):
+        return value, None, False
+    if style and isinstance(value, str) and _month(value[:7]) and re.fullmatch(r"-[0-9]{2}", value[7:]):
+        year, month, day = map(int, value.split("-"))
+        return value[:7], day, not 1 <= day <= month_end(year, month, style)
+    raise ValueError("expected YYYY-MM or null, or YYYY-MM-DD with a stated calendar")
+
+
 # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A month heading may follow the rite even when the event fell in another year.
 def monthly_counts(data):
     """Compare each column independently. An unreadable cell must not silently become zero."""
     events = {"births": ("birth", "baptism"), "deaths": ("death", "burial")}
-    if not isinstance(data, dict) or set(data) != {"section", "totals", "rows"}:
+    if not isinstance(data, dict) or set(data) - {"calendar"} != {"section", "totals", "rows"}:
         raise ValueError("expected section, totals and rows")
     section, totals, rows = data["section"], data["totals"], data["rows"]
     if not isinstance(section, str) or section not in (*events, "weddings"):
@@ -351,6 +362,9 @@ def monthly_counts(data):
     if not isinstance(totals, dict) or not totals or not isinstance(rows, list):
         raise ValueError("expected monthly totals and a list of rows")
 
+    style = data.get("calendar")
+    if "calendar" in data and (style not in STYLES or section == "weddings"):
+        raise ValueError("a calendar must be gregorian or julian and applies only to births or deaths")
     if section == "weddings":
         return _wedding_counts(totals, rows)
 
@@ -360,23 +374,32 @@ def monthly_counts(data):
         if (not _month(key) or not isinstance(pair, list) or len(pair) != 2 or
                 any(n is not None and (type(n) is not int or n < 0) for n in pair)):
             raise ValueError("expected YYYY-MM and two nonnegative counts or nulls")
-        counts[key] = {"written": pair, **{field: [0, 0] for field in fields}}
+        counts[key] = {"written": pair, **{field: [0, 0] for field in fields},
+                       **{field + "_only_at": [] for field in fields}}
 
-    unknown, moved, backwards, outside = [], [], [], []
+    unknown, invalid, moved, backwards, outside = [], [], [], [], []
     # A missing month affects only its own date column. A missing sex affects both counts for that month.
     uncertain = set()
     for i, row in enumerate(rows, 1):
         if not isinstance(row, list) or len(row) != 3 or row[0] not in ("m", "f", None):
-            raise ValueError("expected a column (m, f or null) and two months per row")
-        sex, first, second = row
-        if any(key is not None and not _month(key) for key in (first, second)):
-            raise ValueError("expected YYYY-MM or null in each date column")
-        if None in row:
+            raise ValueError("expected a column (m, f or null) and two date fields per row")
+        sex = row[0]
+        first, day1, bad1 = _register_date(row[1], style)
+        second, day2, bad2 = _register_date(row[2], style)
+        days_known = day1 is not None and day2 is not None
+        if None in row or (style and not days_known):
             unknown.append(i)
+        if bad1 or bad2:
+            invalid.append(i)
         if first and second:
             if first != second:
                 moved.append(i)
-            if first > second:
+                for field, key in zip(fields, (first, second)):
+                    if key in counts:
+                        counts[key][field + "_only_at"].append(i)
+                if first > second:
+                    backwards.append(i)
+            elif days_known and not (bad1 or bad2) and day1 > day2:
                 backwards.append(i)
             if first not in counts and second not in counts:
                 outside.append(i)
@@ -387,7 +410,8 @@ def monthly_counts(data):
             elif key in counts:
                 counts[key][field][int(sex == "f")] += 1
 
-    review = bool(not rows or unknown or backwards or outside)
+    # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. One row entering and one leaving can hide a change of people in equal totals.
+    review = bool(not rows or unknown or invalid or moved or backwards or outside)
     for key, values in counts.items():
         for field in fields:
             matches = []
@@ -397,8 +421,8 @@ def monthly_counts(data):
             values[field + "_matches"] = matches
             if not all(matches):
                 review = True
-    return {"months": counts, "rows": len(rows), "unknown_at": unknown, "different_months_at": moved,
-            "backwards_at": backwards, "outside_at": outside, "review": review}
+    return {"months": counts, "rows": len(rows), "unknown_at": unknown, "invalid_days_at": invalid,
+            "different_months_at": moved, "backwards_at": backwards, "outside_at": outside, "review": review}
 
 
 # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A child can fit each of two death entries separately, but cannot fill both.

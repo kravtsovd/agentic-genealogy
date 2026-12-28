@@ -181,6 +181,13 @@ or in the closing notes. If it confirms a repeat, count the event once. Keep the
 disputed name open. A repeated photograph, a repeated entry and a repeated number
 each need a separate decision.
 
+Go past the annual table. Check signed corrections, inserts and the back of the last leaf.
+An entry may share its number with another entry on that page. Match the correction to the
+name, column, event and adjacent rows before applying it. Keep the earlier reading and link
+the correction to it. A note about one child leaves the other child in the count.
+When a parish spans districts, add the district rows before comparing the parish register.
+Check each district separately too. A counting error in one can hide an error in another.
+
 Save one series as `numbers.json`. This example uses five lines of a fictional register.
 
 ```json
@@ -228,11 +235,35 @@ Here is a fictional example. One child died in December and was buried in Januar
 - The example returns 1. The January burial counts agree. The deaths give one male and zero females.
   Check row 2 in `different_months_at`. Read each column even if the combined count agrees.
 - The output counts the readable cells. A comparison is `null` where a gap might affect it.
-  Row numbers start at 1. Check `unknown_at`, reversed months in `backwards_at`, and rows
+  Row numbers start at 1. Check `unknown_at`, reversed dates in `backwards_at`, and rows
   entirely outside the chosen months in `outside_at`. Each needs review, as does an empty list.
-- Exit 0 means both sets of counts match the supplied totals. Exit 1 asks for review.
-  Exit 2 means the command or file is invalid. Keep checking duplicates, missing pages and dates
-  within a month separately. This count alone cannot tell you which date the clerk used.
+- Exit 0 means the supplied counts agree and no row raised a warning. Exit 1 asks for review.
+  Exit 2 means the command or file is invalid. Check duplicates and missing pages separately.
+  A count alone cannot tell you which date the clerk used.
+
+**Matching totals can hide different people.** Suppose two girls were born a month apart.
+Each baptism fell in the next month. January has one birth and one baptism.
+
+```json
+{
+  "section": "births",
+  "calendar": "gregorian",
+  "totals": {"1901-01": [0, 1]},
+  "rows": [["f", "1900-12-31", "1901-01-01"], ["f", "1901-01-31", "1901-02-01"]]
+}
+```
+
+January's `baptism_only_at` contains row 1. Its `birth_only_at` contains row 2.
+The command returns 1 whenever a row crosses a month, even when both counts match.
+Death registers use `death_only_at` and `burial_only_at`. Only known month pairs
+can establish a crossing. A crossing can be perfectly ordinary. Follow the people across it.
+
+**Checking the day as well.** Add `"calendar": "gregorian"` or `"calendar": "julian"`
+for the entire file of births or deaths. Use one calendar as written, with dates as
+`YYYY-MM-DD`. If the day is unreadable, keep `YYYY-MM`. That row appears in `unknown_at`.
+A day impossible in that calendar appears in `invalid_days_at`. Both keep the readable
+month in its count. The checker can now flag a burial before a death in the same month.
+It never fills in or converts dates. Without a calendar, supply months only.
 
 ## Check the four groups of couples
 
