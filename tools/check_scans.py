@@ -2,7 +2,7 @@
 """Check a private scan manifest against local files. Never download a missing image.
 
 With --before, compare with a previous manifest. Use --numbers separately to check one numbered column.
-Use --months separately to compare written totals with both date columns.
+Use --months separately to check date columns or the four groups in a wedding summary.
 Use --pairs separately to check proposed links between two lists with one row per person in each.
 Use --rows separately to compare two readings by image, position and column.
 """
@@ -285,6 +285,60 @@ def numbering(data):
     }
 
 
+def _month(key):
+    return (isinstance(key, str) and not key.startswith("0000") and
+            re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", key) is not None)
+
+
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A swap can preserve the number of weddings and each spouse column's totals.
+def _wedding_counts(totals, rows):
+    """Count pairs in the order FF, RF, FR, RR. Keep an unread status local to the possible groups."""
+    groups = (("first", "first"), ("repeat", "first"), ("first", "repeat"), ("repeat", "repeat"))
+    counts = {}
+    for key, written in totals.items():
+        if (not _month(key) or not isinstance(written, list) or len(written) != 4 or
+                any(n is not None and (type(n) is not int or n < 0) for n in written)):
+            raise ValueError("expected YYYY-MM and four nonnegative counts or nulls")
+        counts[key] = {"written": written, "pairs": 0, "groups": [0] * 4}
+
+    unknown, outside = [], []
+    uncertain = set()
+    undated = False
+    for i, row in enumerate(rows, 1):
+        if (not isinstance(row, list) or len(row) != 3 or
+                (row[0] is not None and not _month(row[0])) or
+                any(x not in ("first", "repeat", None) for x in row[1:])):
+            raise ValueError("expected month and two wedding statuses (first, repeat or null)")
+        key, left, right = row
+        if None in row:
+            unknown.append(i)
+        if key is None:
+            undated = True
+        elif key not in counts:
+            outside.append(i)
+            continue
+        else:
+            counts[key]["pairs"] += 1
+        if None in row:
+            for group, (a, b) in enumerate(groups):
+                if left in (None, a) and right in (None, b):
+                    uncertain.add((key, group))
+        else:
+            counts[key]["groups"][groups.index((left, right))] += 1
+
+    review = bool(not rows or unknown or outside)
+    for key, values in counts.items():
+        written = values["written"]
+        values["pairs_match"] = None if undated or None in written else values["pairs"] == sum(written)
+        values["group_matches"] = [
+            None if n is None or (key, i) in uncertain or (None, i) in uncertain else n == values["groups"][i]
+            for i, n in enumerate(written)
+        ]
+        if not values["pairs_match"] or not all(values["group_matches"]):
+            review = True
+    return {"months": counts, "rows": len(rows), "unknown_at": unknown, "outside_at": outside, "review": review}
+
+
 # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A month heading may follow the rite even when the event fell in another year.
 def monthly_counts(data):
     """Compare each column independently. An unreadable cell must not silently become zero."""
@@ -292,19 +346,18 @@ def monthly_counts(data):
     if not isinstance(data, dict) or set(data) != {"section", "totals", "rows"}:
         raise ValueError("expected section, totals and rows")
     section, totals, rows = data["section"], data["totals"], data["rows"]
-    if not isinstance(section, str) or section not in events:
-        raise ValueError("expected births or deaths")
+    if not isinstance(section, str) or section not in (*events, "weddings"):
+        raise ValueError("expected births, deaths or weddings")
     if not isinstance(totals, dict) or not totals or not isinstance(rows, list):
         raise ValueError("expected monthly totals and a list of rows")
 
-    def month(key):
-        return (isinstance(key, str) and not key.startswith("0000") and
-                re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", key) is not None)
+    if section == "weddings":
+        return _wedding_counts(totals, rows)
 
     fields = events[section]
     counts = {}
     for key, pair in totals.items():
-        if (not month(key) or not isinstance(pair, list) or len(pair) != 2 or
+        if (not _month(key) or not isinstance(pair, list) or len(pair) != 2 or
                 any(n is not None and (type(n) is not int or n < 0) for n in pair)):
             raise ValueError("expected YYYY-MM and two nonnegative counts or nulls")
         counts[key] = {"written": pair, **{field: [0, 0] for field in fields}}
@@ -316,7 +369,7 @@ def monthly_counts(data):
         if not isinstance(row, list) or len(row) != 3 or row[0] not in ("m", "f", None):
             raise ValueError("expected a column (m, f or null) and two months per row")
         sex, first, second = row
-        if any(key is not None and not month(key) for key in (first, second)):
+        if any(key is not None and not _month(key) for key in (first, second)):
             raise ValueError("expected YYYY-MM or null in each date column")
         if None in row:
             unknown.append(i)
@@ -486,7 +539,7 @@ def main(argv=None):
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("manifest", type=Path, nargs="?")
     inputs.add_argument("--numbers", type=Path, action=SingleInput, help="one numbered column in book order, in a separate JSON file")
-    inputs.add_argument("--months", type=Path, action=SingleInput, help="monthly totals and two months per row in a separate JSON file")
+    inputs.add_argument("--months", type=Path, action=SingleInput, help="monthly totals and event rows in a separate JSON file")
     inputs.add_argument("--pairs", type=Path, action=SingleInput, help="row counts and candidate pairs in a separate JSON file")
     inputs.add_argument("--rows", type=Path, action=SingleInput, help="two readings by image in a separate JSON file")
     parser.add_argument("--root", type=Path, action=SingleInput, help="image directory, defaults to the manifest directory")

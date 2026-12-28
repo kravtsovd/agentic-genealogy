@@ -37,6 +37,8 @@ They are short on purpose. The reasoning behind the sharpest ones is in
    For a direct link save both people and roles, a short literal quote, the exact location
    and the part of the record you could read.
 8. **Preserve roles.** Write down each witness and godparent, their residence and patronymic.
+   At a wedding, record which spouse each witness stood for. If the side is unclear, say so.
+   Two witnesses can appear again even when one of the spouses has changed.
    A witness at a wedding could be a sibling, neighbour or namesake. Quote the relationship
    if the clerk states one. Name both ends of it. A godmother described as "his sister"
    could be the godfather's sister. Keep both readings if "his" is ambiguous.

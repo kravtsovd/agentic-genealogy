@@ -287,6 +287,75 @@ class MonthlyCounts(unittest.TestCase):
             return subprocess.run([sys.executable, str(ROOT / "tools/check_scans.py"),
                                    "--months", "list.json", *extra], cwd=td, capture_output=True, text=True)
 
+    def test_weddings_can_match_both_margins_but_not_the_pairs(self):
+        data = dict(section="weddings", totals={"1901-03": [1, 0, 0, 1]},
+                    rows=[["1901-03", "first", "repeat"], ["1901-03", "repeat", "first"]])
+        process = self.run_months(json.dumps(data))
+        self.assertEqual(process.returncode, 1)
+        month = json.loads(process.stdout)["months"]["1901-03"]
+        self.assertTrue(month["pairs_match"])
+        self.assertEqual(month["groups"], [0, 1, 1, 0])
+        self.assertEqual(month["group_matches"], [False] * 4)
+        data["totals"]["1901-03"] = [0, 1, 1, 0]
+        self.assertEqual(self.run_months(json.dumps(data)).returncode, 0)
+
+    def test_weddings_keep_spouse_order_across_months(self):
+        data = dict(section="weddings", totals={"1900-12": [0, 1, 0, 0], "1901-01": [0, 0, 1, 0]},
+                    rows=[["1901-01", "first", "repeat"], ["1900-12", "repeat", "first"]])
+        self.assertFalse(check_scans.monthly_counts(data)["review"])
+        data["rows"][0][0] = "1900-12"
+        result = check_scans.monthly_counts(data)
+        self.assertTrue(result["review"])
+        for item in result["months"].values():
+            self.assertFalse(item["pairs_match"])
+
+    def test_a_missing_wedding_status_leaves_the_pair_count_intact(self):
+        data = dict(section="weddings", totals={"1901-01": [0, 1, 0, 0], "1901-02": [0, 0, 0, 0]},
+                    rows=[["1901-01", "repeat", None]])
+        result = check_scans.monthly_counts(data)
+        self.assertTrue(result["review"])
+        self.assertEqual(result["unknown_at"], [1])
+        self.assertEqual(result["months"]["1901-01"]["groups"], [0] * 4)
+        self.assertTrue(result["months"]["1901-01"]["pairs_match"])
+        self.assertEqual(result["months"]["1901-01"]["group_matches"], [True, None, True, None])
+        self.assertEqual(result["months"]["1901-02"]["group_matches"], [True] * 4)
+
+    def test_unknown_wedding_month_only_affects_possible_groups(self):
+        data = dict(section="weddings", totals={"1901-01": [0, 0, 0, 0], "1901-02": [0, 0, 0, 0]},
+                    rows=[[None, None, "first"], ["1900-12", None, "repeat"]])
+        result = check_scans.monthly_counts(data)
+        self.assertTrue(result["review"])
+        self.assertEqual(result["unknown_at"], [1, 2])
+        self.assertEqual(result["outside_at"], [2])
+        for item in result["months"].values():
+            self.assertIsNone(item["pairs_match"])
+            self.assertEqual(item["group_matches"], [None, None, True, True])
+
+    def test_weddings_never_certify_empty_or_unreadable_input(self):
+        data = dict(section="weddings", totals={"1901-01": [0, 0, 0, 0]}, rows=[])
+        self.assertTrue(check_scans.monthly_counts(data)["review"])
+        data["rows"].append(["1901-01", None, None])
+        month = check_scans.monthly_counts(data)["months"]["1901-01"]
+        self.assertEqual(month["group_matches"], [None] * 4)
+        self.assertFalse(month["pairs_match"])
+        data["rows"][0][1:] = ["first", "first"]
+        data["totals"]["1901-01"][0] = None
+        result = check_scans.monthly_counts(data)
+        self.assertTrue(result["review"])
+        self.assertIsNone(result["months"]["1901-01"]["pairs_match"])
+        self.assertEqual(result["months"]["1901-01"]["group_matches"], [None, True, True, True])
+
+    def test_invalid_wedding_rows_do_not_leak_transcriptions(self):
+        data = dict(section="weddings", totals={"1901-01": [0, 0, 0, 0]}, rows=[])
+        for bad in (["1901-01", "first", "repeat", "private"], ["1901-13", "first", "repeat"],
+                    ["1901-01", "private", "first"], ["1901-01", False, 2], [None, [], {}], "private"):
+            result = self.run_months(json.dumps(dict(data, rows=[bad])))
+            self.assertEqual(result.returncode, 2)
+            self.assertNotIn("private", result.stdout + result.stderr)
+        for bad in ([1, 2], [1, 0, -1, 0], [1, 0, True, 0], [1, 0, 1.0, 0], "0000"):
+            with self.assertRaises(ValueError):
+                check_scans.monthly_counts(dict(data, totals={"1901-01": bad}))
+
     def test_separate_columns_can_disagree_when_the_total_is_right(self):
         self.data["totals"]["1901-01"] = [2, 0]
         result = self.run_months(json.dumps(self.data))

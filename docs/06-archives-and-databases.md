@@ -234,6 +234,45 @@ Here is a fictional example. One child died in December and was buried in Januar
   Exit 2 means the command or file is invalid. Keep checking duplicates, missing pages and dates
   within a month separately. This count alone cannot tell you which date the clerk used.
 
+## Check the four groups of couples
+
+Two weddings can add up correctly even when both couples are in the wrong group.
+Suppose the register reports one couple marrying for the first time and one couple
+remarrying. The reading below gives one previously married groom and one previously
+married bride, just as expected. It puts them in different couples.
+
+```json
+{
+  "section": "weddings",
+  "totals": {"1901-03": [1, 0, 0, 1]},
+  "rows": [
+    ["1901-03", "first", "repeat"],
+    ["1901-03", "repeat", "first"]
+  ]
+}
+```
+
+Use `python3 tools/check_scans.py --months months.json`. Enter one row per marriage
+with the month, groom and bride in that order. Use the categories only if the book
+supports them. Preserve the exact words and marriage number in the transcription.
+For each month, enter the four written counts in this order.
+
+1. Both marry for the first time.
+2. Only the groom has married before.
+3. Only the bride has married before.
+4. Both have married before.
+
+Here `pairs_match` is true and all four entries in `group_matches` are false.
+Use `null` for an unknown month, status or count. A row with a known month still counts
+toward `pairs`. Only rows with two clear statuses and a known month enter `groups`.
+The affected comparisons return `null`. A missing row list entry cannot be detected
+if another row replaces it. Compare the names and record numbers too.
+
+Exit 0 means the supplied counts match. Exit 1 means review, including unread cells,
+rows outside the listed months or an empty list. Exit 2 means invalid input.
+Keep corrections separate. A count can flag a possible remarriage. It cannot tell
+you the previous spouse's name or distinguish a second marriage from a third.
+
 ## Can the proposed pairs coexist?
 
 One child's birth can fit two death records when checked separately. It cannot explain both.
