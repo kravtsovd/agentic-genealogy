@@ -1,0 +1,459 @@
+{
+ "countries": {
+  "ru": "Russia",
+  "ua": "Ukraine",
+  "by": "Belarus",
+  "kz": "Kazakhstan",
+  "uz": "Uzbekistan",
+  "balt": "Baltics",
+  "pl": "Poland",
+  "de": "Germany",
+  "fr": "France",
+  "uk": "United Kingdom",
+  "us": "USA",
+  "il": "Israel"
+ },
+ "access": {
+  "free": "Free online or open",
+  "paid": "Paid online",
+  "ask": "Ask an archive",
+  "kin": "Relatives with proof",
+  "portal": "State portal or in person",
+  "closed": "Closed",
+  "home": "At home"
+ },
+ "clusters": [
+  {
+   "id": "life",
+   "name": {
+    "ru": "Рождение, брак, смерть",
+    "en": "Birth, marriage, death"
+   },
+   "groups": [
+    {
+     "id": "church",
+     "name": {
+      "ru": "Церковные книги",
+      "en": "Religious registers"
+     }
+    },
+    {
+     "id": "registry",
+     "name": {
+      "ru": "ЗАГС и суд о семье",
+      "en": "Civil registry"
+     }
+    },
+    {
+     "id": "death",
+     "name": {
+      "ru": "После смерти",
+      "en": "After death"
+     }
+    }
+   ]
+  },
+  {
+   "id": "count",
+   "name": {
+    "ru": "Счёт людей",
+    "en": "People counted"
+   },
+   "groups": [
+    {
+     "id": "before",
+     "name": {
+      "ru": "До 1719 года и на окраинах",
+      "en": "Before 1719 and on the borders"
+     }
+    },
+    {
+     "id": "estates",
+     "name": {
+      "ru": "Сословия и ревизии",
+      "en": "Estates and revisions"
+     }
+    },
+    {
+     "id": "census",
+     "name": {
+      "ru": "Переписи",
+      "en": "Censuses"
+     }
+    },
+    {
+     "id": "residence",
+     "name": {
+      "ru": "Где кто жил",
+      "en": "Who lived where"
+     }
+    }
+   ]
+  },
+  {
+   "id": "move",
+   "name": {
+    "ru": "Дорога и граница",
+    "en": "Road and border"
+   },
+   "groups": [
+    {
+     "id": "ids",
+     "name": {
+      "ru": "Паспорта",
+      "en": "Passports and IDs"
+     }
+    },
+    {
+     "id": "abroad",
+     "name": {
+      "ru": "За границу",
+      "en": "Going abroad"
+     }
+    },
+    {
+     "id": "inside",
+     "name": {
+      "ru": "Переселения",
+      "en": "Resettlement"
+     }
+    }
+   ]
+  },
+  {
+   "id": "war",
+   "name": {
+    "ru": "Война",
+    "en": "War"
+   },
+   "groups": [
+    {
+     "id": "draft",
+     "name": {
+      "ru": "Призыв",
+      "en": "Draft"
+     }
+    },
+    {
+     "id": "service",
+     "name": {
+      "ru": "Служба",
+      "en": "Service"
+     }
+    },
+    {
+     "id": "losses",
+     "name": {
+      "ru": "Потери и память",
+      "en": "Losses and memory"
+     }
+    },
+    {
+     "id": "captivity",
+     "name": {
+      "ru": "Плен",
+      "en": "Captivity"
+     }
+    },
+    {
+     "id": "forced",
+     "name": {
+      "ru": "Принудительный труд",
+      "en": "Forced labour"
+     }
+    },
+    {
+     "id": "return",
+     "name": {
+      "ru": "Возвращение",
+      "en": "Return"
+     }
+    },
+    {
+     "id": "traces",
+     "name": {
+      "ru": "Следы и снимки",
+      "en": "Traces and photos"
+     }
+    }
+   ]
+  },
+  {
+   "id": "state",
+   "name": {
+    "ru": "Власть и надзор",
+    "en": "State and control"
+   },
+   "groups": [
+    {
+     "id": "court",
+     "name": {
+      "ru": "Суд и тюрьма",
+      "en": "Court and prison"
+     }
+    },
+    {
+     "id": "repression",
+     "name": {
+      "ru": "Репрессии",
+      "en": "Repression"
+     }
+    },
+    {
+     "id": "nazi",
+     "name": {
+      "ru": "Нацизм и Холокост",
+      "en": "Nazism and Holocaust"
+     }
+    },
+    {
+     "id": "watch",
+     "name": {
+      "ru": "Слежка и проверки",
+      "en": "Surveillance and checks"
+     }
+    }
+   ]
+  },
+  {
+   "id": "work",
+   "name": {
+    "ru": "Учёба, работа, деньги",
+    "en": "Study, work, money"
+   },
+   "groups": [
+    {
+     "id": "study",
+     "name": {
+      "ru": "Учёба и детство",
+      "en": "Study and childhood"
+     }
+    },
+    {
+     "id": "work",
+     "name": {
+      "ru": "Работа",
+      "en": "Work"
+     }
+    },
+    {
+     "id": "unions",
+     "name": {
+      "ru": "Партия и союзы",
+      "en": "Party and unions"
+     }
+    },
+    {
+     "id": "land",
+     "name": {
+      "ru": "Земля и дом",
+      "en": "Land and house"
+     }
+    },
+    {
+     "id": "money",
+     "name": {
+      "ru": "Деньги",
+      "en": "Money"
+     }
+    },
+    {
+     "id": "health",
+     "name": {
+      "ru": "Здоровье и помощь",
+      "en": "Health and relief"
+     }
+    }
+   ]
+  },
+  {
+   "id": "memory",
+   "name": {
+    "ru": "Память семьи и общества",
+    "en": "Family and public memory"
+   },
+   "groups": [
+    {
+     "id": "home",
+     "name": {
+      "ru": "Дома",
+      "en": "At home"
+     }
+    },
+    {
+     "id": "trees",
+     "name": {
+      "ru": "Родословия",
+      "en": "Pedigrees"
+     }
+    },
+    {
+     "id": "press",
+     "name": {
+      "ru": "Печать",
+      "en": "Print"
+     }
+    },
+    {
+     "id": "images",
+     "name": {
+      "ru": "Снимки и карты",
+      "en": "Images and maps"
+     }
+    },
+    {
+     "id": "dna",
+     "name": {
+      "ru": "ДНК",
+      "en": "DNA"
+     }
+    },
+    {
+     "id": "web",
+     "name": {
+      "ru": "Сеть",
+      "en": "Web"
+     }
+    }
+   ]
+  }
+ ],
+ "place_groups": [
+  {
+   "id": "near",
+   "name": {
+    "ru": "Дома и на месте",
+    "en": "At home and on site"
+   }
+  },
+  {
+   "id": "state",
+   "name": {
+    "ru": "Регистрация и госпорталы",
+    "en": "Registries and state portals"
+   }
+  },
+  {
+   "id": "archives",
+   "name": {
+    "ru": "Государственные архивы",
+    "en": "State archives"
+   }
+  },
+  {
+   "id": "closed",
+   "name": {
+    "ru": "Ведомства и закрытые архивы",
+    "en": "Agencies and closed archives"
+   }
+  },
+  {
+   "id": "culture",
+   "name": {
+    "ru": "Музеи и библиотеки",
+    "en": "Museums and libraries"
+   }
+  },
+  {
+   "id": "abroad",
+   "name": {
+    "ru": "Архивы за рубежом",
+    "en": "Archives abroad"
+   }
+  },
+  {
+   "id": "online",
+   "name": {
+    "ru": "Базы в сети",
+    "en": "Online databases"
+   }
+  }
+ ],
+ "events": [
+  {
+   "y": 1552,
+   "ru": "Казань взята",
+   "en": "Kazan taken"
+  },
+  {
+   "y": 1649,
+   "ru": "Соборное уложение",
+   "en": "Law Code of 1649"
+  },
+  {
+   "y": 1719,
+   "ru": "первая ревизия",
+   "en": "first revision"
+  },
+  {
+   "y": 1722,
+   "ru": "метрики обязательны",
+   "en": "parish registers required"
+  },
+  {
+   "y": 1792,
+   "ru": "гражданские акты во Франции",
+   "en": "civil registration in France"
+  },
+  {
+   "y": 1812,
+   "ru": "война с Наполеоном",
+   "en": "war with Napoleon"
+  },
+  {
+   "y": 1861,
+   "ru": "отмена крепостного права",
+   "en": "serfdom ends"
+  },
+  {
+   "y": 1897,
+   "ru": "перепись империи",
+   "en": "imperial census"
+  },
+  {
+   "y": 1914,
+   "ru": "Первая мировая",
+   "en": "First World War"
+  },
+  {
+   "y": 1917,
+   "ru": "революция",
+   "en": "revolution"
+  },
+  {
+   "y": 1932,
+   "ru": "голод, паспорта",
+   "en": "famine, passports"
+  },
+  {
+   "y": 1937,
+   "ru": "Большой террор",
+   "en": "Great Terror"
+  },
+  {
+   "y": 1941,
+   "ru": "война с Германией",
+   "en": "war with Germany"
+  },
+  {
+   "y": 1945,
+   "ru": "возвращение",
+   "en": "the return"
+  },
+  {
+   "y": 1956,
+   "ru": "реабилитация",
+   "en": "rehabilitation"
+  },
+  {
+   "y": 1991,
+   "ru": "распад СССР",
+   "en": "end of the USSR"
+  },
+  {
+   "y": 2007,
+   "ru": "домашние тесты ДНК",
+   "en": "home DNA tests"
+  }
+ ]
+}

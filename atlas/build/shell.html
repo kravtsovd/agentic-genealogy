@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>%%TITLE%%</title><meta name="description" content="A zoom map of genealogical documents: what was written down, where it is kept, and when it existed.">
+<style>%%CSS%%</style></head><body><div id="app">
+<header id="bar">%%CRUMB%%<h1>%%H1%%</h1><select id="country" aria-label="Country"></select><select id="access" aria-label="Access"></select><input id="q" type="search" placeholder="Search" aria-label="Search documents and places"><button id="lang"></button><button id="own" hidden aria-pressed="true">Our search</button><button id="nextb" hidden aria-pressed="false">Next to try</button><span class="sp"></span><a class="btn" href="%%SUGGEST%%" target="_blank" rel="noopener">Suggest a document</a></header>
+<main id="stage" aria-label="Zoom map of genealogical documents"><canvas id="cv"></canvas><div id="cards"></div><div id="tools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zall" aria-label="Whole map">⤢</button></div><aside id="next" hidden></aside></main>
+<footer id="foot"><div id="trail"></div><div id="legend"></div></footer></div>
+<script id="data" type="application/json">%%DATA%%</script><script>%%JS%%</script></body></html>

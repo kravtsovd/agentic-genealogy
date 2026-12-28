@@ -1,0 +1,1305 @@
+[
+ {
+  "id": "home",
+  "group": "near",
+  "name": {
+   "ru": "У семьи дома",
+   "en": "At home"
+  },
+  "what": {
+   "ru": "Коробка с бумагами, альбом, папка с документами.",
+   "en": "The box of papers, the album, the folder of documents."
+  },
+  "how": {
+   "ru": "Снимите всё за один вечер, обе стороны. Спросите каждую ветвь отдельно.",
+   "en": "Photograph everything in one evening, both sides. Ask every branch separately."
+  },
+  "links": []
+ },
+ {
+  "id": "relatives",
+  "group": "near",
+  "name": {
+   "ru": "Дальняя родня",
+   "en": "Distant relatives"
+  },
+  "what": {
+   "ru": "Те же семейные бумаги, но другая половина.",
+   "en": "The same family papers, but the other half."
+  },
+  "how": {
+   "ru": "Найдите через ДНК, соцсети и некрологи. Пишите коротко и сначала дайте своё.",
+   "en": "Find them by DNA, social media and obituaries. Write briefly and give first."
+  },
+  "links": []
+ },
+ {
+  "id": "cemetery",
+  "group": "near",
+  "name": {
+   "ru": "Кладбище",
+   "en": "Cemetery"
+  },
+  "what": {
+   "ru": "Памятники и книга захоронений.",
+   "en": "Stones and the burial register."
+  },
+  "how": {
+   "ru": "Начните с конторы или ритуальной службы города, потом обход.",
+   "en": "Start with the office or city burial service, then walk."
+  },
+  "links": [
+   [
+    "Find a Grave",
+    "https://www.findagrave.com"
+   ],
+   [
+    "BillionGraves",
+    "https://billiongraves.com"
+   ]
+  ]
+ },
+ {
+  "id": "parish",
+  "group": "near",
+  "name": {
+   "ru": "Приход и община",
+   "en": "Parish and community"
+  },
+  "what": {
+   "ru": "Новые книги, поминальники, память старожилов.",
+   "en": "Recent books, prayer lists, memory of old members."
+  },
+  "how": {
+   "ru": "Дореволюционные книги обычно забрали в архив. Настоятель знает людей.",
+   "en": "Pre-1917 books were usually taken to the archive. The priest knows people."
+  },
+  "links": []
+ },
+ {
+  "id": "school",
+  "group": "near",
+  "name": {
+   "ru": "Школа и училище",
+   "en": "School and college"
+  },
+  "what": {
+   "ru": "Алфавитные книги, альбомы, школьный музей.",
+   "en": "Registers, albums, the school museum."
+  },
+  "how": {
+   "ru": "Пишите директору и просите руководителя музея.",
+   "en": "Write to the head and ask for the museum teacher."
+  },
+  "links": []
+ },
+ {
+  "id": "factory",
+  "group": "near",
+  "name": {
+   "ru": "Завод и бывший работодатель",
+   "en": "Plant and former employer"
+  },
+  "what": {
+   "ru": "Карточки, приказы, доска почёта, многотиражка.",
+   "en": "Cards, orders, honour board, plant newspaper."
+  },
+  "how": {
+   "ru": "Если завода нет, спросите в районном архиве, куда ушли кадры.",
+   "en": "If the plant is gone, ask the district archive where the staff files went."
+  },
+  "links": []
+ },
+ {
+  "id": "village",
+  "group": "near",
+  "name": {
+   "ru": "Сельсовет, акимат",
+   "en": "Village council"
+  },
+  "what": {
+   "ru": "Похозяйственные и домовые книги, списки жителей.",
+   "en": "Household and house books, lists of residents."
+  },
+  "how": {
+   "ru": "Приложите доказательство родства и точный двор или улицу.",
+   "en": "Attach proof of kinship and the exact yard or street."
+  },
+  "links": []
+ },
+ {
+  "id": "zags",
+  "group": "state",
+  "name": {
+   "ru": "Отдел ЗАГС",
+   "en": "Registry office"
+  },
+  "what": {
+   "ru": "Акты за последние 100 лет.",
+   "en": "Entries of the last 100 years."
+  },
+  "how": {
+   "ru": "Отвечает родне с документами. Укажите место, годы и все варианты фамилии.",
+   "en": "Answers relatives with papers. Give place, years and every spelling."
+  },
+  "links": []
+ },
+ {
+  "id": "zags_arch",
+  "group": "state",
+  "name": {
+   "ru": "Областной архив ЗАГС",
+   "en": "Regional registry archive"
+  },
+  "what": {
+   "ru": "Вторые экземпляры актов всей области.",
+   "en": "Second copies of entries for the whole region."
+  },
+  "how": {
+   "ru": "Выручает, когда районный ЗАГС ответил «нет».",
+   "en": "Saves you when the district office said no."
+  },
+  "links": []
+ },
+ {
+  "id": "gosuslugi",
+  "group": "state",
+  "name": {
+   "ru": "Госуслуги и МФЦ (Россия)",
+   "en": "Gosuslugi and MFC (Russia)"
+  },
+  "what": {
+   "ru": "Справки и повторные свидетельства, стаж, запросы в ЦАМО и часть архивов.",
+   "en": "Certificates and duplicates, work history, requests to TsAMO and some archives."
+  },
+  "how": {
+   "ru": "Нужна подтверждённая запись. Почти всё можно и лично, почтой или по доверенности.",
+   "en": "You need a verified account. Almost all of it also works in person, by mail or by proxy."
+  },
+  "links": [
+   [
+    "Госуслуги",
+    "https://www.gosuslugi.ru"
+   ]
+  ]
+ },
+ {
+  "id": "egov",
+  "group": "state",
+  "name": {
+   "ru": "eGov.kz (Казахстан)",
+   "en": "eGov.kz (Kazakhstan)"
+  },
+  "what": {
+   "ru": "Акты гражданского состояния, архивные справки, адресная справка.",
+   "en": "Civil records, archive certificates, address certificate."
+  },
+  "how": {
+   "ru": "Нужны ИИН и цифровая подпись. Иначе письмо в архив.",
+   "en": "You need an IIN and a digital signature. Otherwise write to the archive."
+  },
+  "links": [
+   [
+    "eGov",
+    "https://egov.kz"
+   ]
+  ]
+ },
+ {
+  "id": "dracs",
+  "group": "state",
+  "name": {
+   "ru": "ДРАЦС и Дія (Украина)",
+   "en": "DRACS and Diia (Ukraine)"
+  },
+  "what": {
+   "ru": "Свидетельства и полный извлечённый текст акта.",
+   "en": "Certificates and full extracts of an entry."
+  },
+  "how": {
+   "ru": "Полный извлечённый текст просите словами «повний витяг».",
+   "en": "Ask for the full extract, \"povnyi vytiah\"."
+  },
+  "links": [
+   [
+    "DRACS",
+    "https://dracs.minjust.gov.ua"
+   ]
+  ]
+ },
+ {
+  "id": "foreign_reg",
+  "group": "state",
+  "name": {
+   "ru": "Регистратура за рубежом",
+   "en": "Registry office abroad"
+  },
+  "what": {
+   "ru": "Standesamt, USC, GRO, county clerk, mairie.",
+   "en": "Standesamt, USC, GRO, county clerk, mairie."
+  },
+  "how": {
+   "ru": "Узнайте срок закрытия. После него книга лежит в архиве.",
+   "en": "Check the closure period. After it the book is in an archive."
+  },
+  "links": [
+   [
+    "GRO",
+    "https://www.gro.gov.uk"
+   ]
+  ]
+ },
+ {
+  "id": "sfr",
+  "group": "state",
+  "name": {
+   "ru": "Пенсионный фонд",
+   "en": "Pension fund"
+  },
+  "what": {
+   "ru": "Стаж, пенсионное дело, работодатели.",
+   "en": "Work history, pension file, employers."
+  },
+  "how": {
+   "ru": "Дело хранят ограниченный срок. Спросите быстро.",
+   "en": "Files are kept for a limited time. Ask soon."
+  },
+  "links": []
+ },
+ {
+  "id": "land_office",
+  "group": "state",
+  "name": {
+   "ru": "Кадастр и БТИ",
+   "en": "Land and housing register"
+  },
+  "what": {
+   "ru": "План дома, владельцы, доли.",
+   "en": "House plan, owners, shares."
+  },
+  "how": {
+   "ru": "Старые дела БТИ часто переданы в областной центр.",
+   "en": "Old BTI files were often moved to a regional centre."
+  },
+  "links": []
+ },
+ {
+  "id": "notary",
+  "group": "state",
+  "name": {
+   "ru": "Нотариус",
+   "en": "Notary"
+  },
+  "what": {
+   "ru": "Наследственные дела и завещания.",
+   "en": "Inheritance files and wills."
+  },
+  "how": {
+   "ru": "Реестр наследственных дел открыт для поиска по имени и дате.",
+   "en": "The register of inheritance cases can be searched by name and date."
+  },
+  "links": [
+   [
+    "Реестр",
+    "https://notariat.ru"
+   ]
+  ]
+ },
+ {
+  "id": "region",
+  "group": "archives",
+  "name": {
+   "ru": "Областной архив",
+   "en": "Regional state archive"
+  },
+  "what": {
+   "ru": "Метрики, ревизии, волости, полиция, суд, советские учреждения.",
+   "en": "Parish books, revisions, volosts, police, courts, Soviet offices."
+  },
+  "how": {
+   "ru": "Сначала путеводитель и опись, потом дело. Заказывайте по шифру.",
+   "en": "First the guide and the inventory, then the file. Order by shelfmark."
+  },
+  "links": [
+   [
+    "Росархив",
+    "https://archives.gov.ru"
+   ]
+  ]
+ },
+ {
+  "id": "municipal",
+  "group": "archives",
+  "name": {
+   "ru": "Городской и районный архив",
+   "en": "City and district archive"
+  },
+  "what": {
+   "ru": "Приказы, колхозы, домовые книги, районные учреждения.",
+   "en": "Orders, farms, house books, district offices."
+  },
+  "how": {
+   "ru": "Отвечает быстрее областного и часто бесплатно.",
+   "en": "Answers faster than the regional one and often for free."
+  },
+  "links": []
+ },
+ {
+  "id": "personnel",
+  "group": "archives",
+  "name": {
+   "ru": "Архив по личному составу",
+   "en": "Personnel archive"
+  },
+  "what": {
+   "ru": "Кадры закрытых предприятий.",
+   "en": "Staff files of closed enterprises."
+  },
+  "how": {
+   "ru": "Нужны название предприятия и годы работы.",
+   "en": "You need the enterprise name and the years."
+  },
+  "links": []
+ },
+ {
+  "id": "federal_old",
+  "group": "archives",
+  "name": {
+   "ru": "РГАДА и РГИА",
+   "en": "RGADA and RGIA"
+  },
+  "what": {
+   "ru": "Империя и допетровское время: писцовые книги, герольдия, ведомства.",
+   "en": "Empire and earlier: cadastral books, heraldry, ministries."
+  },
+  "how": {
+   "ru": "Описи РГАДА открыты в сети, ищите по уезду.",
+   "en": "RGADA inventories are online, search by uezd."
+  },
+  "links": [
+   [
+    "РГАДА",
+    "https://rgada.info"
+   ],
+   [
+    "РГИА",
+    "https://rgia.su"
+   ]
+  ]
+ },
+ {
+  "id": "federal_army",
+  "group": "archives",
+  "name": {
+   "ru": "РГВИА и РГВА",
+   "en": "RGVIA and RGVA"
+  },
+  "what": {
+   "ru": "Армия до 1917 года и Красная армия до 1940 года.",
+   "en": "The army before 1917 and the Red Army before 1940."
+  },
+  "how": {
+   "ru": "Сначала установите часть. Поиск идёт по полку.",
+   "en": "First establish the unit. The search goes by regiment."
+  },
+  "links": [
+   [
+    "РГВИА",
+    "https://rgvia.ru"
+   ]
+  ]
+ },
+ {
+  "id": "federal_su",
+  "group": "archives",
+  "name": {
+   "ru": "ГАРФ и РГАЭ",
+   "en": "GARF and RGAE"
+  },
+  "what": {
+   "ru": "СССР: репатриация, ЧГК, Красный Крест, наркоматы.",
+   "en": "USSR: repatriation, Extraordinary Commission, Red Cross, ministries."
+  },
+  "how": {
+   "ru": "Личных дел мало, зато есть списки и переписка по лагерям.",
+   "en": "Few personal files, but lists and letters by camp."
+  },
+  "links": [
+   [
+    "ГАРФ",
+    "https://statearchive.ru"
+   ]
+  ]
+ },
+ {
+  "id": "natl",
+  "group": "archives",
+  "name": {
+   "ru": "Архивы Украины, Беларуси, Казахстана, Узбекистана",
+   "en": "State archives of Ukraine, Belarus, Kazakhstan, Uzbekistan"
+  },
+  "what": {
+   "ru": "Те же фонды по своей территории, плюс советские дела.",
+   "en": "The same fonds for their territory, plus Soviet files."
+  },
+  "how": {
+   "ru": "Украина: много сканов открыто. Беларусь: запрос платный, новые заказы копий пока остановлены.",
+   "en": "Ukraine: many scans are open. Belarus: requests are paid, new copy orders are paused."
+  },
+  "links": [
+   [
+    "Архивы Украины",
+    "https://archives.gov.ua"
+   ],
+   [
+    "НИАБ",
+    "https://niab.by"
+   ],
+   [
+    "Партизаны",
+    "https://partizany.by"
+   ]
+  ]
+ },
+ {
+  "id": "partyarch",
+  "group": "archives",
+  "name": {
+   "ru": "Партийный архив",
+   "en": "Party archive"
+  },
+  "what": {
+   "ru": "Карточки, автобиографии, проверки коммунистов и комсомольцев.",
+   "en": "Cards, life stories and checks of party and Komsomol members."
+  },
+  "how": {
+   "ru": "Теперь это часть областного или национального архива.",
+   "en": "Now part of the regional or national archive."
+  },
+  "links": []
+ },
+ {
+  "id": "camo",
+  "group": "closed",
+  "name": {
+   "ru": "ЦАМО",
+   "en": "TsAMO, Defence Ministry archive"
+  },
+  "what": {
+   "ru": "Армия с 1941 года: карточки, потери, госпитали, пленные.",
+   "en": "The army from 1941: cards, losses, hospitals, prisoners."
+  },
+  "how": {
+   "ru": "Сначала «Память народа». С августа 2026 года запрос принимают и через Госуслуги.",
+   "en": "First Pamyat Naroda. Since August 2026 requests also go through Gosuslugi."
+  },
+  "links": [
+   [
+    "ЦАМО",
+    "https://archive.mil.ru"
+   ]
+  ]
+ },
+ {
+  "id": "medmil",
+  "group": "closed",
+  "name": {
+   "ru": "Архив военно-медицинских документов",
+   "en": "Military medical archive"
+  },
+  "what": {
+   "ru": "Ранения, госпитали, болезни.",
+   "en": "Wounds, hospitals, illness."
+  },
+  "how": {
+   "ru": "Филиал ЦАМО в Петербурге. Нужны часть и год.",
+   "en": "A TsAMO branch in St Petersburg. Give the unit and year."
+  },
+  "links": []
+ },
+ {
+  "id": "voenkomat",
+  "group": "closed",
+  "name": {
+   "ru": "Военкомат",
+   "en": "Enlistment office"
+  },
+  "what": {
+   "ru": "Книги призыва, карточки, извещения.",
+   "en": "Draft books, cards, death notices."
+  },
+  "how": {
+   "ru": "Место призыва есть в карточке на «Памяти народа».",
+   "en": "The draft place is in the Pamyat Naroda card."
+  },
+  "links": []
+ },
+ {
+  "id": "mvd",
+  "group": "closed",
+  "name": {
+   "ru": "МВД: информационный центр",
+   "en": "Interior ministry information centre"
+  },
+  "what": {
+   "ru": "Судимость, ссылка, спецпоселение, адреса.",
+   "en": "Convictions, exile, special settlement, addresses."
+  },
+  "how": {
+   "ru": "В Казахстане полиции передали и фильтрационные дела. Пишите в область, где человек жил.",
+   "en": "In Kazakhstan the police also received filtration files. Write to the region where he lived."
+  },
+  "links": [
+   [
+    "Казахстан: спецпоселение",
+    "https://www.gov.kz/services/3166?lang=ru"
+   ]
+  ]
+ },
+ {
+  "id": "fsb",
+  "group": "closed",
+  "name": {
+   "ru": "Архив ФСБ",
+   "en": "FSB archive"
+  },
+  "what": {
+   "ru": "Дела репрессированных и часть фильтрационных.",
+   "en": "Files of the repressed and some filtration files."
+  },
+  "how": {
+   "ru": "Родне с доказательством. Можно просить переслать дело для чтения в свой город.",
+   "en": "For kin with proof. You may ask to send the file to your city to read."
+  },
+  "links": []
+ },
+ {
+  "id": "sbu",
+  "group": "closed",
+  "name": {
+   "ru": "Архив СБУ (открыт)",
+   "en": "SBU archive (open)"
+  },
+  "what": {
+   "ru": "Дела КГБ Украины: репрессии, фильтрация, агенты.",
+   "en": "KGB of Ukraine: repression, filtration, agents."
+  },
+  "how": {
+   "ru": "Открыт всем по закону 2015 года. Запрос по почте, сканы бесплатно.",
+   "en": "Open to all by a 2015 law. Request by email, scans are free."
+  },
+  "links": [
+   [
+    "ГДА СБУ",
+    "https://ssu.gov.ua"
+   ]
+  ]
+ },
+ {
+  "id": "knb",
+  "group": "closed",
+  "name": {
+   "ru": "Спецархив КНБ (Казахстан)",
+   "en": "KNB special archive (Kazakhstan)"
+  },
+  "what": {
+   "ru": "Репрессии и фильтрация по областям.",
+   "en": "Repression and filtration by region."
+  },
+  "how": {
+   "ru": "Нужны документы о родстве. Часть дел передана в Архив Президента.",
+   "en": "Proof of kinship needed. Some files moved to the Presidential Archive."
+  },
+  "links": [
+   [
+    "Архив Президента РК",
+    "https://archive.president.kz"
+   ]
+  ]
+ },
+ {
+  "id": "court",
+  "group": "closed",
+  "name": {
+   "ru": "Суд и прокуратура",
+   "en": "Court and prosecutor"
+  },
+  "what": {
+   "ru": "Приговоры, надзорные дела, реабилитация.",
+   "en": "Sentences, review files, rehabilitation."
+  },
+  "how": {
+   "ru": "Приговор живёт дольше дела. Назовите год и суд.",
+   "en": "A sentence outlives the file. Give the year and court."
+  },
+  "links": []
+ },
+ {
+  "id": "hospital_arch",
+  "group": "closed",
+  "name": {
+   "ru": "Архив больницы",
+   "en": "Hospital archive"
+  },
+  "what": {
+   "ru": "Истории болезни, книги роддома.",
+   "en": "Medical histories, maternity books."
+  },
+  "how": {
+   "ru": "Старые книги уходят в городской архив.",
+   "en": "Old books move to the city archive."
+  },
+  "links": []
+ },
+ {
+  "id": "prosec",
+  "group": "closed",
+  "name": {
+   "ru": "Прокуратура",
+   "en": "Prosecutor's office"
+  },
+  "what": {
+   "ru": "Реабилитация и надзорные производства.",
+   "en": "Rehabilitation and review files."
+  },
+  "how": {
+   "ru": "Просите копию справки и номер дела.",
+   "en": "Ask for a copy of the certificate and the file number."
+  },
+  "links": []
+ },
+ {
+  "id": "museum",
+  "group": "culture",
+  "name": {
+   "ru": "Краеведческий музей",
+   "en": "Local history museum"
+  },
+  "what": {
+   "ru": "Снимки, личные фонды, воспоминания земляков.",
+   "en": "Photos, personal fonds, memories of locals."
+  },
+  "how": {
+   "ru": "Пишите хранителю фондов, а не в общую почту.",
+   "en": "Write to the curator, not to the general inbox."
+  },
+  "links": [
+   [
+    "Госкаталог",
+    "https://goskatalog.ru"
+   ]
+  ]
+ },
+ {
+  "id": "natlib",
+  "group": "culture",
+  "name": {
+   "ru": "Национальная библиотека",
+   "en": "National library"
+  },
+  "what": {
+   "ru": "Газеты, справочники, напечатанные источники.",
+   "en": "Newspapers, directories, printed sources."
+  },
+  "how": {
+   "ru": "Многое оцифровано. Ищите по селу, потом по фамилии.",
+   "en": "Much is digitized. Search by village, then by surname."
+  },
+  "links": [
+   [
+    "РНБ",
+    "https://nlr.ru"
+   ],
+   [
+    "РГБ",
+    "https://www.rsl.ru"
+   ]
+  ]
+ },
+ {
+  "id": "reglib",
+  "group": "culture",
+  "name": {
+   "ru": "Областная библиотека",
+   "en": "Regional library"
+  },
+  "what": {
+   "ru": "Районные газеты, книги о сёлах, краеведческий отдел.",
+   "en": "District papers, village books, local history desk."
+  },
+  "how": {
+   "ru": "Краевед в библиотеке сам просмотрит газету по дате.",
+   "en": "The librarian will often check a paper for a date."
+  },
+  "links": []
+ },
+ {
+  "id": "photoarch",
+  "group": "culture",
+  "name": {
+   "ru": "Архив фото и кино",
+   "en": "Photo and film archive"
+  },
+  "what": {
+   "ru": "Хроника, негативы, снимки предприятий.",
+   "en": "Newsreels, negatives, photos of enterprises."
+  },
+  "how": {
+   "ru": "РГАКФД в Красногорске, свой архив есть в каждой стране.",
+   "en": "RGAKFD in Krasnogorsk; each country has its own."
+  },
+  "links": [
+   [
+    "РГАКФД",
+    "https://rgakfd.ru"
+   ],
+   [
+    "Deutsche Fotothek",
+    "https://www.deutsche-fotothek.de"
+   ],
+   [
+    "Europeana",
+    "https://www.europeana.eu"
+   ]
+  ]
+ },
+ {
+  "id": "univ",
+  "group": "culture",
+  "name": {
+   "ru": "Архив вуза",
+   "en": "University archive"
+  },
+  "what": {
+   "ru": "Личные дела студентов и преподавателей.",
+   "en": "Files of students and teachers."
+  },
+  "how": {
+   "ru": "Старые дела часто в областном архиве.",
+   "en": "Old files are often in the regional archive."
+  },
+  "links": []
+ },
+ {
+  "id": "maps",
+  "group": "culture",
+  "name": {
+   "ru": "Сайты старых карт",
+   "en": "Old map sites"
+  },
+  "what": {
+   "ru": "Карты и планы с привязкой к местности.",
+   "en": "Maps and plans tied to the ground."
+  },
+  "how": {
+   "ru": "Сравните карту 1860-х и 1940-х: видно, куда делась деревня.",
+   "en": "Compare the 1860s and 1940s maps to see where a village went."
+  },
+  "links": [
+   [
+    "Это Место",
+    "https://www.etomesto.ru"
+   ]
+  ]
+ },
+ {
+  "id": "arolsen",
+  "group": "abroad",
+  "name": {
+   "ru": "Arolsen Archives",
+   "en": "Arolsen Archives"
+  },
+  "what": {
+   "ru": "Угнанные, пленные, узники, перемещённые лица.",
+   "en": "Forced workers, prisoners, inmates, displaced persons."
+  },
+  "how": {
+   "ru": "Поиск по имени открыт. Ищите ещё по дате рождения и по деревне.",
+   "en": "Name search is open. Also search by birth date and by village."
+  },
+  "links": [
+   [
+    "Поиск",
+    "https://collections.arolsen-archives.org"
+   ],
+   [
+    "e-Guide",
+    "https://eguide.arolsen-archives.org"
+   ]
+  ]
+ },
+ {
+  "id": "dresden",
+  "group": "abroad",
+  "name": {
+   "ru": "Дрезден: база советских пленных",
+   "en": "Dresden: Soviet POW database"
+  },
+  "what": {
+   "ru": "Советские пленные и гражданские: свободный поиск по имени.",
+   "en": "Soviet prisoners and civilians: free search by name."
+  },
+  "how": {
+   "ru": "С 2017 года справки о пленных даёт Bundesarchiv, а база осталась открытой.",
+   "en": "Since 2017 enquiries about prisoners go to the Bundesarchiv; the database stays open."
+  },
+  "links": [
+   [
+    "База",
+    "https://en.stsg.de/cms/dokstelle/search-online-archives/soviet-prisoners-war"
+   ]
+  ]
+ },
+ {
+  "id": "bundesarch",
+  "group": "abroad",
+  "name": {
+   "ru": "Bundesarchiv",
+   "en": "Bundesarchiv"
+  },
+  "what": {
+   "ru": "Вермахт, советские пленные, переселенцы, Штази.",
+   "en": "Wehrmacht, Soviet prisoners, resettlers, Stasi."
+  },
+  "how": {
+   "ru": "О советском пленном есть анкета на русском. Подпишите и немецкую форму.",
+   "en": "There is a Russian form for a Soviet prisoner. Sign the German form too."
+  },
+  "links": [
+   [
+    "Запрос о пленном",
+    "https://www.bundesarchiv.de/im-archiv-recherchieren/archivgut-recherchieren/personen-und-familienforschung/personenbezogene-unterlagen-militaerischer-herkunft-bis-1945/zaprosy-o-sovetskikh-voennoplennykh-nakhodivshikhsja-pod-strazhei-v-germanii-v-1941-1945-gg/"
+   ],
+   [
+    "invenio",
+    "https://invenio.bundesarchiv.de"
+   ]
+  ]
+ },
+ {
+  "id": "de_local",
+  "group": "abroad",
+  "name": {
+   "ru": "Архив немецкого города, района, земли",
+   "en": "German city, county and state archive"
+  },
+  "what": {
+   "ru": "Прописка, иностранцы, хозяйства, страховые кассы.",
+   "en": "Registration, foreigners, farms, insurance funds."
+  },
+  "how": {
+   "ru": "Пишите в три места: город, район (Kreis), земля.",
+   "en": "Write to three places: city, county (Kreis), state."
+  },
+  "links": [
+   [
+    "Archivportal-D",
+    "https://www.archivportal-d.de"
+   ],
+   [
+    "Deutsche Digitale Bibliothek",
+    "https://www.deutsche-digitale-bibliothek.de"
+   ]
+  ]
+ },
+ {
+  "id": "pl_arch",
+  "group": "abroad",
+  "name": {
+   "ru": "Архивы Польши и IPN",
+   "en": "Polish archives and IPN"
+  },
+  "what": {
+   "ru": "Метрики, прописка, оккупация, спецслужбы.",
+   "en": "Registers, residents, occupation, secret police."
+  },
+  "how": {
+   "ru": "Единый поиск szukajwarchiwach, много сканов.",
+   "en": "One search, szukajwarchiwach, with many scans."
+  },
+  "links": [
+   [
+    "Szukaj",
+    "https://www.szukajwarchiwach.gov.pl"
+   ],
+   [
+    "IPN",
+    "https://ipn.gov.pl"
+   ],
+   [
+    "CYRYL (Познань)",
+    "https://cyryl.poznan.pl"
+   ]
+  ]
+ },
+ {
+  "id": "us_arch",
+  "group": "abroad",
+  "name": {
+   "ru": "Архивы США: NARA, USCIS",
+   "en": "US archives: NARA, USCIS"
+  },
+  "what": {
+   "ru": "Переписи, корабли, гражданство, трофейные снимки.",
+   "en": "Censuses, ships, citizenship, captured photos."
+  },
+  "how": {
+   "ru": "Каталог NARA открыт, часть дел только по заказу.",
+   "en": "The NARA catalog is open; some files are by order only."
+  },
+  "links": [
+   [
+    "NARA",
+    "https://catalog.archives.gov"
+   ],
+   [
+    "USCIS",
+    "https://www.uscis.gov/genealogy"
+   ]
+  ]
+ },
+ {
+  "id": "uk_arch",
+  "group": "abroad",
+  "name": {
+   "ru": "Архивы Британии",
+   "en": "UK archives"
+  },
+  "what": {
+   "ru": "Переписи, завещания, служба, аэрофото.",
+   "en": "Censuses, wills, service, aerial photos."
+  },
+  "how": {
+   "ru": "Discovery ищет по всем архивам страны.",
+   "en": "Discovery searches every archive in the country."
+  },
+  "links": [
+   [
+    "Discovery",
+    "https://discovery.nationalarchives.gov.uk"
+   ]
+  ]
+ },
+ {
+  "id": "fr_arch",
+  "group": "abroad",
+  "name": {
+   "ru": "Архивы Франции",
+   "en": "French archives"
+  },
+  "what": {
+   "ru": "Акты, переписи, солдаты, беженцы.",
+   "en": "Civil records, censuses, soldiers, refugees."
+  },
+  "how": {
+   "ru": "Архивы департаментов выложены бесплатно.",
+   "en": "Department archives are online for free."
+  },
+  "links": [
+   [
+    "FranceArchives",
+    "https://francearchives.gouv.fr"
+   ]
+  ]
+ },
+ {
+  "id": "usholo",
+  "group": "abroad",
+  "name": {
+   "ru": "Яд Вашем и музей Холокоста США",
+   "en": "Yad Vashem and USHMM"
+  },
+  "what": {
+   "ru": "Жертвы, гетто, эвакуация, копии советских архивов.",
+   "en": "Victims, ghettos, evacuation, copies of Soviet archives."
+  },
+  "how": {
+   "ru": "Музей в Вашингтоне бесплатно ищет по закрытым копиям.",
+   "en": "The museum in Washington searches restricted copies for free."
+  },
+  "links": [
+   [
+    "Yad Vashem",
+    "https://www.yadvashem.org"
+   ],
+   [
+    "USHMM",
+    "https://www.ushmm.org"
+   ]
+  ]
+ },
+ {
+  "id": "icrc",
+  "group": "abroad",
+  "name": {
+   "ru": "Красный Крест: Женева и Москва",
+   "en": "Red Cross: Geneva and Moscow"
+  },
+  "what": {
+   "ru": "Пленные Первой мировой, розыск, картотека перемещённых лиц.",
+   "en": "WWI prisoners, tracing, index of displaced persons."
+  },
+  "how": {
+   "ru": "В Москве свой Центр розыска с картотеками по Второй мировой. Часть справок платная.",
+   "en": "Moscow has its own tracing centre with WWII card indexes. Some checks are paid."
+  },
+  "links": [
+   [
+    "Пленные 1914-1918",
+    "https://grandeguerre.icrc.org"
+   ],
+   [
+    "Центр розыска",
+    "https://crirkk.ru"
+   ]
+  ]
+ },
+ {
+  "id": "fs",
+  "group": "online",
+  "name": {
+   "ru": "FamilySearch",
+   "en": "FamilySearch"
+  },
+  "what": {
+   "ru": "Сканы метрик, ревизий и актов со всего мира.",
+   "en": "Scans of registers, revisions and civil records worldwide."
+  },
+  "how": {
+   "ru": "Бесплатный вход. Ищите в каталоге по месту: не всё внесено в поиск по имени.",
+   "en": "Free account. Browse the catalog by place: not all is indexed by name."
+  },
+  "links": [
+   [
+    "FamilySearch",
+    "https://www.familysearch.org"
+   ]
+  ]
+ },
+ {
+  "id": "yandex",
+  "group": "online",
+  "name": {
+   "ru": "Яндекс Архивы",
+   "en": "Yandex Archive"
+  },
+  "what": {
+   "ru": "Машинное чтение дел российских архивов.",
+   "en": "Machine-read files of Russian archives."
+  },
+  "how": {
+   "ru": "Пробуйте разные написания и ищите по деревне. Проверяйте глазами.",
+   "en": "Try different spellings and search by village. Check with your eyes."
+  },
+  "links": [
+   [
+    "Поиск",
+    "https://yandex.ru/archive"
+   ]
+  ]
+ },
+ {
+  "id": "mo_online",
+  "group": "online",
+  "name": {
+   "ru": "Память народа, ОБД, Подвиг народа",
+   "en": "Pamyat Naroda, OBD, Podvig Naroda"
+  },
+  "what": {
+   "ru": "Потери, награды, призыв и карты пленных 1941-1945.",
+   "en": "Losses, awards, draft and prisoner cards 1941-1945."
+  },
+  "how": {
+   "ru": "Одна запись не конец: откройте все варианты имени.",
+   "en": "One entry is not the end: open every spelling."
+  },
+  "links": [
+   [
+    "Память народа",
+    "https://pamyat-naroda.ru"
+   ],
+   [
+    "ОБД",
+    "https://obd-memorial.ru"
+   ]
+  ]
+ },
+ {
+  "id": "gwar_ref",
+  "group": "online",
+  "name": {
+   "ru": "Портал Первой мировой",
+   "en": "WWI portal gwar.mil.ru"
+  },
+  "what": {
+   "ru": "Потери и пленные 1914-1918.",
+   "en": "Losses and prisoners 1914-1918."
+  },
+  "how": {
+   "ru": "Ищите по волости и селу.",
+   "en": "Search by volost and village."
+  },
+  "links": [
+   [
+    "gwar",
+    "https://gwar.mil.ru"
+   ]
+  ]
+ },
+ {
+  "id": "openlists",
+  "group": "online",
+  "name": {
+   "ru": "Базы репрессированных",
+   "en": "Databases of the repressed"
+  },
+  "what": {
+   "ru": "Открытый список (3,4 млн записей) и списки разных стран.",
+   "en": "Open List (3.4 million records) and national lists."
+  },
+  "how": {
+   "ru": "Запишите номер дела и архив, потом запрос.",
+   "en": "Note the file number and archive, then request."
+  },
+  "links": [
+   [
+    "Открытый список",
+    "https://ru.openlist.wiki"
+   ],
+   [
+    "Украина",
+    "https://www.reabit.org.ua"
+   ]
+  ]
+ },
+ {
+  "id": "indexes",
+  "group": "online",
+  "name": {
+   "ru": "Указатели добровольцев",
+   "en": "Volunteer indexes"
+  },
+  "what": {
+   "ru": "Geneteka, JewishGen, Pradziad, Raduraksti и другие.",
+   "en": "Geneteka, JewishGen, Pradziad, Raduraksti and others."
+  },
+  "how": {
+   "ru": "Указатель даёт номер записи. Сам акт откройте отдельно.",
+   "en": "An index gives the entry number. Open the record itself separately."
+  },
+  "links": [
+   [
+    "Geneteka",
+    "https://geneteka.genealodzy.pl"
+   ],
+   [
+    "JewishGen",
+    "https://www.jewishgen.org"
+   ]
+  ]
+ },
+ {
+  "id": "trees",
+  "group": "online",
+  "name": {
+   "ru": "MyHeritage, Ancestry, Geni",
+   "en": "MyHeritage, Ancestry, Geni"
+  },
+  "what": {
+   "ru": "Чужие деревья и платные базы.",
+   "en": "Other people's trees and paid databases."
+  },
+  "how": {
+   "ru": "Берите оттуда ссылки на источники, а не выводы.",
+   "en": "Take the source links, not the conclusions."
+  },
+  "links": [
+   [
+    "MyHeritage",
+    "https://www.myheritage.com"
+   ],
+   [
+    "Geni",
+    "https://www.geni.com"
+   ]
+  ]
+ },
+ {
+  "id": "dnabase",
+  "group": "online",
+  "name": {
+   "ru": "Базы ДНК",
+   "en": "DNA databases"
+  },
+  "what": {
+   "ru": "Совпадения живых людей.",
+   "en": "Matches of living people."
+  },
+  "how": {
+   "ru": "Загрузите один файл в MyHeritage, FTDNA и GEDmatch.",
+   "en": "Upload one file to MyHeritage, FTDNA and GEDmatch."
+  },
+  "links": [
+   [
+    "GEDmatch",
+    "https://www.gedmatch.com"
+   ],
+   [
+    "FTDNA",
+    "https://www.familytreedna.com"
+   ]
+  ]
+ },
+ {
+  "id": "press_online",
+  "group": "online",
+  "name": {
+   "ru": "Газеты онлайн",
+   "en": "Newspapers online"
+  },
+  "what": {
+   "ru": "Распознанные газеты разных стран.",
+   "en": "Machine-read newspapers of many countries."
+  },
+  "how": {
+   "ru": "Ищите фамилию вместе с селом или заводом.",
+   "en": "Search the surname with a village or plant."
+  },
+  "links": [
+   [
+    "Газеты РНБ",
+    "https://nlr.ru/res/inv/ukazat55"
+   ],
+   [
+    "Libraria",
+    "https://libraria.ua"
+   ]
+  ]
+ },
+ {
+  "id": "forums",
+  "group": "online",
+  "name": {
+   "ru": "Форумы и соцсети",
+   "en": "Forums and social media"
+  },
+  "what": {
+   "ru": "Земляки, снимки, готовые выписки.",
+   "en": "Locals, photos, ready extracts."
+  },
+  "how": {
+   "ru": "Спросите в группе села: ответ часто приходит за день.",
+   "en": "Ask in the village group: an answer often comes in a day."
+  },
+  "links": [
+   [
+    "ВГД",
+    "https://forum.vgd.ru"
+   ],
+   [
+    "Одноклассники",
+    "https://ok.ru"
+   ]
+  ]
+ }
+]

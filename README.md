@@ -73,8 +73,14 @@ The whole method is one rule, applied everywhere:
 
 ## What is inside
 
+> **Start here: [the document atlas](atlas/) - one zoom map of 166 document types,
+> 60 kinds of places that hold them, and 1500-2026 on a scale that stretches where the
+> records are thick.** Open `atlas/index.html`: one file, no server, no account.
+> A type or a place we are missing is [one issue away](https://github.com/kravtsovd/agentic-genealogy/issues/new?template=document-type.yml).
+
 | Doc | What it gives you |
 |---|---|
+| [atlas/](atlas/) | The zoom map of every document type, where it is kept and when it existed |
 | [01 Principles](docs/01-principles.md) | The hard rules every agent and researcher follows |
 | [02 How an agent misleads you](docs/02-how-an-agent-misleads-you.md) | The five real failures, and the check against each |
 | [03 Evidence and coverage](docs/03-evidence-and-coverage.md) | Source + coverage + status; independence; namesakes |

@@ -1,0 +1,57 @@
+name: A document type for the atlas
+description: A kind of document we are missing, or a correction to one on the map
+title: "[atlas] "
+labels: [atlas]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Write in English or Russian, whichever is easier.
+        You do not need Git: fill this in and we will put it on the map.
+        The map is at [`atlas/`](../../tree/master/atlas).
+  - type: input
+    id: name
+    attributes:
+      label: What is it called
+      description: The name people use for it, in its own language. Add a translation if you can.
+      placeholder: Похозяйственная книга / Soviet household book
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What does it say about a person
+      description: One or two sentences. Names, dates, family, address - what you actually get from it.
+    validations:
+      required: true
+  - type: input
+    id: years
+    attributes:
+      label: Years and countries
+      placeholder: 1934-today, Russia, Ukraine, Belarus, Kazakhstan
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where is it kept, and how do you ask
+      description: The archive, office or website. Say whether it is free, paid, open to anyone, or only to relatives with proof. A link helps.
+    validations:
+      required: true
+  - type: textarea
+    id: tip
+    attributes:
+      label: The one thing a beginner gets wrong
+      description: The trick you learned the hard way. This is the most useful part of a card.
+  - type: textarea
+    id: source
+    attributes:
+      label: How do you know
+      description: A link to the archive page, the law, or your own search. "I ordered one in 2025" is a fine answer.
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: One last thing
+      options:
+        - label: This holds no private data about living people, and I am happy for it to be published under the repository's licence.
+          required: true

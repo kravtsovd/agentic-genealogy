@@ -1,0 +1,6289 @@
+[
+ {
+  "id": "metric",
+  "group": "church",
+  "name": {
+   "ru": "Метрическая книга (православная)",
+   "en": "Orthodox parish register"
+  },
+  "from": 1722,
+  "to": 1922,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "region",
+   "natl",
+   "federal_old",
+   "zags_arch",
+   "fs",
+   "yandex"
+  ],
+  "what": {
+   "ru": "Рождение и крещение, венчание, смерть. Имена, сословие, деревня, родители, крёстные и поручители.",
+   "en": "Birth and baptism, marriage, death. Names, estate, village, parents, godparents and witnesses."
+  },
+  "tip": {
+   "ru": "Книга велась в двух экземплярах: церковь и консистория. Нет одной, ищите вторую. Крёстные часто родня.",
+   "en": "Two copies were kept: parish and consistory. If one is lost, look for the other. Godparents are often kin."
+  },
+  "sample": {
+   "file": "metric.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Crazy_Monday_-_church_register_from_Os_parish.jpg",
+   "license": "Public domain",
+   "by": "Unknown author",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "kirchenbuch",
+  "group": "church",
+  "name": {
+   "ru": "Католическая и лютеранская приходская книга",
+   "en": "Catholic and Lutheran parish register"
+  },
+  "from": 1540,
+  "to": 2026,
+  "countries": [
+   "de",
+   "pl",
+   "ua",
+   "ru",
+   "by",
+   "balt"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "de_local",
+   "pl_arch",
+   "parish",
+   "fs",
+   "natl"
+  ],
+  "what": {
+   "ru": "Крещения, браки, похороны на латыни, немецком или польском. Среди самых старых книг о рядовых людях.",
+   "en": "Baptisms, marriages and burials in Latin, German or Polish. Among the oldest books about ordinary people."
+  },
+  "tip": {
+   "ru": "Начните с Matricula и Archion, потом архив епархии.",
+   "en": "Start with Matricula and Archion, then the diocesan archive."
+  },
+  "sample": {
+   "file": "kirchenbuch.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Kirchenbuch.jpg",
+   "license": "Public domain",
+   "by": "Unknown author",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "metric_muslim",
+  "group": "church",
+  "name": {
+   "ru": "Метрическая книга мечети",
+   "en": "Mosque register"
+  },
+  "from": 1829,
+  "to": 1920,
+  "countries": [
+   "ru",
+   "kz",
+   "uz"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "natl",
+   "yandex"
+  ],
+  "what": {
+   "ru": "Рождение, брак и махр, развод, смерть. Арабская графика, старотатарский язык.",
+   "en": "Birth, marriage and dower, divorce, death. Arabic script, old Tatar language."
+  },
+  "tip": {
+   "ru": "Ищите по фонду духовного собрания и по приходу. Нужен чтец старотатарского.",
+   "en": "Search by the Spiritual Assembly fonds and by the parish. You need a reader of old Tatar."
+  }
+ },
+ {
+  "id": "metric_jewish",
+  "group": "church",
+  "name": {
+   "ru": "Метрическая книга раввината",
+   "en": "Rabbinate register"
+  },
+  "from": 1835,
+  "to": 1918,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "pl",
+   "balt"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "region",
+   "natl",
+   "pl_arch",
+   "indexes",
+   "fs"
+  ],
+  "what": {
+   "ru": "Рождение, обрезание, брак, развод, смерть. Две колонки: русский и иврит.",
+   "en": "Birth, circumcision, marriage, divorce, death. Two columns: Russian and Hebrew."
+  },
+  "tip": {
+   "ru": "Проверьте указатели JewishGen и JRI-Poland: там переписаны миллионы строк.",
+   "en": "Check the JewishGen and JRI-Poland indexes: millions of rows are transcribed."
+  },
+  "sample": {
+   "file": "metric_jewish.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:-Ketubbah._Venice,_Italy,_1750-.jpg",
+   "license": "Public domain",
+   "by": "Unknown author",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "raskol",
+  "group": "church",
+  "name": {
+   "ru": "Метрики старообрядцев и сектантов",
+   "en": "Registers of Old Believers and sectarians"
+  },
+  "from": 1874,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "by",
+   "balt"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "natl"
+  ],
+  "what": {
+   "ru": "Рождения, браки и смерти тех, кого не писали в церковную книгу.",
+   "en": "Births, marriages and deaths of people kept out of the church book."
+  },
+  "tip": {
+   "ru": "Если семьи нет в метриках, проверьте волостное и уездное полицейское управление.",
+   "en": "If the family is missing from the parish books, check the volost and uezd police fonds."
+  },
+  "sample": {
+   "file": "raskol.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Evstafiev-old-believers-oregon-usa.jpg",
+   "license": "CC BY-SA 2.5",
+   "by": "Photo by Mikhail Evstafiev",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "obysk",
+  "group": "church",
+  "name": {
+   "ru": "Брачный обыск",
+   "en": "Pre-marriage inquiry"
+  },
+  "from": 1765,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "by"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "natl",
+   "yandex"
+  ],
+  "what": {
+   "ru": "Проверка перед венчанием: возраст, вера, родство, прежние браки. С подписями.",
+   "en": "Check before a wedding: age, faith, kinship, earlier marriages. Signed."
+  },
+  "tip": {
+   "ru": "Часто полнее метрики: сюда подшивали паспорта, справки и выписки.",
+   "en": "Often fuller than the register: passports, certificates and extracts were attached."
+  },
+  "sample": {
+   "file": "obysk.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Obisk_brachny.jpg",
+   "license": "CC BY-SA 4.0",
+   "by": "Testus",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "zags_act",
+  "group": "registry",
+  "name": {
+   "ru": "Актовая запись ЗАГС",
+   "en": "Soviet civil registry entry"
+  },
+  "from": 1918,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "uz"
+  ],
+  "access": "kin",
+  "photo": false,
+  "places": [
+   "zags",
+   "zags_arch",
+   "region",
+   "gosuslugi",
+   "egov",
+   "dracs"
+  ],
+  "what": {
+   "ru": "Полная запись: родители, их возраст и работа, адрес, свидетели. В свидетельстве лишь её часть.",
+   "en": "The full entry: parents, their age and job, address, witnesses. A certificate holds only a part."
+  },
+  "tip": {
+   "ru": "Просите копию самого акта. Через 100 лет книги уходят в открытый архив.",
+   "en": "Ask for a copy of the entry itself. After 100 years the books go to an open archive."
+  },
+  "sample": {
+   "file": "zags_act.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B5%D1%82%D1%80%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B0%D1%8F_%D0%BA%D0%BD%D0%B8%D0%B3%D0%B0_%D1%81%D0%B5%D0%BB%D0%B0_%D0%A1%D0%BB%D0%B0%D0%B2%D0%BD%D0%BE%D0%B3%D0%BE,_1767.jpg",
+   "license": "Public domain",
+   "by": "Священник Александр Григорьев",
+   "src": "wk4"
+  }
+ },
+ {
+  "id": "zags_cert",
+  "group": "registry",
+  "name": {
+   "ru": "Свидетельство и повторное свидетельство",
+   "en": "Certificate and its duplicate"
+  },
+  "from": 1918,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "uz"
+  ],
+  "access": "portal",
+  "photo": false,
+  "places": [
+   "home",
+   "gosuslugi",
+   "egov",
+   "dracs",
+   "zags"
+  ],
+  "what": {
+   "ru": "Краткая выписка о рождении, браке, смерти. Ею доказывают родство архиву.",
+   "en": "A short extract on birth, marriage or death. It proves kinship to an archive."
+  },
+  "tip": {
+   "ru": "В России удобнее всего через Госуслуги, в Казахстане через eGov, в Украине через DRACS.",
+   "en": "Easiest through Gosuslugi in Russia, eGov in Kazakhstan and DRACS in Ukraine."
+  },
+  "sample": {
+   "file": "zags_cert.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:2014_%D0%A1%D0%B2%D0%B8%D0%B4%D0%B5%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D1%82%D0%B2%D0%BE_%D0%BE_%D0%B7%D0%B0%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%B8%D0%B8_%D0%B1%D1%80%D0%B0%D0%BA%D0%B0_%D0%B2_%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8.jpg",
+   "license": "CC0",
+   "by": "Spacekid",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "zags_spravka",
+  "group": "registry",
+  "name": {
+   "ru": "Справка или извещение ЗАГС",
+   "en": "Registry office statement"
+  },
+  "from": 1918,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "portal",
+  "photo": false,
+  "places": [
+   "zags",
+   "gosuslugi",
+   "egov",
+   "dracs"
+  ],
+  "what": {
+   "ru": "Ответ, есть ли запись и что в ней. Официальное «не найдено» тоже документ.",
+   "en": "An answer whether an entry exists and what it says. An official \"not found\" is a document too."
+  },
+  "tip": {
+   "ru": "Укажите диапазон лет и район, а не одну точную дату.",
+   "en": "Give a range of years and a district, not one exact date."
+  }
+ },
+ {
+  "id": "name_change",
+  "group": "registry",
+  "name": {
+   "ru": "Дело о перемене имени или усыновлении",
+   "en": "Name change or adoption file"
+  },
+  "from": 1850,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "us"
+  ],
+  "access": "kin",
+  "photo": false,
+  "places": [
+   "zags",
+   "zags_arch",
+   "region",
+   "press_online"
+  ],
+  "what": {
+   "ru": "Старое и новое имя, причина, родители. Объясняет «пропавшую» фамилию.",
+   "en": "Old and new name, the reason, the parents. Explains a surname that vanished."
+  },
+  "tip": {
+   "ru": "В 1920-1930-е смену имени печатали в газетах. Дело об усыновлении закрыто тайной.",
+   "en": "In the 1920s-1930s name changes were printed in newspapers. Adoption files are sealed."
+  },
+  "sample": {
+   "file": "name_change.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Old_family_document._1914.jpg",
+   "license": "CC BY 4.0",
+   "by": "David Osipov   0000 0005 1802 960X  0009-0005-2713-9242",
+   "src": "cand0"
+  }
+ },
+ {
+  "id": "civil_foreign",
+  "group": "registry",
+  "name": {
+   "ru": "Акт гражданского состояния за рубежом",
+   "en": "Foreign civil registration record"
+  },
+  "from": 1792,
+  "to": 2026,
+  "countries": [
+   "fr",
+   "de",
+   "pl",
+   "uk",
+   "us",
+   "il"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "foreign_reg",
+   "de_local",
+   "pl_arch",
+   "fr_arch",
+   "fs",
+   "uk_arch"
+  ],
+  "what": {
+   "ru": "Рождение, брак, смерть. На полях бывают пометки о следующих событиях жизни.",
+   "en": "Birth, marriage, death. Margins can carry notes on later events."
+  },
+  "tip": {
+   "ru": "Сроки закрытия: Германия 110, 80 и 30 лет, Польша 100 и 80 лет.",
+   "en": "Closure periods: Germany 110, 80 and 30 years, Poland 100 and 80 years."
+  },
+  "sample": {
+   "file": "civil_foreign.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Js_Num%C3%A9riser0006.jpg",
+   "license": "Public domain",
+   "by": "Niladmirari",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "divorce",
+  "group": "registry",
+  "name": {
+   "ru": "Дело о разводе",
+   "en": "Divorce file"
+  },
+  "from": 1744,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "federal_old",
+   "court",
+   "zags"
+  ],
+  "what": {
+   "ru": "Показания супругов и свидетелей, дети, имущество. До 1917 года в консистории, позже в суде.",
+   "en": "Statements of spouses and witnesses, children, property. Consistory before 1917, court later."
+  },
+  "tip": {
+   "ru": "С 1944 до 1965 года объявление о разводе печатала местная газета.",
+   "en": "From 1944 to 1965 the local paper printed divorce notices."
+  }
+ },
+ {
+  "id": "grave",
+  "group": "death",
+  "name": {
+   "ru": "Надгробие",
+   "en": "Gravestone"
+  },
+  "from": 1500,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "pl",
+   "us",
+   "uk",
+   "il"
+  ],
+  "access": "free",
+  "photo": true,
+  "places": [
+   "cemetery",
+   "relatives",
+   "forums"
+  ],
+  "what": {
+   "ru": "Точные даты, портрет, рядом лежит родня.",
+   "en": "Exact dates, a portrait, relatives nearby."
+  },
+  "tip": {
+   "ru": "Снимите весь участок, а не один памятник. Есть базы Find a Grave и BillionGraves.",
+   "en": "Photograph the whole plot, not one stone. See Find a Grave and BillionGraves."
+  },
+  "sample": {
+   "file": "grave.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:008-Josiah_Leavitt_(d._Dec_19th,_1717)_grave,_Hingham_Center_Cemetery,_Hingham,_Plymouth_Co.,_MA.jpg",
+   "license": "CC BY-SA 3.0",
+   "by": "dee E. Warenycia, Roseville, CA",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "cem_book",
+  "group": "death",
+  "name": {
+   "ru": "Книга захоронений",
+   "en": "Burial register"
+  },
+  "from": 1850,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "us"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "cemetery",
+   "municipal",
+   "village"
+  ],
+  "what": {
+   "ru": "Дата, участок, возраст, кто хоронил.",
+   "en": "Date, plot, age and who arranged the burial."
+  },
+  "tip": {
+   "ru": "Спросите, кто отвечает за могилу: это часто живой родственник.",
+   "en": "Ask who is responsible for the grave: it is often a living relative."
+  }
+ },
+ {
+  "id": "obituary",
+  "group": "death",
+  "name": {
+   "ru": "Некролог и объявление о смерти",
+   "en": "Obituary and death notice"
+  },
+  "from": 1800,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "pl",
+   "us",
+   "uk"
+  ],
+  "access": "free",
+  "photo": true,
+  "places": [
+   "press_online",
+   "reglib",
+   "natlib"
+  ],
+  "what": {
+   "ru": "Список родных, место работы, портрет.",
+   "en": "List of family, workplace, portrait."
+  },
+  "tip": {
+   "ru": "Читайте районную газету за две недели после даты смерти.",
+   "en": "Read the district paper for two weeks after the date of death."
+  },
+  "sample": {
+   "file": "obituary.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:William_Miller_obituary,_The_Graphic,_Feb_25,_1882.jpg",
+   "license": "Public domain",
+   "by": "AnonymousUnknown author",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "synodik",
+  "group": "death",
+  "name": {
+   "ru": "Синодик и поминальник",
+   "en": "Commemoration book"
+  },
+  "from": 1500,
+  "to": 1920,
+  "countries": [
+   "ru",
+   "ua",
+   "by"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "federal_old",
+   "natlib",
+   "home",
+   "parish"
+  ],
+  "what": {
+   "ru": "Имена умерших рода для молитвы, иногда на пять-семь поколений.",
+   "en": "Names of the family's dead for prayer, sometimes five to seven generations."
+  },
+  "tip": {
+   "ru": "Родовые списки есть в монастырских синодиках, а домашний поминальник лежит у икон.",
+   "en": "Family lists sit in monastery books; the home copy was kept by the icons."
+  },
+  "sample": {
+   "file": "synodik.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Synodikon_ipatiev_monastery.jpg",
+   "license": "CC BY-SA 3.0",
+   "by": "Massalim",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "death_med",
+  "group": "death",
+  "name": {
+   "ru": "Врачебное свидетельство о смерти",
+   "en": "Medical certificate of death"
+  },
+  "from": 1850,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "us",
+   "uk"
+  ],
+  "access": "kin",
+  "photo": false,
+  "places": [
+   "zags_arch",
+   "hospital_arch",
+   "foreign_reg"
+  ],
+  "what": {
+   "ru": "Причина смерти, лечение, иногда родители и место рождения.",
+   "en": "Cause of death, care, sometimes parents and birthplace."
+  },
+  "tip": {
+   "ru": "В США это часть записи о смерти, там есть и девичья фамилия матери.",
+   "en": "In the US it is part of the death record, which also names the mother's maiden name."
+  },
+  "sample": {
+   "file": "death_med.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Eddie_August_Schneider_(1911-1940)_death_certificate.gif",
+   "license": "Public domain",
+   "by": "Unknown author",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "familybook",
+  "group": "registry",
+  "name": {
+   "ru": "Семейная книга и книга постоянных жителей",
+   "en": "Family book and permanent population book"
+  },
+  "from": 1800,
+  "to": 2026,
+  "countries": [
+   "pl",
+   "de",
+   "balt",
+   "fr"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "foreign_reg",
+   "pl_arch",
+   "de_local",
+   "natl"
+  ],
+  "what": {
+   "ru": "Вся семья на одной странице: рождения, браки, переезды, смерти.",
+   "en": "The whole family on one page: births, marriages, moves, deaths."
+  },
+  "tip": {
+   "ru": "В Польше это księgi ludności stałej, в Германии Familienbuch, во Франции livret de famille.",
+   "en": "In Poland księgi ludności stałej, in Germany Familienbuch, in France livret de famille."
+  },
+  "sample": {
+   "file": "familybook.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Livret_de_famille_Paris_1948.JPG",
+   "license": "CC BY-SA 3.0",
+   "by": "Laubrière",
+   "src": "wk2"
+  }
+ },
+ {
+  "id": "death_index",
+  "group": "death",
+  "name": {
+   "ru": "Национальный список умерших",
+   "en": "National death index"
+  },
+  "from": 1962,
+  "to": 2026,
+  "countries": [
+   "us",
+   "fr",
+   "uk"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "fs",
+   "trees",
+   "uk_arch"
+  ],
+  "what": {
+   "ru": "Имя, даты, место рождения и смерти, иногда номер акта.",
+   "en": "Name, dates, birthplace and place of death, sometimes the entry number."
+  },
+  "tip": {
+   "ru": "Франция выложила весь файл INSEE, США список SSDI. Удобно искать живую родню умерших.",
+   "en": "France published the whole INSEE file, the US has the SSDI. Handy for finding living kin."
+  }
+ },
+ {
+  "id": "deathcard",
+  "group": "death",
+  "name": {
+   "ru": "Траурная карточка и надгробная проповедь",
+   "en": "Death card and funeral sermon"
+  },
+  "from": 1550,
+  "to": 2026,
+  "countries": [
+   "de",
+   "pl",
+   "fr"
+  ],
+  "access": "ask",
+  "photo": true,
+  "places": [
+   "home",
+   "parish",
+   "natlib",
+   "relatives"
+  ],
+  "what": {
+   "ru": "Даты, профессия, семья, иногда портрет.",
+   "en": "Dates, occupation, family, sometimes a portrait."
+  },
+  "tip": {
+   "ru": "Totenzettel раздавали на похоронах. Их хранят в молитвенниках и в сборных базах.",
+   "en": "Totenzettel were handed out at funerals. They survive in prayer books and shared databases."
+  },
+  "sample": {
+   "file": "deathcard.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Totenzettel.jpg",
+   "license": "Public domain",
+   "by": "--Superbass",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "piscovye",
+  "group": "before",
+  "name": {
+   "ru": "Писцовая книга",
+   "en": "Cadastral book"
+  },
+  "from": 1490,
+  "to": 1685,
+  "countries": [
+   "ru",
+   "ua",
+   "by"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "federal_old",
+   "natlib",
+   "natl"
+  ],
+  "what": {
+   "ru": "Деревни, дворы, хозяева и пашня. Имена глав дворов.",
+   "en": "Villages, households, owners and ploughland. Names of household heads."
+  },
+  "tip": {
+   "ru": "Многие книги напечатаны ещё в XIX веке и есть в библиотеках.",
+   "en": "Many books were printed in the 19th century and are in libraries."
+  },
+  "sample": {
+   "file": "piscovye.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%98_%D0%B0%D0%B2%D0%B3%D1%83%D1%81%D1%82%D0%B0_%D0%B2_31_%D0%B4%D0%B5%D0%BD%D1%8C.jpg",
+   "license": "Public domain",
+   "by": "Я. И. Муравьев, К. Кстечков",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "perepisnye",
+  "group": "before",
+  "name": {
+   "ru": "Переписная книга дворов",
+   "en": "Household census book"
+  },
+  "from": 1646,
+  "to": 1717,
+  "countries": [
+   "ru"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "federal_old",
+   "natlib",
+   "yandex"
+  ],
+  "what": {
+   "ru": "Мужчины каждого двора с отчествами, возраст детей, родство.",
+   "en": "Men of every household with patronymics, children's ages, kinship."
+  },
+  "tip": {
+   "ru": "Переписи 1646, 1678 и 1710 годов подводят к первой ревизии.",
+   "en": "The 1646, 1678 and 1710 censuses lead up to the first revision."
+  },
+  "sample": {
+   "file": "perepisnye.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Inventory_of_B.Godunov%27s_items_(1588,_RGADA)_01_by_shakko.jpg",
+   "license": "CC BY-SA 4.0",
+   "by": "shakko",
+   "src": "cand0"
+  }
+ },
+ {
+  "id": "yasak",
+  "group": "before",
+  "name": {
+   "ru": "Ясачная книга",
+   "en": "Fur tribute book"
+  },
+  "from": 1600,
+  "to": 1822,
+  "countries": [
+   "ru",
+   "kz"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "federal_old",
+   "region"
+  ],
+  "what": {
+   "ru": "Коренные жители Сибири, роды и плательщики ясака.",
+   "en": "Native people of Siberia, clans and tribute payers."
+  },
+  "tip": {
+   "ru": "Ищите в фонде Сибирского приказа по уезду и волости.",
+   "en": "Look in the Siberian Office fonds by uezd and volost."
+  },
+  "sample": {
+   "file": "yasak.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:IstSib098_1.jpg",
+   "license": "Public domain",
+   "by": "Semyon Remezov",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "krestopriv",
+  "group": "before",
+  "name": {
+   "ru": "Крестоприводная и присяжная книга",
+   "en": "Oath book"
+  },
+  "from": 1598,
+  "to": 1812,
+  "countries": [
+   "ru",
+   "ua",
+   "by"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "federal_old",
+   "region"
+  ],
+  "what": {
+   "ru": "Кто присягнул новому царю: имя, чин, иногда подпись.",
+   "en": "Who swore to the new tsar: name, rank, sometimes a signature."
+  },
+  "tip": {
+   "ru": "Заполняет пробелы между переписями, особенно в городах.",
+   "en": "Fills gaps between censuses, mostly in towns."
+  }
+ },
+ {
+  "id": "desyatni",
+  "group": "before",
+  "name": {
+   "ru": "Десятня и список служилых людей",
+   "en": "Muster roll of service gentry"
+  },
+  "from": 1540,
+  "to": 1721,
+  "countries": [
+   "ru"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "federal_old",
+   "natlib"
+  ],
+  "what": {
+   "ru": "Дворяне и дети боярские, оклад, поместье, сыновья.",
+   "en": "Gentry and petty nobles, pay, estate, sons."
+  },
+  "tip": {
+   "ru": "Подходит для служилых родов XVI-XVII веков.",
+   "en": "For service families of the 16th-17th centuries."
+  }
+ },
+ {
+  "id": "revision",
+  "group": "estates",
+  "name": {
+   "ru": "Ревизская сказка",
+   "en": "Revision list"
+  },
+  "from": 1719,
+  "to": 1858,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "balt"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "region",
+   "natl",
+   "federal_old",
+   "yandex",
+   "fs"
+  ],
+  "what": {
+   "ru": "Вся семья по дворам, возраст сейчас и в прошлую ревизию, кто умер или ушёл в рекруты.",
+   "en": "The whole family by household, age now and at the last revision, who died or was drafted."
+  },
+  "tip": {
+   "ru": "Десять ревизий. Идите от последней, 1858 года, назад и сверяйте возраст.",
+   "en": "Ten revisions. Go back from the last one, 1858, and compare ages."
+  },
+  "sample": {
+   "file": "revision.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%A4%D1%80%D0%B0%D0%B3%D0%BC%D0%B5%D0%BD%D1%82%D1%8B_%D1%80%D0%B5%D0%B2%D0%B8%D0%B7%D1%81%D0%BA%D0%BE%D0%B9_%D1%81%D0%BA%D0%B0%D0%B7%D0%BA%D0%B8_%D1%81%D0%B5%D0%BB%D0%B0_%D0%A1%D0%BB%D0%B0%D0%B2%D0%BD%D0%BE%D0%B3%D0%BE_%D0%A2%D0%B2%D0%B5%D1%80%D1%81%D0%BA%D0%BE%D0%B9_%D0%B3%D1%83%D0%B1%D0%B5%D1%80%D0%BD%D0%B8%D0%B8,_1763.jpg",
+   "license": "Public domain",
+   "by": "Unknown author",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "ispoved",
+  "group": "estates",
+  "name": {
+   "ru": "Исповедная роспись",
+   "en": "Confession list"
+  },
+  "from": 1690,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "by"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "region",
+   "natl",
+   "yandex",
+   "fs"
+  ],
+  "what": {
+   "ru": "Почти каждый год все дворы прихода с возрастом и родством.",
+   "en": "Almost every year, all households of a parish with ages and kinship."
+  },
+  "tip": {
+   "ru": "Её часто забывают. Она закрывает годы между ревизиями и называет женщин.",
+   "en": "Often forgotten. It fills the years between revisions and names the women."
+  },
+  "sample": {
+   "file": "ispoved.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%A4%D1%80%D0%B0%D0%B3%D0%BC%D0%B5%D0%BD%D1%82_%D0%B8%D1%81%D0%BF%D0%BE%D0%B2%D0%B5%D0%B4%D0%BD%D0%BE%D0%B9_%D1%80%D0%BE%D1%81%D0%BF%D0%B8%D1%81%D0%B8_%D1%81%D0%B5%D0%BB%D0%B0_%D0%A1%D0%BB%D0%B0%D0%B2%D0%BD%D0%BE%D0%B3%D0%BE,_1755.jpg",
+   "license": "Public domain",
+   "by": "Государственный архив Тверской области",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "posemeyny",
+  "group": "estates",
+  "name": {
+   "ru": "Посемейный список",
+   "en": "Family list"
+  },
+  "from": 1858,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "natl",
+   "municipal"
+  ],
+  "what": {
+   "ru": "Состав семьи волости или мещанского общества, сыновья для призыва.",
+   "en": "Families of a volost or townsmen's society, sons for the draft."
+  },
+  "tip": {
+   "ru": "Главный мост между 1858 и 1917 годами. Ищите в волостных правлениях.",
+   "en": "The main bridge between 1858 and 1917. Look in the volost board fonds."
+  },
+  "sample": {
+   "file": "posemeyny.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D1%81%D0%B5%D0%BC%D0%B5%D0%B9%D0%BD%D1%8B%D0%B9_%D1%81%D0%BF%D0%B8%D1%81%D0%BE%D0%BA.jpg",
+   "license": "CC BY-SA 4.0",
+   "by": "Dolak06",
+   "src": "cand0"
+  }
+ },
+ {
+  "id": "noble_book",
+  "group": "estates",
+  "name": {
+   "ru": "Дело о дворянстве и родословная книга",
+   "en": "Nobility file and genealogy book"
+  },
+  "from": 1785,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "by"
+  ],
+  "access": "free",
+  "photo": true,
+  "places": [
+   "region",
+   "federal_old",
+   "natlib"
+  ],
+  "what": {
+   "ru": "Поколения рода с доказательствами, гербы, метрики.",
+   "en": "Generations of a family with proof, arms and certificates."
+  },
+  "tip": {
+   "ru": "Смотрите дворянское собрание губернии и Департамент герольдии в РГИА.",
+   "en": "See the provincial noble assembly and the Heraldry Department in RGIA."
+  },
+  "sample": {
+   "file": "noble_book.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Nobility_Genealogy_of_Viciebsk_Governorate_(1860).jpg",
+   "license": "Public domain",
+   "by": "Unknown author",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "clergy",
+  "group": "estates",
+  "name": {
+   "ru": "Клировая ведомость",
+   "en": "Clergy register"
+  },
+  "from": 1770,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "by"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "region",
+   "natl",
+   "natlib"
+  ],
+  "what": {
+   "ru": "Причт храма: служба, образование, дети, имущество.",
+   "en": "Staff of a church: service, schooling, children, property."
+  },
+  "tip": {
+   "ru": "Для семей священников заменяет ревизию.",
+   "en": "For clergy families it replaces the revision list."
+  },
+  "sample": {
+   "file": "clergy.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%BB%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%8F_%D0%B2%D0%B5%D0%B4%D0%BE%D0%BC%D0%BE%D1%81%D1%82%D1%8C_%D0%A3%D1%81%D1%82%D1%8C-%D0%9C%D0%B5%D0%B4%D0%B2%D0%B5%D0%B4%D0%B8%D1%86%D0%BA%D0%BE%D0%B9_%D1%81%D1%82%D0%B0%D0%BD%D0%B8%D1%86%D1%8B.JPG",
+   "license": "CC BY-SA 4.0",
+   "by": "Rumata10",
+   "src": "cand0"
+  }
+ },
+ {
+  "id": "cossack",
+  "group": "estates",
+  "name": {
+   "ru": "Казачий посемейный и станичный список",
+   "en": "Cossack family and stanitsa list"
+  },
+  "from": 1700,
+  "to": 1920,
+  "countries": [
+   "ru",
+   "ua",
+   "kz"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "federal_army",
+   "natl"
+  ],
+  "what": {
+   "ru": "Служба, семья, надел, посёлок. Отдельный учёт от крестьян.",
+   "en": "Service, family, land share, settlement. Kept apart from peasants."
+  },
+  "tip": {
+   "ru": "Ищите фонды войскового правления и военного отдела, а не рекрутские списки.",
+   "en": "Look for the host board and military district fonds, not recruit lists."
+  },
+  "sample": {
+   "file": "cossack.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%A2%D0%B8%D1%82%D1%83%D0%BB_%D1%80%D0%B5%D1%94%D1%81%D1%82%D1%80%D0%B0_%D0%92%D1%96%D0%B9%D1%81%D1%8C%D0%BA%D0%B0_%D0%97%D0%B0%D0%BF%D0%BE%D1%80%D0%BE%D0%B7%D1%8C%D0%BA%D0%BE%D0%B3%D0%BE_1649_%D1%80%D0%BE%D0%BA%D1%83.jpg",
+   "license": "Public domain",
+   "by": "писар Війська Запорозького",
+   "src": "wk4"
+  }
+ },
+ {
+  "id": "guild",
+  "group": "estates",
+  "name": {
+   "ru": "Купеческая и мещанская книга, цеховой список",
+   "en": "Merchant, townsman and guild book"
+  },
+  "from": 1722,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "balt",
+   "de"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "municipal"
+  ],
+  "what": {
+   "ru": "Семья, капитал, дом, ремесло.",
+   "en": "Family, capital, house, craft."
+  },
+  "tip": {
+   "ru": "Фонд городской думы, мещанской или ремесленной управы.",
+   "en": "The city council, townsmen's or craft board fonds."
+  },
+  "sample": {
+   "file": "guild.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:B%C3%BCrgerrollen_der_Stadt_Minden.jpg",
+   "license": "CC BY-SA 3.0 de",
+   "by": "vluebben",
+   "src": "wk4"
+  }
+ },
+ {
+  "id": "census1897",
+  "group": "census",
+  "name": {
+   "ru": "Переписной лист 1897 года",
+   "en": "1897 census sheet"
+  },
+  "from": 1897,
+  "to": 1897,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "pl",
+   "balt"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "region",
+   "natl",
+   "fs",
+   "yandex"
+  ],
+  "what": {
+   "ru": "Вся семья: возраст, место рождения, язык, грамота, занятие.",
+   "en": "The whole family: age, birthplace, language, literacy, trade."
+  },
+  "tip": {
+   "ru": "Листы сохранились не везде. Сначала узнайте, уцелел ли ваш уезд.",
+   "en": "Sheets survive only in places. First check whether your uezd survived."
+  },
+  "sample": {
+   "file": "census1897.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Counters_census_in_1897_in_the_county_Mologa.JPG",
+   "license": "Public domain",
+   "by": "Unknown author",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "zemstvo",
+  "group": "census",
+  "name": {
+   "ru": "Подворная и сельхозперепись",
+   "en": "Household and farm census"
+  },
+  "from": 1880,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "kz"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "natl",
+   "natlib"
+  ],
+  "what": {
+   "ru": "Хозяин, едоки, земля, скот. Перепись 1916-1917 годов называет хозяев.",
+   "en": "Owner, mouths to feed, land, cattle. The 1916-1917 census names the owners."
+  },
+  "tip": {
+   "ru": "Карточка 1917 года часто последнее описание двора до колхоза.",
+   "en": "The 1917 card is often the last picture of a farm before the collective."
+  },
+  "sample": {
+   "file": "zemstvo.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Museum_of_the_Middle_Urals_-_A_brief_household_census_of_the_Yekaterinburg_district.jpg",
+   "license": "CC0",
+   "by": "Александр Сигачёв",
+   "src": "cand0"
+  }
+ },
+ {
+  "id": "census20",
+  "group": "census",
+  "name": {
+   "ru": "Перепись 1920-х годов",
+   "en": "Census of the 1920s"
+  },
+  "from": 1920,
+  "to": 1926,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "natl"
+  ],
+  "what": {
+   "ru": "Личные и подворные листы, национальность, приезд.",
+   "en": "Personal and household sheets, ethnicity, arrival."
+  },
+  "tip": {
+   "ru": "Поимённые листы есть лишь в отдельных областных архивах.",
+   "en": "Named sheets survive only in some regional archives."
+  },
+  "sample": {
+   "file": "census20.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%A7%D0%B8%D1%81%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D1%8C_%D0%BD%D0%B0%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F_(1920).jpg",
+   "license": "Public domain",
+   "by": "перепись 1920 года",
+   "src": "cand1"
+  }
+ },
+ {
+  "id": "census_su",
+  "group": "census",
+  "name": {
+   "ru": "Советская и новая перепись",
+   "en": "Late Soviet and modern census"
+  },
+  "from": 1937,
+  "to": 2021,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "closed",
+  "photo": false,
+  "places": [
+   "federal_su"
+  ],
+  "what": {
+   "ru": "Поимённых листов обычно нет: их уничтожали после подсчёта.",
+   "en": "Named sheets usually do not exist: they were destroyed after the count."
+  },
+  "tip": {
+   "ru": "Не тратьте время. Берите похозяйственную и домовую книгу.",
+   "en": "Do not waste time. Use household and house books instead."
+  },
+  "sample": {
+   "file": "census_su.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:USSR_1939-01-23_registered_cover_Leningrad_reverse.jpg",
+   "license": "Public domain",
+   "by": "Soviet Union Post",
+   "src": "cand0"
+  }
+ },
+ {
+  "id": "census_abroad",
+  "group": "census",
+  "name": {
+   "ru": "Перепись за рубежом",
+   "en": "Census abroad"
+  },
+  "from": 1790,
+  "to": 1950,
+  "countries": [
+   "us",
+   "uk",
+   "fr",
+   "de",
+   "il"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "us_arch",
+   "uk_arch",
+   "fr_arch",
+   "fs",
+   "trees"
+  ],
+  "what": {
+   "ru": "Семья, возраст, место рождения, год приезда, гражданство.",
+   "en": "Family, age, birthplace, year of arrival, citizenship."
+  },
+  "tip": {
+   "ru": "США открыты по 1950 год, Англия по 1921, плюс Регистр 1939 года.",
+   "en": "The US is open to 1950, England to 1921, plus the 1939 Register."
+  },
+  "sample": {
+   "file": "census_abroad.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:1900_census_Kershaw_Lindauer.gif",
+   "license": "Public domain",
+   "by": "",
+   "src": "cand0"
+  }
+ },
+ {
+  "id": "pohoz",
+  "group": "residence",
+  "name": {
+   "ru": "Похозяйственная книга",
+   "en": "Soviet household book"
+  },
+  "from": 1934,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "kin",
+  "photo": false,
+  "places": [
+   "village",
+   "municipal",
+   "region"
+  ],
+  "what": {
+   "ru": "Состав семьи, родство, образование, работа, скот, кто приехал и уехал.",
+   "en": "Family, kinship, schooling, job, cattle, who came and left."
+  },
+  "tip": {
+   "ru": "Самый сильный советский источник по селу. Просите у сельсовета или районного архива.",
+   "en": "The strongest Soviet source for a village. Ask the village council or district archive."
+  },
+  "sample": {
+   "file": "pohoz.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Oplata_kolhos.jpg",
+   "license": "CC0",
+   "by": "PhilAnG",
+   "src": "wk2"
+  }
+ },
+ {
+  "id": "house_book",
+  "group": "residence",
+  "name": {
+   "ru": "Домовая книга и поквартирная карточка",
+   "en": "House book and flat card"
+  },
+  "from": 1860,
+  "to": 2018,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "kin",
+  "photo": false,
+  "places": [
+   "municipal",
+   "village",
+   "home",
+   "gosuslugi"
+  ],
+  "what": {
+   "ru": "Кто жил, откуда прибыл, куда выбыл, паспорт.",
+   "en": "Who lived there, where from, where to, passport."
+  },
+  "tip": {
+   "ru": "Одна строка даёт прежний адрес, а он ведёт к следующему архиву.",
+   "en": "One line gives the former address, and it leads to the next archive."
+  },
+  "sample": {
+   "file": "house_book.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D0%BC%D0%BE%D0%B2%D0%B0%D1%8F_%D0%BA%D0%BD%D0%B8%D0%B3%D0%B0_House_booklet_Russia_1995_form.jpg",
+   "license": "Public domain",
+   "by": "Rakoon",
+   "src": "cand0"
+  }
+ },
+ {
+  "id": "address_card",
+  "group": "residence",
+  "name": {
+   "ru": "Адресный листок и форма прописки",
+   "en": "Address slip and residence form"
+  },
+  "from": 1918,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "kin",
+  "photo": false,
+  "places": [
+   "mvd",
+   "municipal",
+   "gosuslugi"
+  ],
+  "what": {
+   "ru": "Прибытие и выбытие, год и место рождения.",
+   "en": "Arrival and departure, year and place of birth."
+  },
+  "tip": {
+   "ru": "Просите сведения об умершем с доказательством родства. Старые карточки уничтожают.",
+   "en": "Ask about a deceased person with proof of kinship. Old cards get destroyed."
+  },
+  "sample": {
+   "file": "address_card.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Residence_permit_in_russian_and_bashkir_languages,_1959_years.jpg",
+   "license": "Public domain",
+   "by": "Ayratayrat",
+   "src": "wk2"
+  }
+ },
+ {
+  "id": "address_dir",
+  "group": "residence",
+  "name": {
+   "ru": "Адресная и телефонная книга",
+   "en": "City and telephone directory"
+  },
+  "from": 1840,
+  "to": 1995,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "de",
+   "pl",
+   "us",
+   "uk"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "natlib",
+   "reglib",
+   "yandex",
+   "indexes"
+  ],
+  "what": {
+   "ru": "Имя, адрес, занятие по годам.",
+   "en": "Name, address and trade year by year."
+  },
+  "tip": {
+   "ru": "«Весь Петербург», «Вся Москва», немецкие Adressbücher. Хорошо читаются машиной.",
+   "en": "\"Ves Peterburg\", \"Vsya Moskva\", German Adressbücher. They read well by machine."
+  },
+  "sample": {
+   "file": "address_dir.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Adressbuch_Workshop.jpg",
+   "license": "CC BY-SA 3.0",
+   "by": "Michail Jungierek",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "meldekartei",
+  "group": "residence",
+  "name": {
+   "ru": "Карточка жителя (Meldekartei)",
+   "en": "Residents' registration card"
+  },
+  "from": 1850,
+  "to": 2006,
+  "countries": [
+   "de",
+   "pl",
+   "balt",
+   "ua"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "de_local",
+   "pl_arch"
+  ],
+  "what": {
+   "ru": "Семья, даты, прежний и новый адрес, вера, работа.",
+   "en": "Family, dates, former and new address, faith, job."
+  },
+  "tip": {
+   "ru": "Пишите в городской архив. Часть городов выложила карточки онлайн.",
+   "en": "Write to the city archive. Some cities put the cards online."
+  },
+  "sample": {
+   "file": "meldekartei.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Begleitkarte.jpg",
+   "license": "Public domain",
+   "by": "No machine-readable author provided. Schrottie~commonswiki assumed (ba",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "voters",
+  "group": "residence",
+  "name": {
+   "ru": "Список избирателей",
+   "en": "Voter list"
+  },
+  "from": 1785,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "us",
+   "uk"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "region",
+   "municipal",
+   "natlib",
+   "village"
+  ],
+  "what": {
+   "ru": "Взрослые жители по домам, возраст, участок.",
+   "en": "Adults by house, age, precinct."
+  },
+  "tip": {
+   "ru": "Списки в Думу 1906-1912 годов печатали в губернских ведомостях.",
+   "en": "Lists for the 1906-1912 Duma were printed in provincial gazettes."
+  },
+  "sample": {
+   "file": "voters.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:REPUBLIQUE_FRANCAISE_LIBERTE.-_EGALITE.-_FRATERNITE._MAIRIE_DU_2me_ARRONDISSEMENT_LISTE_ELECTORALE_REVISION_ANNUELLE,_AFF3634.jpg",
+   "license": "CC0",
+   "by": "Prissette, Jacques Alfred (en 1827), imprimeur",
+   "src": "wk3"
+  }
+ },
+ {
+  "id": "osman",
+  "group": "before",
+  "name": {
+   "ru": "Османский налоговый реестр (дефтер)",
+   "en": "Ottoman tax register (defter)"
+  },
+  "from": 1500,
+  "to": 1908,
+  "countries": [
+   "ua"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "natl",
+   "natlib"
+  ],
+  "what": {
+   "ru": "Главы дворов, вера, хозяйство по сёлам.",
+   "en": "Heads of household, faith and farm by village."
+  },
+  "tip": {
+   "ru": "Крым, Буджак и Подолье. Оригиналы в Стамбуле, часть издана.",
+   "en": "Crimea, Budjak and Podolia. Originals are in Istanbul, some are published."
+  },
+  "sample": {
+   "file": "osman.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D7%93%D7%A3_%D7%9E%D7%AA%D7%95%D7%9A_%D7%93%D7%A4%D7%AA%D7%A8_%D7%A2%D7%95%D7%AA%27%D7%9E%D7%A0%D7%99_%D7%9E%D7%A9%D7%A0%D7%AA_1455.jpg",
+   "license": "CC0",
+   "by": "Crocodile2020",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "ration",
+  "group": "residence",
+  "name": {
+   "ru": "Карточный список и продовольственная карточка",
+   "en": "Ration list and ration card"
+  },
+  "from": 1915,
+  "to": 1948,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "pl"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "municipal",
+   "region",
+   "home"
+  ],
+  "what": {
+   "ru": "Семья по адресу, иждивенцы, место работы.",
+   "en": "The family at an address, dependants, workplace."
+  },
+  "tip": {
+   "ru": "Заменяет утерянную прописку военных лет. Фонд карточного бюро горсовета.",
+   "en": "Stands in for lost wartime residence records. Look for the city ration bureau fonds."
+  },
+  "sample": {
+   "file": "ration.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Kartka_na_mleko.jpg",
+   "license": "Public domain",
+   "by": "",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "pass_empire",
+  "group": "ids",
+  "name": {
+   "ru": "Паспорт и вид на жительство империи",
+   "en": "Imperial passport and residence permit"
+  },
+  "from": 1724,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "pl"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "home",
+   "municipal"
+  ],
+  "what": {
+   "ru": "Приметы, сословие, жена и дети, куда отпущен.",
+   "en": "Description, estate, wife and children, where he may go."
+  },
+  "tip": {
+   "ru": "Книги выдачи паспортов лежат в волостных и мещанских фондах.",
+   "en": "Passport issue books are in volost and townsmen's fonds."
+  },
+  "sample": {
+   "file": "pass_empire.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:InternalPassport-RussianEmpire1910.jpg",
+   "license": "Public domain",
+   "by": "",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "pass_soviet",
+  "group": "ids",
+  "name": {
+   "ru": "Советский паспорт и форма № 1",
+   "en": "Soviet passport and Form No. 1"
+  },
+  "from": 1932,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "uz"
+  ],
+  "access": "kin",
+  "photo": true,
+  "places": [
+   "home",
+   "mvd",
+   "gosuslugi"
+  ],
+  "what": {
+   "ru": "Заявление на паспорт с фотографией, родителями, местом рождения и прежним документом.",
+   "en": "Passport application with a photo, parents, birthplace and previous paper."
+  },
+  "tip": {
+   "ru": "О форме № 1 часто забывают. Её хранит миграционный отдел полиции, иногда с фото.",
+   "en": "Form No. 1 is often forgotten. The police migration office keeps it, sometimes with a photo."
+  },
+  "sample": {
+   "file": "pass_soviet.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:PasUSSR_1.jpg",
+   "license": "Public domain",
+   "by": "¿Marimay?",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "nansen",
+  "group": "ids",
+  "name": {
+   "ru": "Нансеновский паспорт и дело беженца",
+   "en": "Nansen passport and refugee file"
+  },
+  "from": 1922,
+  "to": 1955,
+  "countries": [
+   "fr",
+   "de",
+   "pl",
+   "us"
+  ],
+  "access": "ask",
+  "photo": true,
+  "places": [
+   "fr_arch",
+   "icrc",
+   "us_arch",
+   "uk_arch"
+  ],
+  "what": {
+   "ru": "Бывшие подданные России: место рождения, семья, фото.",
+   "en": "Former subjects of Russia: birthplace, family, photo."
+  },
+  "tip": {
+   "ru": "Во Франции смотрите архивы OFPRA.",
+   "en": "In France see the OFPRA archives."
+  },
+  "sample": {
+   "file": "nansen.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Nansen_cs_cover.jpg",
+   "license": "Public domain",
+   "by": "Policejní ředitelství v Praze (Police office, Prague)",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "id_foreign",
+  "group": "ids",
+  "name": {
+   "ru": "Удостоверение и паспортное дело за рубежом",
+   "en": "Foreign ID and passport file"
+  },
+  "from": 1795,
+  "to": 2026,
+  "countries": [
+   "us",
+   "uk",
+   "de",
+   "pl",
+   "il"
+  ],
+  "access": "ask",
+  "photo": true,
+  "places": [
+   "us_arch",
+   "pl_arch",
+   "de_local",
+   "home"
+  ],
+  "what": {
+   "ru": "Анкета, фото, родители, подпись.",
+   "en": "Application, photo, parents, signature."
+  },
+  "tip": {
+   "ru": "Паспортные анкеты США 1795-1925 годов есть на FamilySearch.",
+   "en": "US passport applications of 1795-1925 are on FamilySearch."
+  },
+  "sample": {
+   "file": "id_foreign.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Kennkarte-1942.jpg",
+   "license": "Public domain",
+   "by": "Julo",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "ship",
+  "group": "abroad",
+  "name": {
+   "ru": "Список пассажиров",
+   "en": "Passenger list"
+  },
+  "from": 1820,
+  "to": 1960,
+  "countries": [
+   "us",
+   "uk",
+   "de",
+   "il"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "us_arch",
+   "indexes",
+   "trees",
+   "fs",
+   "de_local"
+  ],
+  "what": {
+   "ru": "Имя, возраст, последнее место жизни, к кому едет.",
+   "en": "Name, age, last residence, whom they join."
+  },
+  "tip": {
+   "ru": "В списках после 1907 года назван родственник, оставшийся дома.",
+   "en": "Lists after 1907 name a relative left at home."
+  },
+  "sample": {
+   "file": "ship.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:(King1893NYC)_pg087_ELLIS-ISLAND_IMMIGRANT_STATION.jpg",
+   "license": "Public domain",
+   "by": "",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "naturalization",
+  "group": "abroad",
+  "name": {
+   "ru": "Дело о гражданстве",
+   "en": "Naturalization file"
+  },
+  "from": 1790,
+  "to": 2026,
+  "countries": [
+   "us",
+   "uk",
+   "fr",
+   "de"
+  ],
+  "access": "free",
+  "photo": true,
+  "places": [
+   "us_arch",
+   "uk_arch",
+   "fr_arch",
+   "fs",
+   "trees"
+  ],
+  "what": {
+   "ru": "Дата и место рождения, приезд, семья, прежнее имя. С 1929 года в США есть фото.",
+   "en": "Birth date and place, arrival, family, former name. US files have photos from 1929."
+  },
+  "tip": {
+   "ru": "Один из лучших источников места рождения эмигранта.",
+   "en": "One of the best sources of an emigrant's birthplace."
+  },
+  "sample": {
+   "file": "naturalization.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Citizen-Einstein.jpg",
+   "license": "Public domain",
+   "by": "Al. Aumuller",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "afile",
+  "group": "abroad",
+  "name": {
+   "ru": "Дело иностранца в США (A-File, AR-2)",
+   "en": "US alien file (A-File, AR-2)"
+  },
+  "from": 1940,
+  "to": 2026,
+  "countries": [
+   "us"
+  ],
+  "access": "ask",
+  "photo": true,
+  "places": [
+   "us_arch"
+  ],
+  "what": {
+   "ru": "Анкета 1940 года, фото, отпечатки, переписка.",
+   "en": "1940 form, photo, fingerprints, letters."
+  },
+  "tip": {
+   "ru": "Запрос в USCIS Genealogy или NARA, платно и долго.",
+   "en": "Request from USCIS Genealogy or NARA, paid and slow."
+  },
+  "sample": {
+   "file": "afile.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:GC_Altered.JPG",
+   "license": "Public domain",
+   "by": "Dmbronner",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "ss5",
+  "group": "abroad",
+  "name": {
+   "ru": "Заявление на номер SS-5 (США)",
+   "en": "US Social Security application SS-5"
+  },
+  "from": 1936,
+  "to": 2026,
+  "countries": [
+   "us"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "us_arch"
+  ],
+  "what": {
+   "ru": "Родители с девичьей фамилией матери, место рождения, работодатель.",
+   "en": "Parents with the mother's maiden name, birthplace, employer."
+  },
+  "tip": {
+   "ru": "Копию на умершего можно заказать за плату.",
+   "en": "A copy for a deceased person can be ordered for a fee."
+  },
+  "sample": {
+   "file": "ss5.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Walletssn2.gif",
+   "license": "Public domain",
+   "by": "Social Security Administration",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "emigr_file",
+  "group": "abroad",
+  "name": {
+   "ru": "Дело о выезде: загранпаспорт, ОВИР",
+   "en": "Exit file: foreign passport, OVIR"
+  },
+  "from": 1860,
+  "to": 1991,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "balt"
+  ],
+  "access": "ask",
+  "photo": true,
+  "places": [
+   "region",
+   "federal_su",
+   "mvd",
+   "sbu"
+  ],
+  "what": {
+   "ru": "Анкета, автобиография, фото, родня за границей.",
+   "en": "Form, life story, photo, relatives abroad."
+  },
+  "tip": {
+   "ru": "До 1917 года смотрите канцелярию губернатора.",
+   "en": "Before 1917 see the governor's chancellery."
+  },
+  "sample": {
+   "file": "emigr_file.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Soviet_Passport_Cover.jpg",
+   "license": "Public domain",
+   "by": "",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "resettle",
+  "group": "inside",
+  "name": {
+   "ru": "Переселенческое дело",
+   "en": "Resettlement file"
+  },
+  "from": 1880,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "natl",
+   "federal_old"
+  ],
+  "what": {
+   "ru": "Откуда и куда ехала семья, состав, ссуда, участок.",
+   "en": "Where the family came from and went, members, loan, plot."
+  },
+  "tip": {
+   "ru": "Ведёт из Сибири и Казахстана назад в родную деревню.",
+   "en": "Leads from Siberia and Kazakhstan back to the home village."
+  },
+  "sample": {
+   "file": "resettle.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Conference_of_land_reform_officials_in_St._Petersburg_(1911).jpeg",
+   "license": "Public domain",
+   "by": "Unknown author",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "evacuation",
+  "group": "inside",
+  "name": {
+   "ru": "Карточка эвакуированного",
+   "en": "Evacuee card"
+  },
+  "from": 1941,
+  "to": 1945,
+  "countries": [
+   "ru",
+   "uz",
+   "kz",
+   "ua"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "natl",
+   "icrc",
+   "usholo",
+   "region"
+  ],
+  "what": {
+   "ru": "Имя, возраст, откуда, место работы, новый адрес.",
+   "en": "Name, age, origin, job, new address."
+  },
+  "tip": {
+   "ru": "Ташкентскую картотеку опубликовал музей Холокоста США.",
+   "en": "The Tashkent card file was published by the US Holocaust museum."
+  },
+  "sample": {
+   "file": "evacuation.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Ru-Kurlenkovy-evac-kartochka.jpg",
+   "license": "Public domain",
+   "by": "Unknown author",
+   "src": "wk2"
+  }
+ },
+ {
+  "id": "orgnabor",
+  "group": "inside",
+  "name": {
+   "ru": "Списки оргнабора, целины и переселения",
+   "en": "Labour recruitment and Virgin Lands lists"
+  },
+  "from": 1931,
+  "to": 1991,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "municipal",
+   "personnel"
+  ],
+  "what": {
+   "ru": "Кого завербовали или переселили, состав семьи, колхоз.",
+   "en": "Who was recruited or moved, family, farm."
+  },
+  "tip": {
+   "ru": "Проверьте отдел переселения и в области выезда, и в области въезда.",
+   "en": "Check the resettlement department in both the leaving and the receiving region."
+  },
+  "sample": {
+   "file": "orgnabor.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Soviet_Union-1962-Stamp-0.04._Hail_to_Conquerors_of_Virgin_Soil-1.jpg",
+   "license": "Public domain",
+   "by": "No machine-readable author provided. EugeneZelenko assumed (based on c",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "option",
+  "group": "inside",
+  "name": {
+   "ru": "Дело оптанта и обмен населением",
+   "en": "Citizenship option and population exchange file"
+  },
+  "from": 1919,
+  "to": 1948,
+  "countries": [
+   "balt",
+   "pl",
+   "ua",
+   "by",
+   "ru"
+  ],
+  "access": "ask",
+  "photo": true,
+  "places": [
+   "natl",
+   "federal_su",
+   "pl_arch"
+  ],
+  "what": {
+   "ru": "Выбор гражданства после смены границ: семья, фото, имущество.",
+   "en": "Choice of citizenship after borders moved: family, photo, property."
+  },
+  "tip": {
+   "ru": "Списки переселённых 1944-1947 годов дают деревню и состав двора.",
+   "en": "Lists of 1944-1947 give the village and the household."
+  },
+  "sample": {
+   "file": "option.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Cim_1.jpg",
+   "license": "CC BY-SA 4.0",
+   "by": "Kasp2008",
+   "src": "wk5"
+  }
+ },
+ {
+  "id": "brem",
+  "group": "abroad",
+  "name": {
+   "ru": "Анкета эмигранта (БРЭМ, Харбин)",
+   "en": "Emigrant file (BREM, Harbin)"
+  },
+  "from": 1918,
+  "to": 1945,
+  "countries": [
+   "ru"
+  ],
+  "access": "ask",
+  "photo": true,
+  "places": [
+   "region",
+   "natl"
+  ],
+  "what": {
+   "ru": "Подробная биография, семья, служба, фото.",
+   "en": "Detailed life story, family, service, photo."
+  },
+  "tip": {
+   "ru": "Около 90 тысяч дел лежат в Хабаровске. Есть именной указатель.",
+   "en": "About 90,000 files are in Khabarovsk. There is a name index."
+  },
+  "sample": {
+   "file": "brem.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Three_different_nationalities_on_Kitaiskaia_Street.JPG",
+   "license": "Public domain",
+   "by": "Unknown author",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "ewz",
+  "group": "inside",
+  "name": {
+   "ru": "Дело немца-переселенца (EWZ)",
+   "en": "Ethnic German resettler file (EWZ)"
+  },
+  "from": 1939,
+  "to": 1945,
+  "countries": [
+   "de",
+   "ua",
+   "balt",
+   "pl"
+  ],
+  "access": "ask",
+  "photo": true,
+  "places": [
+   "bundesarch",
+   "us_arch"
+  ],
+  "what": {
+   "ru": "Родословная, анкета, фото семьи.",
+   "en": "Pedigree, questionnaire, family photo."
+  },
+  "tip": {
+   "ru": "Для немцев из Украины, Прибалтики и Бессарабии. Микрофильмы есть в США.",
+   "en": "For Germans from Ukraine, the Baltics and Bessarabia. Microfilms are in the US."
+  },
+  "sample": {
+   "file": "ewz.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_137-068859,_Sonderzug_der_Einwandererzentralstelle.jpg",
+   "license": "CC BY-SA 3.0 de",
+   "by": "Gradmann, Dr.",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "hok",
+  "group": "inside",
+  "name": {
+   "ru": "Картотека родных мест (Heimatortskartei)",
+   "en": "Home-town card index (Heimatortskartei)"
+  },
+  "from": 1945,
+  "to": 2000,
+  "countries": [
+   "de",
+   "pl",
+   "balt"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "bundesarch",
+   "arolsen"
+  ],
+  "what": {
+   "ru": "Кто жил в селе до войны и куда попал после.",
+   "en": "Who lived in a village before the war and where they went after."
+  },
+  "tip": {
+   "ru": "Собрана по домам: видны и соседи.",
+   "en": "Sorted by house, so you see the neighbours too."
+  }
+ },
+ {
+  "id": "recruit",
+  "group": "draft",
+  "name": {
+   "ru": "Рекрутский список",
+   "en": "Recruit list"
+  },
+  "from": 1705,
+  "to": 1874,
+  "countries": [
+   "ru",
+   "ua",
+   "by"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "natl",
+   "federal_army"
+  ],
+  "what": {
+   "ru": "Кого отдали в солдаты, семья, приметы.",
+   "en": "Who was given to the army, family, description."
+  },
+  "tip": {
+   "ru": "Солдат исчезает из ревизии: его жена и дети записаны отдельно.",
+   "en": "A soldier leaves the revision list; his wife and children are listed apart."
+  },
+  "sample": {
+   "file": "recruit.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Nevrev_b_001.jpeg",
+   "license": "Public domain",
+   "by": "Nikolai Nevrev",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "prizyv",
+  "group": "draft",
+  "name": {
+   "ru": "Призывной список",
+   "en": "Conscription list"
+  },
+  "from": 1874,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "natl",
+   "federal_army"
+  ],
+  "what": {
+   "ru": "Парни 21 года, отец, братья, льгота по семье.",
+   "en": "Men aged 21, father, brothers, family exemption."
+  },
+  "tip": {
+   "ru": "Воинское присутствие уезда. Состав семьи доказывает льготу, а вам родство.",
+   "en": "The uezd draft board. The family proves the exemption, and kinship to you."
+  }
+ },
+ {
+  "id": "voenkomat",
+  "group": "draft",
+  "name": {
+   "ru": "Книга призыва и учётная карточка военкомата",
+   "en": "Draft book and enlistment office card"
+  },
+  "from": 1918,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "kin",
+  "photo": true,
+  "places": [
+   "voenkomat",
+   "camo",
+   "municipal",
+   "mo_online"
+  ],
+  "what": {
+   "ru": "Дата призыва, часть, адрес, жена или мать.",
+   "en": "Draft date, unit, address, wife or mother."
+  },
+  "tip": {
+   "ru": "Карточку выдают родне. Книги 1941-1945 годов есть на «Памяти народа».",
+   "en": "The card goes to relatives. The 1941-1945 books are on Pamyat Naroda."
+  },
+  "sample": {
+   "file": "voenkomat.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Kharkov_raivoenkom_1989.jpg",
+   "license": "Public domain",
+   "by": "Soviet Army",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "draft_west",
+  "group": "draft",
+  "name": {
+   "ru": "Призывная карточка на Западе",
+   "en": "Western draft card"
+  },
+  "from": 1917,
+  "to": 1975,
+  "countries": [
+   "us",
+   "uk",
+   "fr",
+   "de"
+  ],
+  "access": "free",
+  "photo": true,
+  "places": [
+   "us_arch",
+   "uk_arch",
+   "fr_arch",
+   "fs"
+  ],
+  "what": {
+   "ru": "Адрес, дата рождения, работа, ближайший родственник.",
+   "en": "Address, birth date, job, next of kin."
+  },
+  "tip": {
+   "ru": "Во Франции registres matricules описывают весь путь солдата.",
+   "en": "In France the registres matricules follow a soldier's whole path."
+  },
+  "sample": {
+   "file": "draft_west.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Caricature-1780-press_gang.jpg",
+   "license": "Public domain",
+   "by": "Unspecified",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "sluzhba",
+  "group": "service",
+  "name": {
+   "ru": "Послужной и формулярный список",
+   "en": "Service record"
+  },
+  "from": 1730,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "by"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "federal_army",
+   "region"
+  ],
+  "what": {
+   "ru": "Чин, походы, раны, семья, имение.",
+   "en": "Rank, campaigns, wounds, family, estate."
+  },
+  "tip": {
+   "ru": "РГВИА. Для солдат ищите ротные и полковые списки.",
+   "en": "RGVIA. For soldiers look for company and regiment rolls."
+  },
+  "sample": {
+   "file": "sluzhba.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%A4%D0%BE%D1%80%D0%BC%D1%83%D0%BB%D1%8F%D1%80%D0%BD%D1%8B%D0%B9_%D1%81%D0%BF%D0%B8%D1%81%D0%BE%D0%BA_%D0%BE%D1%82_1916_%D0%B3._%D0%A0%D1%83%D1%82%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%9B%D0%B5%D0%BE%D0%BD%D0%B8%D0%B4%D0%B0_%D0%92%D0%B0%D1%81%D0%B8%D0%BB%D1%8C%D0%B5%D0%B2%D0%B8%D1%87%D0%B0_%D0%B4%D0%B5%D1%82%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9.jpg",
+   "license": "CC BY-SA 4.0",
+   "by": "Kiki22u",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "officer_file",
+  "group": "service",
+  "name": {
+   "ru": "Личное дело и учётно-послужная карточка",
+   "en": "Officer's personal file and service card"
+  },
+  "from": 1918,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "kin",
+  "photo": true,
+  "places": [
+   "camo",
+   "federal_army",
+   "medmil"
+  ],
+  "what": {
+   "ru": "Вся служба, автобиография, фото, семья.",
+   "en": "All service, life story, photo, family."
+  },
+  "tip": {
+   "ru": "Офицеры до 1940 года в РГВА, позже в ЦАМО.",
+   "en": "Officers before 1940 are in RGVA, later in TsAMO."
+  },
+  "sample": {
+   "file": "officer_file.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:2013._%D0%9C%D1%83%D0%B7%D0%B5%D0%B9_%D0%94%D0%BE%D0%BD%D0%B5%D1%86%D0%BA%D0%BE%D0%B9_%D0%B6%D0%B5%D0%BB%D0%B5%D0%B7%D0%BD%D0%BE%D0%B9_%D0%B4%D0%BE%D1%80%D0%BE%D0%B3%D0%B8_155.jpg",
+   "license": "CC BY-SA 3.0",
+   "by": "Andrey Butko",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "redbook",
+  "group": "service",
+  "name": {
+   "ru": "Красноармейская книжка и военный билет",
+   "en": "Red Army book and military ID"
+  },
+  "from": 1941,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "home",
+  "photo": true,
+  "places": [
+   "home",
+   "museum"
+  ],
+  "what": {
+   "ru": "Часть, награды, ранения, вещи, фото.",
+   "en": "Unit, awards, wounds, kit, photo."
+  },
+  "tip": {
+   "ru": "Номер части ведёт к журналу боевых действий.",
+   "en": "The unit number leads to the war diary."
+  },
+  "sample": {
+   "file": "redbook.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Lenin_knizhka_krasnoarmeytsa.gif",
+   "license": "Public domain",
+   "by": "Реввоенсовет Республики",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "award",
+  "group": "service",
+  "name": {
+   "ru": "Наградной лист и орденская книжка",
+   "en": "Award sheet and medal book"
+  },
+  "from": 1769,
+  "to": 1991,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "mo_online",
+   "camo",
+   "federal_army",
+   "home"
+  ],
+  "what": {
+   "ru": "Описание подвига, место рождения, адрес, призыв.",
+   "en": "Story of the deed, birthplace, address, draft office."
+  },
+  "tip": {
+   "ru": "«Подвиг народа» для 1941-1945 годов, РГВИА для Георгиевских крестов.",
+   "en": "Podvig Naroda for 1941-1945, RGVIA for St George crosses."
+  },
+  "sample": {
+   "file": "award.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Order_of_the_Red_Star.jpg",
+   "license": "Public domain",
+   "by": "Original uploader was Prilutsky at ru.wikipedia",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "wardiary",
+  "group": "service",
+  "name": {
+   "ru": "Журнал боевых действий и карта",
+   "en": "War diary and map"
+  },
+  "from": 1812,
+  "to": 1945,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "de",
+   "uk",
+   "us"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "mo_online",
+   "camo",
+   "bundesarch",
+   "uk_arch",
+   "us_arch"
+  ],
+  "what": {
+   "ru": "Где стояла часть по дням. Имена солдат редки.",
+   "en": "Where the unit stood day by day. Soldiers' names are rare."
+  },
+  "tip": {
+   "ru": "Нужен, когда известны часть и дата, но не место гибели.",
+   "en": "Useful when you know the unit and date but not the place of death."
+  },
+  "sample": {
+   "file": "wardiary.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:War_Diary_of_USS_FRANKLIN_(CV-13),_October_13,_1944._-_NARA_-_305242.jpg",
+   "license": "Public domain",
+   "by": "Unknown authorUnknown author or not provided",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "ww1loss",
+  "group": "losses",
+  "name": {
+   "ru": "Потери Первой мировой: карточки и списки",
+   "en": "WWI casualty cards and lists"
+  },
+  "from": 1914,
+  "to": 1918,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "gwar_ref",
+   "federal_army",
+   "region"
+  ],
+  "what": {
+   "ru": "Имя, волость, часть, что случилось: ранен, убит, в плену.",
+   "en": "Name, volost, unit, what happened: wounded, killed, captured."
+  },
+  "tip": {
+   "ru": "Портал gwar.mil.ru. Ищите по волости, а не только по фамилии.",
+   "en": "The gwar.mil.ru portal. Search by volost, not only by surname."
+  }
+ },
+ {
+  "id": "irrecover",
+  "group": "losses",
+  "name": {
+   "ru": "Донесение о потерях 1941-1945",
+   "en": "Loss report 1941-1945"
+  },
+  "from": 1941,
+  "to": 1950,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "mo_online",
+   "camo"
+  ],
+  "what": {
+   "ru": "Кто погиб или пропал, где, адрес семьи.",
+   "en": "Who died or went missing, where, family address."
+  },
+  "tip": {
+   "ru": "Один человек часто записан трижды с ошибками. Соберите все записи.",
+   "en": "One man is often listed three times with errors. Collect every entry."
+  },
+  "sample": {
+   "file": "irrecover.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Aslanov2.jpg",
+   "license": "Public domain",
+   "by": "Министерство обороны СССР",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "pohoronka",
+  "group": "losses",
+  "name": {
+   "ru": "Похоронка и извещение",
+   "en": "Death notice to the family"
+  },
+  "from": 1914,
+  "to": 1945,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de"
+  ],
+  "access": "home",
+  "photo": false,
+  "places": [
+   "home",
+   "voenkomat",
+   "museum",
+   "municipal"
+  ],
+  "what": {
+   "ru": "Дата, место гибели, кому послано.",
+   "en": "Date, place of death, addressee."
+  },
+  "tip": {
+   "ru": "Корешки и книги извещений остались в военкомате и районном архиве.",
+   "en": "Stubs and notice books stayed at the enlistment office and district archive."
+  },
+  "sample": {
+   "file": "pohoronka.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Pokhoronka.jpg",
+   "license": "CC BY-SA 3.0",
+   "by": "Hanenya",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "hospital_war",
+  "group": "losses",
+  "name": {
+   "ru": "Госпитальная карточка и книга",
+   "en": "Hospital card and book"
+  },
+  "from": 1914,
+  "to": 1950,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "medmil",
+   "mo_online",
+   "camo",
+   "region"
+  ],
+  "what": {
+   "ru": "Ранение, даты, откуда поступил, куда выбыл.",
+   "en": "Wound, dates, came from, sent to."
+  },
+  "tip": {
+   "ru": "Архив военно-медицинских документов в Петербурге отвечает на запрос.",
+   "en": "The military medical archive in St Petersburg answers requests."
+  },
+  "sample": {
+   "file": "hospital_war.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_101I-137-1041-30,_Russland,_Lazarett_retouched.jpg",
+   "license": "CC BY-SA 3.0 de",
+   "by": "Menzendorf",
+   "src": "wk4"
+  }
+ },
+ {
+  "id": "memorybook",
+  "group": "losses",
+  "name": {
+   "ru": "Книга Памяти и паспорт могилы",
+   "en": "Memory book and war grave passport"
+  },
+  "from": 1985,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "reglib",
+   "mo_online",
+   "museum",
+   "indexes"
+  ],
+  "what": {
+   "ru": "Сводная строка о погибшем земляке, место захоронения.",
+   "en": "A summary line on a local who died, burial place."
+  },
+  "tip": {
+   "ru": "В белорусских книгах «Памяць» есть и мирные жители, и списки сёл.",
+   "en": "Belarusian \"Pamyats\" books list civilians and villages too."
+  },
+  "sample": {
+   "file": "memorybook.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%BD%D0%B8%D0%B3%D0%B0_%D0%BF%D0%B0%D0%BC%D1%8F%D1%82%D0%B8_%D0%B8%D0%B3%D1%83%D0%BC%D0%B5%D0%BD%D0%BE%D0%B2.jpg",
+   "license": "CC BY-SA 4.0",
+   "by": "Timin Ilya",
+   "src": "cand1"
+  }
+ },
+ {
+  "id": "pow_ww1",
+  "group": "captivity",
+  "name": {
+   "ru": "Карточка пленного Первой мировой",
+   "en": "WWI prisoner card"
+  },
+  "from": 1914,
+  "to": 1923,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "de",
+   "fr",
+   "uk"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "icrc",
+   "gwar_ref",
+   "region",
+   "federal_army"
+  ],
+  "what": {
+   "ru": "Лагерь, дата плена, полк, село, куда пишут.",
+   "en": "Camp, capture date, regiment, village, whom to write."
+  },
+  "tip": {
+   "ru": "Картотека Красного Креста открыта для западных фронтов. Русских ищите на gwar.mil.ru.",
+   "en": "The Red Cross card file is open for western fronts. For Russians use gwar.mil.ru."
+  },
+  "sample": {
+   "file": "pow_ww1.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Canadian_WWI_POWs_in_Crefeld_1917.jpg",
+   "license": "Public domain",
+   "by": "Robert A. Logan",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "pk1",
+  "group": "captivity",
+  "name": {
+   "ru": "Персональная карта пленного (Personalkarte I)",
+   "en": "POW personal card (Personalkarte I)"
+  },
+  "from": 1939,
+  "to": 1945,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "pl"
+  ],
+  "access": "free",
+  "photo": true,
+  "places": [
+   "mo_online",
+   "camo",
+   "dresden",
+   "arolsen",
+   "bundesarch"
+  ],
+  "what": {
+   "ru": "Фото, отпечаток, рост, мать, адрес родных, номер жетона, лагеря и побеги.",
+   "en": "Photo, fingerprint, height, mother, family address, tag number, camps and escapes."
+  },
+  "tip": {
+   "ru": "Больше всего карт умерших. Карты выживших часто лежат в деле КГБ или СБУ.",
+   "en": "Mostly cards of the dead. Survivors' cards often sit in KGB or SBU files."
+  },
+  "sample": {
+   "file": "pk1.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_101I-267-0111-37,_Russland,_russische_Kriegsgefangene_(Juden).jpg",
+   "license": "CC BY-SA 3.0 de",
+   "by": "Friedrich",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "pk2",
+  "group": "captivity",
+  "name": {
+   "ru": "Карта труда пленного и лазаретная карта",
+   "en": "POW labour card (PK II) and hospital card"
+  },
+  "from": 1939,
+  "to": 1945,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "de"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "mo_online",
+   "camo",
+   "dresden",
+   "bundesarch"
+  ],
+  "what": {
+   "ru": "Рабочие команды, работодатель, даты. В лазаретной болезнь и лечение.",
+   "en": "Work details, employer, dates. The hospital card gives illness and care."
+  },
+  "tip": {
+   "ru": "Единственная карта, где названо место работы пленного.",
+   "en": "The only card that names where a prisoner worked."
+  },
+  "sample": {
+   "file": "pk2.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:British_and_Allied_surgical_patients_Stalag_344-E_Feb_1944.jpg",
+   "license": "CC BY-SA 4.0",
+   "by": "CharlesC",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "pow_list",
+  "group": "captivity",
+  "name": {
+   "ru": "Списки жетонов, этапов и отпущенных",
+   "en": "Tag, transfer and release lists"
+  },
+  "from": 1941,
+  "to": 1945,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "de",
+   "pl"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "camo",
+   "bundesarch",
+   "dresden",
+   "arolsen",
+   "natl"
+  ],
+  "what": {
+   "ru": "Номер, фамилия, откуда и куда перевели, кто стал гражданским рабочим.",
+   "en": "Number, surname, moved from and to, who became a civilian worker."
+  },
+  "tip": {
+   "ru": "Сравнивайте соседние номера: они были в одной колонне.",
+   "en": "Compare neighbouring numbers: they were in one column."
+  },
+  "sample": {
+   "file": "pow_list.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Erkennungsmarke_BW.jpg",
+   "license": "Public domain",
+   "by": "Milgesch",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "escape",
+  "group": "captivity",
+  "name": {
+   "ru": "Розыск бежавших пленных",
+   "en": "Wanted notices for escaped prisoners"
+  },
+  "from": 1941,
+  "to": 1945,
+  "countries": [
+   "de",
+   "pl",
+   "ru",
+   "by"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "bundesarch",
+   "de_local",
+   "pl_arch",
+   "arolsen"
+  ],
+  "what": {
+   "ru": "Приметы, номер, лагерь, дата побега. Печатали в полицейских листках.",
+   "en": "Description, number, camp, escape date. Printed in police bulletins."
+  },
+  "tip": {
+   "ru": "Забытый источник для тех, кто бежал. Нужны год и лагерь.",
+   "en": "A forgotten source for those who escaped. You need the year and the camp."
+  },
+  "sample": {
+   "file": "escape.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Steck.jpg",
+   "license": "Public domain",
+   "by": "Judge Georgi",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "icrc_req",
+  "group": "captivity",
+  "name": {
+   "ru": "Запрос о розыске через Красный Крест",
+   "en": "Red Cross tracing request"
+  },
+  "from": 1870,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "fr",
+   "uk",
+   "us"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "icrc",
+   "arolsen",
+   "federal_su"
+  ],
+  "what": {
+   "ru": "Кто кого искал, последний адрес, ответ.",
+   "en": "Who searched for whom, last address, answer."
+  },
+  "tip": {
+   "ru": "Письма родных лежат в фонде советского Красного Креста и в Арользене.",
+   "en": "Families' letters are in the Soviet Red Cross fonds and at Arolsen."
+  },
+  "sample": {
+   "file": "icrc_req.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:AIPG_a23.jpg",
+   "license": "Public domain",
+   "by": "CICR collectif",
+   "src": "wk7"
+  }
+ },
+ {
+  "id": "arbeitskarte",
+  "group": "forced",
+  "name": {
+   "ru": "Рабочая карта и трудовая книжка остарбайтера",
+   "en": "Forced worker's labour card and book"
+  },
+  "from": 1939,
+  "to": 1945,
+  "countries": [
+   "de",
+   "pl",
+   "ua",
+   "by",
+   "ru"
+  ],
+  "access": "free",
+  "photo": true,
+  "places": [
+   "arolsen",
+   "de_local",
+   "home",
+   "pl_arch",
+   "region"
+  ],
+  "what": {
+   "ru": "Фото, отпечатки, работодатель, место и даты.",
+   "en": "Photo, fingerprints, employer, place and dates."
+  },
+  "tip": {
+   "ru": "Одну копию человек привозил домой, она могла попасть в фильтрационное дело.",
+   "en": "People brought a copy home; it could end up in the filtration file."
+  },
+  "sample": {
+   "file": "arbeitskarte.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-2006-1206-500,_Berlin,_Fremdarbeiterin_aus_der_Sowjetunion.jpg",
+   "license": "CC BY-SA 3.0 de",
+   "by": "Plenik, Pips",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "auslander",
+  "group": "forced",
+  "name": {
+   "ru": "Карточка иностранца и анкета с фото",
+   "en": "Foreigner's card and photo application"
+  },
+  "from": 1938,
+  "to": 1945,
+  "countries": [
+   "de",
+   "pl"
+  ],
+  "access": "ask",
+  "photo": true,
+  "places": [
+   "de_local",
+   "arolsen",
+   "pl_arch"
+  ],
+  "what": {
+   "ru": "Община посылала в район заявление и три фотографии.",
+   "en": "The village sent the county an application and three photos."
+  },
+  "tip": {
+   "ru": "Ищите районный и городской архив, не только Арользен.",
+   "en": "Try the county and city archive, not only Arolsen."
+  },
+  "sample": {
+   "file": "auslander.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:WWII_OST.jpg",
+   "license": "Public domain",
+   "by": "courtesy of Unknown Russian archive",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "krankenkasse",
+  "group": "forced",
+  "name": {
+   "ru": "Карточка больничной кассы (AOK)",
+   "en": "Health insurance card (AOK)"
+  },
+  "from": 1939,
+  "to": 1945,
+  "countries": [
+   "de",
+   "pl"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "arolsen",
+   "de_local"
+  ],
+  "what": {
+   "ru": "Работодатель, даты начала и конца работы, дата рождения.",
+   "en": "Employer, start and end dates, birth date."
+  },
+  "tip": {
+   "ru": "Забытый источник: по нему EVZ доказывал принудительный труд.",
+   "en": "A forgotten source: it served as proof of forced labour."
+  }
+ },
+ {
+  "id": "lohnliste",
+  "group": "forced",
+  "name": {
+   "ru": "Список рабочих, зарплатная ведомость, домовая книга",
+   "en": "Worker list, payroll and house list"
+  },
+  "from": 1939,
+  "to": 1945,
+  "countries": [
+   "de",
+   "pl"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "arolsen",
+   "de_local",
+   "factory"
+  ],
+  "what": {
+   "ru": "Кто работал у хозяина или на заводе, даты.",
+   "en": "Who worked for an owner or plant, dates."
+  },
+  "tip": {
+   "ru": "Ищите по деревне и работодателю, если фамилия искажена.",
+   "en": "Search by village and employer when the surname is garbled."
+  },
+  "sample": {
+   "file": "lohnliste.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Armband-ot-arbeitet.jpg",
+   "license": "Public domain",
+   "by": "Unknown author",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "suchaktion",
+  "group": "forced",
+  "name": {
+   "ru": "Списки иностранцев по приказу союзников",
+   "en": "Allied-ordered lists of foreigners"
+  },
+  "from": 1945,
+  "to": 1950,
+  "countries": [
+   "de",
+   "pl"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "arolsen",
+   "de_local"
+  ],
+  "what": {
+   "ru": "Общины отчитались обо всех иностранцах, живших там в войну, и об их могилах.",
+   "en": "Villages reported every foreigner who had lived there in the war, and graves."
+  },
+  "tip": {
+   "ru": "Списки разложены по районам. Листайте свой район целиком.",
+   "en": "Sorted by county. Page through your whole county."
+  },
+  "sample": {
+   "file": "suchaktion.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:ITS_Zentrale_Namenkartei.jpg",
+   "license": "CC BY-SA 3.0 de",
+   "by": "ITS Arolsen, Andreas Greiner-Napp",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "evz",
+  "group": "forced",
+  "name": {
+   "ru": "Дело о компенсации за принудительный труд",
+   "en": "Forced labour compensation file"
+  },
+  "from": 1993,
+  "to": 2007,
+  "countries": [
+   "ua",
+   "ru",
+   "by",
+   "de",
+   "pl"
+  ],
+  "access": "kin",
+  "photo": true,
+  "places": [
+   "natl",
+   "federal_su",
+   "arolsen",
+   "home"
+  ],
+  "what": {
+   "ru": "Рассказ самого человека, справки, копии немецких бумаг, иногда фото.",
+   "en": "The person's own story, certificates, copies of German papers, sometimes a photo."
+  },
+  "tip": {
+   "ru": "Забывают почти все. Есть, если человек дожил до 1990-х.",
+   "en": "Almost everyone forgets it. Exists if the person lived into the 1990s."
+  },
+  "sample": {
+   "file": "evz.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-W0724-310,_Polnische_Zwangsarbeiter.jpg",
+   "license": "CC BY-SA 3.0 de",
+   "by": "Unknown",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "filtration",
+  "group": "return",
+  "name": {
+   "ru": "Фильтрационное дело репатрианта",
+   "en": "Soviet filtration file"
+  },
+  "from": 1941,
+  "to": 1956,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "kin",
+  "photo": true,
+  "places": [
+   "region",
+   "sbu",
+   "fsb",
+   "knb",
+   "mvd",
+   "fs"
+  ],
+  "what": {
+   "ru": "Анкета, допрос, автобиография, немецкие документы, иногда фото.",
+   "en": "Form, interrogation, life story, German papers, sometimes a photo."
+  },
+  "tip": {
+   "ru": "Искать по месту жительства после войны и по месту рождения. Украина открыта, Россия даёт родне.",
+   "en": "Search where he lived after the war and where he was born. Ukraine is open, Russia serves kin."
+  }
+ },
+ {
+  "id": "repat",
+  "group": "return",
+  "name": {
+   "ru": "Список лагеря репатриации",
+   "en": "Repatriation camp list"
+  },
+  "from": 1944,
+  "to": 1953,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "de",
+   "pl"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "federal_su",
+   "arolsen",
+   "natl",
+   "camo"
+  ],
+  "what": {
+   "ru": "Имя, год, откуда, куда отправлен.",
+   "en": "Name, year, from, sent to."
+  },
+  "tip": {
+   "ru": "ГАРФ и военные фонды. Личных карточек там меньше, чем в областях.",
+   "en": "GARF and army fonds. Fewer personal cards than in the regions."
+  }
+ },
+ {
+  "id": "dp",
+  "group": "return",
+  "name": {
+   "ru": "Карточка перемещённого лица (DP)",
+   "en": "Displaced person card (DP)"
+  },
+  "from": 1945,
+  "to": 1960,
+  "countries": [
+   "de",
+   "us",
+   "fr",
+   "uk",
+   "pl",
+   "il"
+  ],
+  "access": "free",
+  "photo": true,
+  "places": [
+   "arolsen",
+   "us_arch",
+   "usholo"
+  ],
+  "what": {
+   "ru": "Семья, где жил и работал в войну, куда хочет ехать.",
+   "en": "Family, wartime places and jobs, where he wants to go."
+  },
+  "tip": {
+   "ru": "Для тех, кто не вернулся в СССР. Арользен, поиск по имени.",
+   "en": "For those who did not return to the USSR. Arolsen, search by name."
+  },
+  "sample": {
+   "file": "dp.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Jewish_displaced_persons_receive_bread_rations_at_the_Bindermichl_displaced_persons%27_camp_in_Linz.jpg",
+   "license": "Public domain",
+   "by": "Lepore",
+   "src": "wk3"
+  }
+ },
+ {
+  "id": "partisan",
+  "group": "return",
+  "name": {
+   "ru": "Партизанское дело и личный листок",
+   "en": "Partisan file and personal sheet"
+  },
+  "from": 1941,
+  "to": 1991,
+  "countries": [
+   "by",
+   "ua",
+   "ru"
+  ],
+  "access": "ask",
+  "photo": true,
+  "places": [
+   "natl",
+   "partyarch",
+   "museum"
+  ],
+  "what": {
+   "ru": "Отряд, откуда пришёл, плен, награды, фото.",
+   "en": "Unit, where he came from, captivity, awards, photo."
+  },
+  "tip": {
+   "ru": "Белорусская база «Партизаны Беларуси» открыта.",
+   "en": "The \"Partisans of Belarus\" database is open."
+  },
+  "sample": {
+   "file": "partisan.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Hero_of_the_Russian_Federation_medal.png",
+   "license": "Public domain",
+   "by": "Unknown author",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "feldpost",
+  "group": "traces",
+  "name": {
+   "ru": "Фронтовое и лагерное письмо",
+   "en": "Letter from the front or camp"
+  },
+  "from": 1914,
+  "to": 1945,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "de"
+  ],
+  "access": "home",
+  "photo": false,
+  "places": [
+   "home",
+   "museum",
+   "natlib"
+  ],
+  "what": {
+   "ru": "Живой голос, номер полевой почты, имена.",
+   "en": "A living voice, field post number, names."
+  },
+  "tip": {
+   "ru": "Номер полевой почты переводится в номер части.",
+   "en": "The field post number translates into a unit."
+  },
+  "sample": {
+   "file": "feldpost.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Feldpost_Erster_Weltbrief.jpg",
+   "license": "CC BY-SA 3.0",
+   "by": "Andreas Thum",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "soldier_photo",
+  "group": "traces",
+  "name": {
+   "ru": "Снимки солдат и лагерей",
+   "en": "Soldiers' and camp photographs"
+  },
+  "from": 1914,
+  "to": 1945,
+  "countries": [
+   "de",
+   "by",
+   "ua",
+   "pl",
+   "ru"
+  ],
+  "access": "free",
+  "photo": true,
+  "places": [
+   "photoarch",
+   "bundesarch",
+   "forums",
+   "museum"
+  ],
+  "what": {
+   "ru": "Места, колонны, работы, лица без подписей.",
+   "en": "Places, columns, work, faces without names."
+  },
+  "tip": {
+   "ru": "Искать по месту и году. Альбомы продают на аукционах, смотрите описания лотов.",
+   "en": "Search by place and year. Albums are sold at auctions, read the lots."
+  }
+ },
+ {
+  "id": "aerial",
+  "group": "traces",
+  "name": {
+   "ru": "Аэрофотосъёмка",
+   "en": "Aerial photograph"
+  },
+  "from": 1939,
+  "to": 1960,
+  "countries": [
+   "de",
+   "pl",
+   "by",
+   "ua",
+   "ru",
+   "uk"
+  ],
+  "access": "paid",
+  "photo": false,
+  "places": [
+   "us_arch",
+   "uk_arch",
+   "photoarch"
+  ],
+  "what": {
+   "ru": "Дом, лагерь, имение в день съёмки.",
+   "en": "House, camp or estate on the day of the flight."
+  },
+  "tip": {
+   "ru": "NARA и NCAP. Соседние кадры дают рельеф.",
+   "en": "NARA and NCAP. Neighbouring frames give relief."
+  },
+  "sample": {
+   "file": "aerial.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_196-02153,_Wollin.jpg",
+   "license": "CC BY-SA 3.0 de",
+   "by": "Unknown author",
+   "src": "wk3"
+  }
+ },
+ {
+  "id": "chgk",
+  "group": "traces",
+  "name": {
+   "ru": "Акты Чрезвычайной комиссии (ЧГК)",
+   "en": "Extraordinary Commission reports"
+  },
+  "from": 1942,
+  "to": 1951,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "balt"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "federal_su",
+   "region",
+   "natl",
+   "usholo"
+  ],
+  "what": {
+   "ru": "Списки убитых, угнанных и ущерб по сёлам, показания.",
+   "en": "Lists of killed and deported people and losses by village, testimony."
+  },
+  "tip": {
+   "ru": "Есть поимённые списки угнанных в Германию по сельсоветам.",
+   "en": "There are named lists of people taken to Germany, by village council."
+  }
+ },
+ {
+  "id": "greencard",
+  "group": "captivity",
+  "name": {
+   "ru": "Зелёная карточка пленного",
+   "en": "POW green card"
+  },
+  "from": 1941,
+  "to": 1945,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "de"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "mo_online",
+   "camo",
+   "dresden",
+   "bundesarch"
+  ],
+  "what": {
+   "ru": "Заполнял сам пленный: отец, родня, профессия, где и когда взят.",
+   "en": "Filled in by the prisoner himself: father, kin, trade, where and when captured."
+  },
+  "tip": {
+   "ru": "Это его почерк. Часто лежит рядом с картой I, но под другим написанием имени.",
+   "en": "It is his own handwriting. Often filed near card I under another spelling."
+  },
+  "sample": {
+   "file": "greencard.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Apell_in_StaLag_IVB.JPG",
+   "license": "CC BY-SA 3.0",
+   "by": "LutzBruno",
+   "src": "wk5"
+  }
+ },
+ {
+  "id": "rkk_index",
+  "group": "return",
+  "name": {
+   "ru": "Трофейная картотека перемещённых лиц (Красный Крест)",
+   "en": "Captured index of displaced persons (Red Cross)"
+  },
+  "from": 1945,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "icrc"
+  ],
+  "what": {
+   "ru": "Больше миллиона карточек: ведёт к немецким книжкам, спискам фирм, больничным листам.",
+   "en": "Over a million cards leading to German work books, firm lists and sick notes."
+  },
+  "tip": {
+   "ru": "Почти забытый путь к немецким бумагам. Пишите в Центр розыска Красного Креста в Москве.",
+   "en": "A nearly forgotten route to German papers. Write to the Red Cross tracing centre in Moscow."
+  },
+  "sample": {
+   "file": "rkk_index.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Librarian_at_the_card_files_at_a_senior_high_school_in_New_Ulm,_Minnesota.jpg",
+   "license": "Public domain",
+   "by": "David Rees (1943—), Environmental Protection Agency",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "court_old",
+  "group": "court",
+  "name": {
+   "ru": "Судебное дело империи",
+   "en": "Imperial court file"
+  },
+  "from": 1700,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "federal_old",
+   "natl"
+  ],
+  "what": {
+   "ru": "Показания с возрастом, семьёй, ссорами за землю.",
+   "en": "Testimony with ages, family and land disputes."
+  },
+  "tip": {
+   "ru": "Единственное место, где крестьянин говорит своими словами.",
+   "en": "The only place where a peasant speaks in his own words."
+  },
+  "sample": {
+   "file": "court_old.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80_II.jpg",
+   "license": "Public domain",
+   "by": "Sergey Lvovich Levitsky",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "crim_su",
+  "group": "court",
+  "name": {
+   "ru": "Советское уголовное дело и приговор",
+   "en": "Soviet criminal file and sentence"
+  },
+  "from": 1918,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "kin",
+  "photo": true,
+  "places": [
+   "court",
+   "region",
+   "mvd",
+   "prosec"
+  ],
+  "what": {
+   "ru": "Анкета, автобиография, место рождения, фото, приговор.",
+   "en": "Form, life story, birthplace, photo, sentence."
+  },
+  "tip": {
+   "ru": "Дело часто уничтожено, а приговор хранят постоянно. Просите приговор.",
+   "en": "The file is often destroyed, but the sentence is kept for good. Ask for the sentence."
+  },
+  "sample": {
+   "file": "crim_su.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%9F%D1%80%D0%B8%D0%B3%D0%BE%D0%B2%D0%BE%D1%80_%D0%9E%D1%81%D0%BE%D0%B1%D0%BE%D0%B3%D0%BE_%D1%81%D0%BE%D0%B2%D0%B5%D1%89%D0%B0%D0%BD%D0%B8%D1%8F_%D0%BF%D1%80%D0%B8_%D0%9C%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D1%80%D0%B5_%D0%B3%D0%BE%D1%81%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D0%B8_%D0%A1%D0%A1%D0%A1%D0%A0_%D0%B2_%D0%BE%D1%82%D0%BD%D0%BE%D1%88%D0%B5%D0%BD%D0%B8%D0%B8_%D0%9A%D1%83%D0%BD%D0%B0.jpg",
+   "license": "Public domain",
+   "by": "Официальный документ Министерства государственной безопасности СССР",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "prison",
+  "group": "court",
+  "name": {
+   "ru": "Тюремное личное дело и карточка",
+   "en": "Prison file and card"
+  },
+  "from": 1800,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de"
+  ],
+  "access": "kin",
+  "photo": true,
+  "places": [
+   "mvd",
+   "region",
+   "natl"
+  ],
+  "what": {
+   "ru": "Приметы, фото в профиль, родня, переводы.",
+   "en": "Description, profile photo, kin, transfers."
+  },
+  "tip": {
+   "ru": "Карточка хранится дольше дела. Пишите в информационный центр МВД.",
+   "en": "The card outlives the file. Write to the MVD information centre."
+  },
+  "sample": {
+   "file": "prison.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Bertillon_-_Criminal_profiles.jpg",
+   "license": "Public domain",
+   "by": "",
+   "src": "wk2"
+  }
+ },
+ {
+  "id": "police_old",
+  "group": "court",
+  "name": {
+   "ru": "Дело полиции и жандармов",
+   "en": "Police and gendarme file"
+  },
+  "from": 1826,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "pl"
+  ],
+  "access": "ask",
+  "photo": true,
+  "places": [
+   "federal_su",
+   "region"
+  ],
+  "what": {
+   "ru": "Надзор, приметы, фото, окружение.",
+   "en": "Surveillance, description, photo, associates."
+  },
+  "tip": {
+   "ru": "ГАРФ и губернские жандармские управления.",
+   "en": "GARF and provincial gendarme offices."
+  },
+  "sample": {
+   "file": "police_old.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Okhranka_group_photo.jpg",
+   "license": "Public domain",
+   "by": "Фотография ателье Буллы",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "repress",
+  "group": "repression",
+  "name": {
+   "ru": "Архивно-следственное дело",
+   "en": "Political investigation file"
+  },
+  "from": 1918,
+  "to": 1956,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "uz",
+   "balt"
+  ],
+  "access": "kin",
+  "photo": true,
+  "places": [
+   "fsb",
+   "sbu",
+   "knb",
+   "region",
+   "natl"
+  ],
+  "what": {
+   "ru": "Анкета арестованного, состав семьи, допросы, фото, приговор.",
+   "en": "Arrest form, family, interrogations, photo, sentence."
+  },
+  "tip": {
+   "ru": "В Украине открыто всем. В России и Казахстане родне с документами.",
+   "en": "Open to all in Ukraine. In Russia and Kazakhstan for kin with papers."
+  },
+  "sample": {
+   "file": "repress.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%9F%D1%80%D0%B8%D0%B3%D0%BE%D0%B2%D0%BE%D1%80_%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B8_%D0%A3%D0%9D%D0%9A%D0%92%D0%94.jpg",
+   "license": "CC BY-SA 3.0",
+   "by": "Леонтьев Денис Дмитриевич",
+   "src": "wk4"
+  }
+ },
+ {
+  "id": "kulak",
+  "group": "repression",
+  "name": {
+   "ru": "Дело о раскулачивании",
+   "en": "Dekulakization file"
+  },
+  "from": 1928,
+  "to": 1935,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "municipal",
+   "mvd",
+   "partyarch"
+  ],
+  "what": {
+   "ru": "Состав двора, имущество, решение собрания, куда выслали.",
+   "en": "Household, property, village decision, place of exile."
+  },
+  "tip": {
+   "ru": "Ищите в районном исполкоме и ИЦ МВД, по месту высылки и по родной деревне.",
+   "en": "Look in the district council and the MVD centre, both at exile and at home."
+  },
+  "sample": {
+   "file": "kulak.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Dekulakisation_in_the_USSR_V_3.jpg",
+   "license": "GFDL",
+   "by": "Unknown. Thanks to Lewis H. Siegelbaum and Andrej K. Sokolov",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "lishenets",
+  "group": "repression",
+  "name": {
+   "ru": "Личное дело лишенца",
+   "en": "File of a person deprived of voting rights"
+  },
+  "from": 1918,
+  "to": 1936,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "municipal"
+  ],
+  "what": {
+   "ru": "Жалоба с рассказом о семье и хозяйстве, справки.",
+   "en": "Appeal with the story of family and farm, certificates."
+  },
+  "tip": {
+   "ru": "Забытый источник. Списки лишенцев висели в каждом сельсовете.",
+   "en": "A forgotten source. Every village council posted a list."
+  },
+  "sample": {
+   "file": "lishenets.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%90%D0%BD%D0%BA%D0%B5%D1%82%D0%B0_%D0%A1%D0%BF%D0%9D_%D0%9D%D0%9A%D0%92%D0%94.jpg",
+   "license": "Public domain",
+   "by": "Кузнецов А.В.",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "spec",
+  "group": "repression",
+  "name": {
+   "ru": "Дело и карточка спецпоселенца",
+   "en": "Special settler file and card"
+  },
+  "from": 1930,
+  "to": 1956,
+  "countries": [
+   "ru",
+   "kz",
+   "uz"
+  ],
+  "access": "kin",
+  "photo": false,
+  "places": [
+   "mvd",
+   "region"
+  ],
+  "what": {
+   "ru": "Семья, откуда выслана, рождения и смерти в ссылке.",
+   "en": "Family, where from, births and deaths in exile."
+  },
+  "tip": {
+   "ru": "Для немцев, чеченцев, корейцев, раскулаченных. Запрос в ИЦ МВД региона ссылки.",
+   "en": "For Germans, Chechens, Koreans and kulaks. Ask the MVD centre of the exile region."
+  },
+  "sample": {
+   "file": "spec.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Voucher_about_the_release_from_the_forced_settlement.jpg",
+   "license": "CC BY 4.0",
+   "by": "Dirgela",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "gulag",
+  "group": "repression",
+  "name": {
+   "ru": "Лагерная карточка и дело ГУЛАГа",
+   "en": "Gulag card and file"
+  },
+  "from": 1923,
+  "to": 1960,
+  "countries": [
+   "ru",
+   "kz"
+  ],
+  "access": "kin",
+  "photo": true,
+  "places": [
+   "mvd",
+   "natl",
+   "region"
+  ],
+  "what": {
+   "ru": "Статья, срок, этапы, труд, дата освобождения или смерти.",
+   "en": "Article, term, transfers, work, release or death."
+  },
+  "tip": {
+   "ru": "По Карлагу пишите в архив прокуратуры и спецархив в Караганде.",
+   "en": "For Karlag write to the special archive in Karaganda."
+  },
+  "sample": {
+   "file": "gulag.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Gulag_drivers_licence.jpg",
+   "license": "Public domain",
+   "by": "USSR government",
+   "src": "wk6"
+  }
+ },
+ {
+  "id": "victims_db",
+  "group": "repression",
+  "name": {
+   "ru": "Книга памяти жертв репрессий и база",
+   "en": "Memory book and database of victims"
+  },
+  "from": 1988,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "balt"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "openlists",
+   "reglib",
+   "indexes"
+  ],
+  "what": {
+   "ru": "Краткая строка: год, место рождения, статья, дата.",
+   "en": "A short line: year, birthplace, article, date."
+  },
+  "tip": {
+   "ru": "Начните здесь: строка даёт номер дела и архив.",
+   "en": "Start here: the line gives the file number and archive."
+  },
+  "sample": {
+   "file": "victims_db.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Wall_of_sorrow_at_the_first_exhibition_of_the_victims_of_Stalinism_in_Moscow.jpg",
+   "license": "CC BY-SA 4.0",
+   "by": "Dmitry Borko",
+   "src": "wk7"
+  }
+ },
+ {
+  "id": "rehab",
+  "group": "repression",
+  "name": {
+   "ru": "Справка и дело о реабилитации",
+   "en": "Rehabilitation certificate and file"
+  },
+  "from": 1954,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "kin",
+  "photo": false,
+  "places": [
+   "mvd",
+   "prosec",
+   "court",
+   "home",
+   "gosuslugi"
+  ],
+  "what": {
+   "ru": "Кто и когда просил, состав семьи, итог.",
+   "en": "Who asked and when, family, result."
+  },
+  "tip": {
+   "ru": "Детей репрессированных тоже реабилитируют: дело могло быть в 1990-х.",
+   "en": "Children of victims are rehabilitated too: look in the 1990s."
+  }
+ },
+ {
+  "id": "kzcard",
+  "group": "nazi",
+  "name": {
+   "ru": "Карточка узника концлагеря",
+   "en": "Concentration camp prisoner card"
+  },
+  "from": 1933,
+  "to": 1945,
+  "countries": [
+   "de",
+   "pl",
+   "fr",
+   "balt"
+  ],
+  "access": "free",
+  "photo": true,
+  "places": [
+   "arolsen",
+   "usholo",
+   "pl_arch"
+  ],
+  "what": {
+   "ru": "Номер, фото, семья, перевозки, вещи.",
+   "en": "Number, photo, family, transports, belongings."
+  },
+  "tip": {
+   "ru": "Арользен открыл десятки миллионов страниц без входа.",
+   "en": "Arolsen opened tens of millions of pages without sign-in."
+  },
+  "sample": {
+   "file": "kzcard.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Kennzeichen_f%C3%BCr_Schutzh%C3%A4ftlinge_in_den_Konzentrationslagern.jpg",
+   "license": "Public domain",
+   "by": "Unknown author",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "ghetto",
+  "group": "nazi",
+  "name": {
+   "ru": "Список гетто",
+   "en": "Ghetto list"
+  },
+  "from": 1939,
+  "to": 1945,
+  "countries": [
+   "pl",
+   "by",
+   "ua",
+   "balt"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "usholo",
+   "natl",
+   "indexes",
+   "pl_arch"
+  ],
+  "what": {
+   "ru": "Семьи по домам, возраст, труд.",
+   "en": "Families by house, age, labour."
+  },
+  "tip": {
+   "ru": "Базы Яд Вашем, USHMM и JewishGen дополняют друг друга.",
+   "en": "Yad Vashem, USHMM and JewishGen complement each other."
+  },
+  "sample": {
+   "file": "ghetto.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Cz%C5%82onkowie_Judenratu_w_Szyd%C5%82owcu.jpg",
+   "license": "Public domain",
+   "by": "N",
+   "src": "wk3"
+  }
+ },
+ {
+  "id": "testimony",
+  "group": "nazi",
+  "name": {
+   "ru": "Лист свидетельских показаний",
+   "en": "Page of Testimony"
+  },
+  "from": 1955,
+  "to": 2026,
+  "countries": [
+   "il",
+   "ua",
+   "by",
+   "pl",
+   "ru"
+  ],
+  "access": "free",
+  "photo": true,
+  "places": [
+   "usholo"
+  ],
+  "what": {
+   "ru": "Погибший, родители, супруг, дети и кто заполнил лист.",
+   "en": "The victim, parents, spouse, children and who filled it in."
+  },
+  "tip": {
+   "ru": "Адрес заполнившего ведёт к живой ветви семьи.",
+   "en": "The author's address leads to a living branch."
+  },
+  "sample": {
+   "file": "testimony.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Yad_Vashem_Hall_of_Names_by_David_Shankbone.jpg",
+   "license": "CC BY-SA 3.0",
+   "by": "David Shankbone",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "restitution",
+  "group": "nazi",
+  "name": {
+   "ru": "Дело о возмещении (Wiedergutmachung)",
+   "en": "Compensation file (Wiedergutmachung)"
+  },
+  "from": 1945,
+  "to": 2026,
+  "countries": [
+   "de",
+   "il",
+   "us",
+   "fr"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "de_local",
+   "bundesarch",
+   "arolsen"
+  ],
+  "what": {
+   "ru": "Подробная биография, семья, имущество, болезни.",
+   "en": "Detailed life story, family, property, health."
+  },
+  "tip": {
+   "ru": "Земельные архивы Германии открывают базы по именам.",
+   "en": "German state archives are opening name databases."
+  }
+ },
+ {
+  "id": "stasi",
+  "group": "watch",
+  "name": {
+   "ru": "Дело спецслужбы (Штази, SB, КГБ)",
+   "en": "Secret police file (Stasi, SB, KGB)"
+  },
+  "from": 1945,
+  "to": 1991,
+  "countries": [
+   "de",
+   "pl",
+   "ua",
+   "balt"
+  ],
+  "access": "kin",
+  "photo": true,
+  "places": [
+   "bundesarch",
+   "pl_arch",
+   "sbu",
+   "fsb"
+  ],
+  "what": {
+   "ru": "Наблюдение, донесения, фото, письма.",
+   "en": "Surveillance, reports, photos, letters."
+  },
+  "tip": {
+   "ru": "Немецкие и польские дела выдают родне умершего.",
+   "en": "German and Polish files go to kin of the deceased."
+  },
+  "sample": {
+   "file": "stasi.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Berlin_Stasi_Normannenstrasse_2005.jpg",
+   "license": "CC BY 3.0",
+   "by": "Photo: Andreas Praefcke",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "check",
+  "group": "watch",
+  "name": {
+   "ru": "Проверка, чистка и спецпроверка",
+   "en": "Purge and security check"
+  },
+  "from": 1921,
+  "to": 1953,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "partyarch",
+   "region",
+   "personnel"
+  ],
+  "what": {
+   "ru": "Социальное происхождение, родня, служба у белых, плен.",
+   "en": "Social origin, kin, White service, captivity."
+  },
+  "tip": {
+   "ru": "Человека проверяли по прежним адресам, в деле есть ответы из родных мест.",
+   "en": "Former addresses were checked, so the file holds replies from home."
+  }
+ },
+ {
+  "id": "ahnenpass",
+  "group": "nazi",
+  "name": {
+   "ru": "Доказательство происхождения (Ahnenpass)",
+   "en": "Proof of descent (Ahnenpass)"
+  },
+  "from": 1933,
+  "to": 1945,
+  "countries": [
+   "de",
+   "pl"
+  ],
+  "access": "home",
+  "photo": false,
+  "places": [
+   "home",
+   "de_local",
+   "relatives"
+  ],
+  "what": {
+   "ru": "Три-четыре поколения с выписками из метрик.",
+   "en": "Three or four generations with register extracts."
+  },
+  "tip": {
+   "ru": "Страшный повод, но точные ссылки на метрики. Хранят семьи.",
+   "en": "A terrible purpose, but exact register references. Kept by families."
+  },
+  "sample": {
+   "file": "ahnenpass.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Ariernachweis_13.jpg",
+   "license": "CC BY 2.5",
+   "by": "No machine-readable author provided. Peng assumed (based on copyright",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "yizkor",
+  "group": "nazi",
+  "name": {
+   "ru": "Книга памяти местечка (Изкор)",
+   "en": "Yizkor memorial book"
+  },
+  "from": 1943,
+  "to": 1995,
+  "countries": [
+   "il",
+   "pl",
+   "ua",
+   "by",
+   "balt"
+  ],
+  "access": "free",
+  "photo": true,
+  "places": [
+   "usholo",
+   "natlib",
+   "indexes"
+  ],
+  "what": {
+   "ru": "История местечка, семьи, снимки, списки погибших.",
+   "en": "Story of the town, families, photos, lists of the dead."
+  },
+  "tip": {
+   "ru": "Нью-Йоркская библиотека выложила сотни книг, JewishGen переводит.",
+   "en": "The New York Public Library put hundreds online, JewishGen translates."
+  },
+  "sample": {
+   "file": "yizkor.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Pinkas_Kehilat_Frankfurt_de-Oder_P1100275.JPG",
+   "license": "CC BY-SA 3.0",
+   "by": "Deror_avi",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "school_reg",
+  "group": "study",
+  "name": {
+   "ru": "Алфавитная книга, классный журнал, ведомость",
+   "en": "School register and marks"
+  },
+  "from": 1786,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "school",
+   "municipal",
+   "region"
+  ],
+  "what": {
+   "ru": "Дата рождения, родители, адрес, оценки.",
+   "en": "Birth date, parents, address, marks."
+  },
+  "tip": {
+   "ru": "Алфавитную книгу школа хранит полвека и дольше.",
+   "en": "A school keeps the alphabetical register for half a century or more."
+  },
+  "sample": {
+   "file": "school_reg.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Swiadectwo_maturalne.png",
+   "license": "Public domain",
+   "by": "Okręgowa Komisja Egzaminacyjna w Jaworznie",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "student",
+  "group": "study",
+  "name": {
+   "ru": "Личное дело студента",
+   "en": "Student file"
+  },
+  "from": 1755,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de"
+  ],
+  "access": "ask",
+  "photo": true,
+  "places": [
+   "univ",
+   "region",
+   "natl"
+  ],
+  "what": {
+   "ru": "Аттестат, автобиография, фото, метрика.",
+   "en": "Certificate, life story, photo, birth extract."
+  },
+  "tip": {
+   "ru": "В дореволюционном деле часто подшита метрика.",
+   "en": "A pre-1917 file often holds a birth extract."
+  },
+  "sample": {
+   "file": "student.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%A1%D1%82%D1%83%D0%B4%D0%B5%D0%BD%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%B1%D0%B8%D0%BB%D0%B5%D1%82_%D0%9C%D0%BE%D0%B8%D1%81%D0%B5%D1%8F_%D0%A8%D0%B5%D0%B9%D0%BD%D1%84%D0%B8%D0%BD%D0%BA%D0%B5%D0%BB%D1%8F.png",
+   "license": "Public domain",
+   "by": "Сергей Тропанец",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "orphan",
+  "group": "study",
+  "name": {
+   "ru": "Дело детского дома и опеки",
+   "en": "Orphanage and guardianship file"
+  },
+  "from": 1764,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "kin",
+  "photo": true,
+  "places": [
+   "region",
+   "municipal",
+   "natl",
+   "school"
+  ],
+  "what": {
+   "ru": "Откуда поступил, родители, новое имя, куда выбыл.",
+   "en": "Where from, parents, new name, where sent."
+  },
+  "tip": {
+   "ru": "Если имя сменили в детдоме, это единственный мост к прежней фамилии.",
+   "en": "If the name was changed there, this is the only bridge to the old surname."
+  }
+ },
+ {
+  "id": "album",
+  "group": "study",
+  "name": {
+   "ru": "Выпускной альбом и классный снимок",
+   "en": "School album and class photo"
+  },
+  "from": 1880,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "us"
+  ],
+  "access": "home",
+  "photo": true,
+  "places": [
+   "school",
+   "museum",
+   "home",
+   "forums"
+  ],
+  "what": {
+   "ru": "Лица с подписями.",
+   "en": "Faces with captions."
+  },
+  "tip": {
+   "ru": "Просите снимок класса, а не человека: школьный музей хранит альбомы.",
+   "en": "Ask for the class, not the person: the school museum keeps albums."
+  },
+  "sample": {
+   "file": "album.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Sprava_77_78.jpg",
+   "license": "Public domain",
+   "by": "WikiVisitor",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "formular",
+  "group": "work",
+  "name": {
+   "ru": "Формулярный список чиновника",
+   "en": "Civil servant's record"
+  },
+  "from": 1764,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "by"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "region",
+   "federal_old",
+   "natl"
+  ],
+  "what": {
+   "ru": "Служба, жена, дети, имение, вера.",
+   "en": "Service, wife, children, estate, faith."
+  },
+  "tip": {
+   "ru": "Есть и на учителей, врачей и телеграфистов.",
+   "en": "Exists for teachers, doctors and telegraph staff too."
+  },
+  "sample": {
+   "file": "formular.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Tabel_o_rangah.jpg",
+   "license": "Public domain",
+   "by": "Peter I of Russia",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "trudbook",
+  "group": "work",
+  "name": {
+   "ru": "Трудовая книжка и сведения о стаже",
+   "en": "Labour book and work history"
+  },
+  "from": 1919,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "portal",
+  "photo": false,
+  "places": [
+   "home",
+   "sfr",
+   "gosuslugi",
+   "personnel"
+  ],
+  "what": {
+   "ru": "Все места работы, даты, приказы.",
+   "en": "Every workplace, dates, orders."
+  },
+  "tip": {
+   "ru": "С 2020 года ведётся в цифре, выписка на Госуслугах. Старую искали в архиве завода.",
+   "en": "Digital since 2020, extract on Gosuslugi. The old one may be in the plant archive."
+  },
+  "sample": {
+   "file": "trudbook.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:1921-Trud.jpg",
+   "license": "Public domain",
+   "by": "РСФСР Гражданский отдел.",
+   "src": "wk3"
+  }
+ },
+ {
+  "id": "t2",
+  "group": "work",
+  "name": {
+   "ru": "Личная карточка Т-2 и приказы",
+   "en": "Staff card T-2 and orders"
+  },
+  "from": 1918,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "kin",
+  "photo": true,
+  "places": [
+   "factory",
+   "personnel",
+   "municipal"
+  ],
+  "what": {
+   "ru": "Семья, адрес, образование, приём и увольнение, иногда фото.",
+   "en": "Family, address, schooling, hiring and leaving, sometimes a photo."
+  },
+  "tip": {
+   "ru": "Хранят 50-75 лет. После ликвидации завода уходит в архив по личному составу.",
+   "en": "Kept 50-75 years. When a plant closes it goes to the personnel archive."
+  },
+  "sample": {
+   "file": "t2.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Dobr_ud.jpg",
+   "license": "Public domain",
+   "by": "Pessimist2006",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "lichny_listok",
+  "group": "work",
+  "name": {
+   "ru": "Личное дело, листок учёта кадров, автобиография",
+   "en": "Personnel file with life story"
+  },
+  "from": 1920,
+  "to": 1991,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "kin",
+  "photo": true,
+  "places": [
+   "factory",
+   "personnel",
+   "region",
+   "partyarch"
+  ],
+  "what": {
+   "ru": "Рассказ о себе своей рукой: родители, переезды, плен, родня за границей.",
+   "en": "A handwritten life story: parents, moves, captivity, kin abroad."
+  },
+  "tip": {
+   "ru": "Сравните автобиографии разных лет: расхождения важнее совпадений.",
+   "en": "Compare life stories of different years: differences matter more."
+  },
+  "sample": {
+   "file": "lichny_listok.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Gorelov_autobiography.jpg",
+   "license": "CC BY-SA 3.0",
+   "by": "Gorelov",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "honor",
+  "group": "work",
+  "name": {
+   "ru": "Доска почёта, грамота, Книга славы",
+   "en": "Honour board, diploma, Book of Glory"
+  },
+  "from": 1930,
+  "to": 1991,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "free",
+  "photo": true,
+  "places": [
+   "press_online",
+   "museum",
+   "factory",
+   "reglib"
+  ],
+  "what": {
+   "ru": "Портрет, цех, достижение.",
+   "en": "Portrait, workshop, achievement."
+  },
+  "tip": {
+   "ru": "Ищите заводскую многотиражку и музей завода.",
+   "en": "Look for the plant's newspaper and museum."
+  },
+  "sample": {
+   "file": "honor.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Certificates_of_Honour_of_the_Soviet_Union_06.jpg",
+   "license": "Public domain",
+   "by": "Scanning Dmitry Makeev, scan date - 2020 year.",
+   "src": "wk6"
+  }
+ },
+ {
+  "id": "kolkhoz",
+  "group": "work",
+  "name": {
+   "ru": "Книга трудодней и протоколы колхоза",
+   "en": "Collective farm workday book and minutes"
+  },
+  "from": 1930,
+  "to": 1991,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "municipal",
+   "village",
+   "personnel"
+  ],
+  "what": {
+   "ru": "Кто работал, сколько, вступление в колхоз.",
+   "en": "Who worked, how much, joining the farm."
+  },
+  "tip": {
+   "ru": "Заявление о вступлении называет семью и имущество.",
+   "en": "The joining application names family and property."
+  },
+  "sample": {
+   "file": "kolkhoz.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:2023-02-02._%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D0%B4%D0%B0%D1%80%D1%81%D0%BA%D0%B8%D0%B9_%D0%B3%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9_%D0%B8%D1%81%D1%82%D0%BE%D1%80%D0%B8%D0%BA%D0%BE-%D0%B0%D1%80%D1%85%D0%B5%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%BC%D1%83%D0%B7%D0%B5%D0%B9_DSC_0537_(cropped).jpg",
+   "license": "CC BY-SA 4.0",
+   "by": "Andrey Butko",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "party",
+  "group": "unions",
+  "name": {
+   "ru": "Партийная и комсомольская учётная карточка",
+   "en": "Party and Komsomol record card"
+  },
+  "from": 1917,
+  "to": 1991,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "kin",
+  "photo": true,
+  "places": [
+   "partyarch",
+   "natl",
+   "home"
+  ],
+  "what": {
+   "ru": "Биография, работа, фото, взыскания.",
+   "en": "Life story, jobs, photo, penalties."
+  },
+  "tip": {
+   "ru": "Партархив области. Карточка есть и у исключённых.",
+   "en": "The regional party archive. Expelled members have a card too."
+  },
+  "sample": {
+   "file": "party.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%BE%D0%BC%D1%81%D0%BE%D0%BC%D0%BE%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%B9_%D0%B1%D0%B8%D0%BB%D0%B5%D1%82.jpg",
+   "license": "Public domain",
+   "by": "Excepted license for the State symbols of Russia and the Soviet Union",
+   "src": "wk5"
+  }
+ },
+ {
+  "id": "union",
+  "group": "unions",
+  "name": {
+   "ru": "Профсоюз, артель, общество инвалидов",
+   "en": "Trade union, artel and veterans' society"
+  },
+  "from": 1905,
+  "to": 1991,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "federal_su",
+   "home",
+   "factory"
+  ],
+  "what": {
+   "ru": "Списки членов, стаж, помощь семье.",
+   "en": "Members, seniority, help to the family."
+  },
+  "tip": {
+   "ru": "Ссудная касса и артель сохраняли поимённые книги.",
+   "en": "Loan funds and artels kept books by name."
+  },
+  "sample": {
+   "file": "union.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%9F%D1%80%D0%BE%D1%84%D1%81%D0%BE%D1%8E%D0%B7%D0%BD%D1%8B%D0%B9_%D0%B1%D0%B8%D0%BB%D0%B5%D1%82_%D0%92%D0%A6%D0%A1%D0%9F%D0%A1_%D0%A1%D0%A1%D0%A1%D0%A0.jpeg",
+   "license": "Public domain",
+   "by": "Artur Pirojkov",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "land_old",
+  "group": "land",
+  "name": {
+   "ru": "Купчая, вотчинное и крепостное дело",
+   "en": "Deed and estate records"
+  },
+  "from": 1500,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "by"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "federal_old",
+   "region",
+   "natl"
+  ],
+  "what": {
+   "ru": "Кто кому продал землю и крестьян, родство наследников.",
+   "en": "Who sold land and peasants to whom, kinship of heirs."
+  },
+  "tip": {
+   "ru": "Фонды помещиков содержат списки крестьян по дворам.",
+   "en": "Landlords' fonds hold household lists of peasants."
+  },
+  "sample": {
+   "file": "land_old.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Stoglav_(title).jpg",
+   "license": "Public domain",
+   "by": "anonimus",
+   "src": "wk2"
+  }
+ },
+ {
+  "id": "charter",
+  "group": "land",
+  "name": {
+   "ru": "Уставная грамота и выкупное дело",
+   "en": "Emancipation charter and redemption file"
+  },
+  "from": 1861,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "by"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "federal_old",
+   "natl"
+  ],
+  "what": {
+   "ru": "Наделы крестьян деревни после отмены крепостного права, часто поимённо.",
+   "en": "Land shares after serfdom ended, often by name."
+  },
+  "tip": {
+   "ru": "РГИА, фонд Главного выкупного учреждения, и губернский архив.",
+   "en": "RGIA, the Main Redemption Office fonds, and the provincial archive."
+  },
+  "sample": {
+   "file": "charter.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Manifest.jpg",
+   "license": "Public domain",
+   "by": "Ivan Sytin",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "survey",
+  "group": "land",
+  "name": {
+   "ru": "Межевой план и земельная книга",
+   "en": "Land survey plan and register"
+  },
+  "from": 1765,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "by"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "federal_old",
+   "region",
+   "natlib",
+   "maps"
+  ],
+  "what": {
+   "ru": "Границы, дворы, соседи, владельцы.",
+   "en": "Borders, homesteads, neighbours, owners."
+  },
+  "tip": {
+   "ru": "Планы Генерального межевания есть в РГАДА и на картографических сайтах.",
+   "en": "General Survey plans are in RGADA and on map sites."
+  },
+  "sample": {
+   "file": "survey.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%A2%D0%B0%D0%BB%D1%8B_%D0%B8_%D0%BE%D0%B2%D1%80%D0%B0%D0%B3_%D0%9A%D1%80%D1%83%D1%82%D0%BE%D0%B9_(%D1%84%D1%80%D0%B0%D0%B3%D0%BC%D0%B5%D0%BD%D1%82_%D0%BF%D0%BB%D0%B0%D0%BD%D0%B0_%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B3%D0%BE_%D0%9C%D0%B5%D0%B6%D0%B5%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F).jpeg",
+   "license": "Public domain",
+   "by": "Unknown author",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "stolypin",
+  "group": "land",
+  "name": {
+   "ru": "Дело о выделе хутора",
+   "en": "Farmstead separation file"
+  },
+  "from": 1906,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "by"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "natl"
+  ],
+  "what": {
+   "ru": "Приговор схода с подписями, состав двора, план.",
+   "en": "Village decision with signatures, household, plan."
+  },
+  "tip": {
+   "ru": "Землеустроительная комиссия уезда.",
+   "en": "The uezd land commission."
+  },
+  "sample": {
+   "file": "stolypin.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Petro_Levchenko_Hutir.jpg",
+   "license": "Public domain",
+   "by": "Petro Levchenko",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "bti",
+  "group": "land",
+  "name": {
+   "ru": "Дело дома: БТИ, ЕГРН",
+   "en": "House file: BTI and property register"
+  },
+  "from": 1927,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "portal",
+  "photo": false,
+  "places": [
+   "land_office",
+   "municipal",
+   "gosuslugi"
+  ],
+  "what": {
+   "ru": "Владельцы дома, план, доли наследников.",
+   "en": "House owners, plan, heirs' shares."
+  },
+  "tip": {
+   "ru": "С 2023 года имя владельца в России видит только он сам и нотариус.",
+   "en": "Since 2023 only the owner and a notary see the owner's name in Russia."
+  },
+  "sample": {
+   "file": "bti.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Sample_Floorplan.jpg",
+   "license": "Public domain",
+   "by": "Boereck",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "will",
+  "group": "money",
+  "name": {
+   "ru": "Завещание и наследственное дело",
+   "en": "Will and inheritance file"
+  },
+  "from": 1500,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "uk",
+   "us",
+   "fr",
+   "de"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "notary",
+   "uk_arch",
+   "fr_arch",
+   "foreign_reg"
+  ],
+  "what": {
+   "ru": "Наследники с адресами и доказательствами родства.",
+   "en": "Heirs with addresses and proof of kinship."
+  },
+  "tip": {
+   "ru": "Открытое дело найдёте в реестре нотариата, старые дела в архиве.",
+   "en": "The notary register shows if a case exists; old ones are in archives."
+  },
+  "sample": {
+   "file": "will.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Shakespeare-Testament.jpg",
+   "license": "Public domain",
+   "by": "William Shakespeare and unknown scribe",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "tax",
+  "group": "money",
+  "name": {
+   "ru": "Окладная книга и налоговый список",
+   "en": "Tax book and list"
+  },
+  "from": 1550,
+  "to": 1930,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "fr"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "federal_old",
+   "municipal"
+  ],
+  "what": {
+   "ru": "Плательщик по годам: появление и исчезновение двора.",
+   "en": "Taxpayer year by year: a household appears and vanishes."
+  },
+  "tip": {
+   "ru": "Списки сельхозналога 1920-х показывают семью до раскулачивания.",
+   "en": "Farm tax lists of the 1920s show the family before dekulakization."
+  },
+  "sample": {
+   "file": "tax.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:PollTaxRecieptJefferson1917.JPG",
+   "license": "Public domain",
+   "by": "State of Louisiana, Parish of Jefferson",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "pension",
+  "group": "money",
+  "name": {
+   "ru": "Пенсионное дело",
+   "en": "Pension file"
+  },
+  "from": 1827,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "us",
+   "uk"
+  ],
+  "access": "kin",
+  "photo": true,
+  "places": [
+   "sfr",
+   "municipal",
+   "region",
+   "us_arch"
+  ],
+  "what": {
+   "ru": "Стаж, справки, семья, копии документов, иногда фото.",
+   "en": "Work history, certificates, family, copies, sometimes a photo."
+  },
+  "tip": {
+   "ru": "Дело вдовы содержит доказательство брака и детей.",
+   "en": "A widow's file holds proof of marriage and children."
+  }
+ },
+ {
+  "id": "insurance",
+  "group": "money",
+  "name": {
+   "ru": "Страховое дело и банковская книжка",
+   "en": "Insurance and bank file"
+  },
+  "from": 1830,
+  "to": 1991,
+  "countries": [
+   "ru",
+   "ua",
+   "de",
+   "us",
+   "fr"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "municipal",
+   "foreign_reg"
+  ],
+  "what": {
+   "ru": "Дом с описанием, сумма, наследник.",
+   "en": "House description, sum, heir."
+  },
+  "tip": {
+   "ru": "Дома крестьян страховало земство: есть опись каждого двора.",
+   "en": "The zemstvo insured peasant houses: every yard is described."
+  },
+  "sample": {
+   "file": "insurance.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Soviet_Union-Savings-bank_book.jpg",
+   "license": "Public domain",
+   "by": "",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "health",
+  "group": "health",
+  "name": {
+   "ru": "История болезни и книга больницы",
+   "en": "Medical history and hospital book"
+  },
+  "from": 1850,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de"
+  ],
+  "access": "kin",
+  "photo": false,
+  "places": [
+   "hospital_arch",
+   "region"
+  ],
+  "what": {
+   "ru": "Диагноз, возраст, адрес, кто навещал.",
+   "en": "Diagnosis, age, address, visitors."
+  },
+  "tip": {
+   "ru": "Врачебная тайна живёт и после смерти. Родне выдают, если пациент не запрещал.",
+   "en": "Medical secrecy outlives the patient. Kin get it unless the patient forbade."
+  },
+  "sample": {
+   "file": "health.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Illness_history.jpg",
+   "license": "CC BY-SA 2.0",
+   "by": "Martin aka Maha from Berlin, Germany",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "birth_house",
+  "group": "health",
+  "name": {
+   "ru": "Книга роддома и обменная карта",
+   "en": "Maternity book and card"
+  },
+  "from": 1764,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "kin",
+  "photo": false,
+  "places": [
+   "hospital_arch",
+   "region",
+   "home"
+  ],
+  "what": {
+   "ru": "Мать, адрес, час рождения, вес.",
+   "en": "Mother, address, hour of birth, weight."
+  },
+  "tip": {
+   "ru": "Помогает, когда отец не записан.",
+   "en": "Helps when the father is not recorded."
+  },
+  "sample": {
+   "file": "birth_house.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:General_Lying-in_Hospital_ES.jpg",
+   "license": "CC BY-SA 2.0",
+   "by": "Elliott Simpson",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "crew",
+  "group": "work",
+  "name": {
+   "ru": "Судовая роль и книжка моряка",
+   "en": "Crew list and seaman's book"
+  },
+  "from": 1747,
+  "to": 1991,
+  "countries": [
+   "ru",
+   "uk",
+   "us",
+   "de",
+   "balt"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "region",
+   "uk_arch",
+   "us_arch",
+   "federal_army"
+  ],
+  "what": {
+   "ru": "Экипаж, возраст, родина, рейсы.",
+   "en": "Crew, age, home, voyages."
+  },
+  "tip": {
+   "ru": "Ищите по кораблю и порту приписки.",
+   "en": "Search by ship and home port."
+  },
+  "sample": {
+   "file": "crew.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:2010_10_31_Seefahrtbuch_DSCI1149.JPG",
+   "license": "CC BY 3.0",
+   "by": "Dr. Karl-Heinz Hochhaus",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "inventory",
+  "group": "land",
+  "name": {
+   "ru": "Инвентарь имения",
+   "en": "Estate inventory"
+  },
+  "from": 1500,
+  "to": 1860,
+  "countries": [
+   "ua",
+   "by",
+   "pl",
+   "balt"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "natl",
+   "pl_arch",
+   "natlib"
+  ],
+  "what": {
+   "ru": "Крестьяне по дворам, земля, скот, повинности.",
+   "en": "Peasants by household, land, cattle, duties."
+  },
+  "tip": {
+   "ru": "Главный источник по крепостным на западе империи до ревизий.",
+   "en": "The main source on serfs in the west before the revisions."
+  }
+ },
+ {
+  "id": "poor",
+  "group": "health",
+  "name": {
+   "ru": "Помощь бедным, работный дом, богадельня",
+   "en": "Poor relief, workhouse, almshouse"
+  },
+  "from": 1600,
+  "to": 1948,
+  "countries": [
+   "uk",
+   "us",
+   "de",
+   "fr",
+   "ru"
+  ],
+  "access": "ask",
+  "photo": false,
+  "places": [
+   "uk_arch",
+   "region",
+   "de_local",
+   "municipal"
+  ],
+  "what": {
+   "ru": "Семья, возраст, причина нужды, откуда родом.",
+   "en": "Family, age, cause of need, place of origin."
+  },
+  "tip": {
+   "ru": "Единственный след тех, у кого не было ни земли, ни дома.",
+   "en": "The only trace of those who had neither land nor house."
+  },
+  "sample": {
+   "file": "poor.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Exeter_Work_House_1744.jpg",
+   "license": "Public domain",
+   "by": "R White from Rocque's 1744 Map of Exeter",
+   "src": "wk7"
+  }
+ },
+ {
+  "id": "photo_home",
+  "group": "home",
+  "name": {
+   "ru": "Семейная фотография",
+   "en": "Family photograph"
+  },
+  "from": 1860,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "pl",
+   "us",
+   "uk",
+   "fr",
+   "il"
+  ],
+  "access": "home",
+  "photo": true,
+  "places": [
+   "home",
+   "relatives"
+  ],
+  "what": {
+   "ru": "Лица, форма, ателье на обороте, подпись.",
+   "en": "Faces, uniform, studio on the back, caption."
+  },
+  "tip": {
+   "ru": "Снимите и оборот. Адрес ателье даёт город и годы.",
+   "en": "Photograph the back too. The studio address gives town and years."
+  },
+  "sample": {
+   "file": "photo_home.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Fotoalbum.jpg",
+   "license": "CC BY-SA 2.5",
+   "by": "Metoc",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "letters",
+  "group": "home",
+  "name": {
+   "ru": "Письмо и открытка",
+   "en": "Letter and postcard"
+  },
+  "from": 1700,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "pl",
+   "us",
+   "uk",
+   "fr",
+   "il"
+  ],
+  "access": "home",
+  "photo": false,
+  "places": [
+   "home",
+   "relatives",
+   "museum"
+  ],
+  "what": {
+   "ru": "Имена, адреса на конверте, новости семьи.",
+   "en": "Names, addresses on the envelope, family news."
+  },
+  "tip": {
+   "ru": "Конверт важнее текста: штемпель даёт место и дату.",
+   "en": "The envelope matters more than the text: the postmark gives place and date."
+  },
+  "sample": {
+   "file": "letters.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Einbrief.jpg",
+   "license": "CC BY-SA 2.5",
+   "by": "Anneke Wolf",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "diary",
+  "group": "home",
+  "name": {
+   "ru": "Дневник, автобиография, воспоминания",
+   "en": "Diary, life story, memoir"
+  },
+  "from": 1700,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "pl",
+   "us",
+   "uk",
+   "fr",
+   "il"
+  ],
+  "access": "home",
+  "photo": false,
+  "places": [
+   "home",
+   "museum",
+   "natlib"
+  ],
+  "what": {
+   "ru": "Маршрут жизни словами самого человека.",
+   "en": "The route of a life in the person's own words."
+  },
+  "tip": {
+   "ru": "Каждое место из рассказа превращайте в отдельный запрос в архив.",
+   "en": "Turn every place in the story into a separate archive request."
+  },
+  "sample": {
+   "file": "diary.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D0%BB%D0%B5%D0%B2%D0%BE%D0%B9_%D0%B4%D0%BD%D0%B5%D0%B2%D0%BD%D0%B8%D0%BA_%D0%B0%D1%80%D1%85%D0%B5%D0%BE%D0%B7%D0%BE%D0%BE%D0%BB%D0%BE%D0%B3%D0%B0_%D0%95.%D0%AE.%D0%AF%D0%BD%D0%B8%D1%88._%D0%97%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B0_-_%D0%BF%D0%B5%D1%80%D0%B2%D0%BE_%D0%B2%D0%BE%D1%80%D0%BE%D0%BD%D0%B0,_%D0%BD%D0%B0_%D1%80%D0%B8%D1%81%D1%83%D0%BD%D0%BA%D0%B5_-_%D1%87%D0%B5%D0%BB%D1%8E%D1%81%D1%82%D1%8C_%D1%80%D1%8B%D1%81%D0%B8.jpg",
+   "license": "CC BY-SA 4.0",
+   "by": "Yanish E",
+   "src": "wk6"
+  }
+ },
+ {
+  "id": "bible",
+  "group": "home",
+  "name": {
+   "ru": "Семейная Библия, молитвенник, запись на иконе",
+   "en": "Family Bible, prayer book, note on an icon"
+  },
+  "from": 1550,
+  "to": 1950,
+  "countries": [
+   "us",
+   "uk",
+   "de",
+   "ru",
+   "ua"
+  ],
+  "access": "home",
+  "photo": false,
+  "places": [
+   "home",
+   "museum",
+   "relatives"
+  ],
+  "what": {
+   "ru": "Рождения и смерти рукой родителей.",
+   "en": "Births and deaths in the parents' hand."
+  },
+  "tip": {
+   "ru": "Спросите дальних родственников: книга уходила к старшей дочери.",
+   "en": "Ask distant relatives: the book often went to the eldest daughter."
+  },
+  "sample": {
+   "file": "bible.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Geneva_Bible.jpg",
+   "license": "Public domain",
+   "by": "",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "objects",
+  "group": "home",
+  "name": {
+   "ru": "Награды, вещи, удостоверения",
+   "en": "Medals, objects, ID cards"
+  },
+  "from": 1700,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "pl",
+   "us",
+   "uk",
+   "fr",
+   "il"
+  ],
+  "access": "home",
+  "photo": false,
+  "places": [
+   "home",
+   "relatives",
+   "museum"
+  ],
+  "what": {
+   "ru": "Номер награды ведёт к документу.",
+   "en": "A medal's number leads to a document."
+  },
+  "tip": {
+   "ru": "По номеру ордена архив даёт учётную карточку.",
+   "en": "By the order number the archive gives the record card."
+  },
+  "sample": {
+   "file": "objects.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Orden-otechestvennoy-voyny_A0078505.jpg",
+   "license": "Public domain",
+   "by": "User:Boothferry",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "interview",
+  "group": "home",
+  "name": {
+   "ru": "Рассказ родных и аудиозапись",
+   "en": "Family story and recording"
+  },
+  "from": 1900,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "pl",
+   "us",
+   "uk",
+   "fr",
+   "il"
+  ],
+  "access": "home",
+  "photo": false,
+  "places": [
+   "relatives",
+   "home",
+   "museum"
+  ],
+  "what": {
+   "ru": "Имена, прозвища, ссоры, переезды. Нет больше нигде.",
+   "en": "Names, nicknames, quarrels, moves. Found nowhere else."
+  },
+  "tip": {
+   "ru": "Начните отсюда и сегодня. Архив подождёт, люди нет.",
+   "en": "Start here, today. The archive can wait, people cannot."
+  },
+  "sample": {
+   "file": "interview.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Reel-to-ReelTapeBigHub.agr.jpg",
+   "license": "CC BY-SA 2.5",
+   "by": "Arnold Reinhold",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "shezhire",
+  "group": "trees",
+  "name": {
+   "ru": "Шежіре",
+   "en": "Shezhire, the Kazakh clan tree"
+  },
+  "from": 1500,
+  "to": 2026,
+  "countries": [
+   "kz",
+   "uz",
+   "ru"
+  ],
+  "access": "home",
+  "photo": false,
+  "places": [
+   "relatives",
+   "natlib",
+   "museum",
+   "natl"
+  ],
+  "what": {
+   "ru": "Мужские предки до седьмого колена и дальше, род и жуз.",
+   "en": "Male ancestors to the seventh generation and beyond, clan and zhuz."
+  },
+  "tip": {
+   "ru": "Напечатанных шежіре сотни. Ищите по роду, потом по аулу.",
+   "en": "Hundreds are printed. Search by clan, then by aul."
+  },
+  "sample": {
+   "file": "shezhire.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Shezhere_jurmati.JPG",
+   "license": "Public domain",
+   "by": "Кузеев Р.Г.",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "rospis",
+  "group": "trees",
+  "name": {
+   "ru": "Родословная роспись и гербовник",
+   "en": "Pedigree and book of arms"
+  },
+  "from": 1550,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "pl",
+   "de",
+   "uk",
+   "fr"
+  ],
+  "access": "free",
+  "photo": true,
+  "places": [
+   "natlib",
+   "federal_old",
+   "region",
+   "home"
+  ],
+  "what": {
+   "ru": "Готовая схема рода, часто с ошибками.",
+   "en": "A ready scheme of a family, often with errors."
+  },
+  "tip": {
+   "ru": "Проверяйте каждое звено: росписи приукрашивали.",
+   "en": "Check every link: pedigrees were embellished."
+  },
+  "sample": {
+   "file": "rospis.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Waldburg_Ahnentafel.jpg",
+   "license": "Public domain",
+   "by": "AnonymousUnknown author",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "online_tree",
+  "group": "trees",
+  "name": {
+   "ru": "Онлайн-дерево",
+   "en": "Online tree"
+  },
+  "from": 1996,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "pl",
+   "us",
+   "uk",
+   "fr",
+   "il",
+   "balt"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "trees",
+   "fs",
+   "forums"
+  ],
+  "what": {
+   "ru": "Чужая сборка, живой автор, фото.",
+   "en": "Someone's compilation, a living author, photos."
+  },
+  "tip": {
+   "ru": "Это подсказка, не доказательство. Пишите автору.",
+   "en": "It is a hint, not proof. Write to the author."
+  },
+  "sample": {
+   "file": "online_tree.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Fan-chart-example-gramps5.0.1win10.png",
+   "license": "CC BY-SA 4.0",
+   "by": "Beadtreks",
+   "src": "wk4"
+  }
+ },
+ {
+  "id": "newspaper",
+  "group": "press",
+  "name": {
+   "ru": "Газета: заметка и портрет",
+   "en": "Newspaper story and portrait"
+  },
+  "from": 1702,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "pl",
+   "us",
+   "uk"
+  ],
+  "access": "free",
+  "photo": true,
+  "places": [
+   "natlib",
+   "reglib",
+   "press_online"
+  ],
+  "what": {
+   "ru": "Передовики, суды, юбилеи, снимки с подписью.",
+   "en": "Best workers, trials, anniversaries, captioned photos."
+  },
+  "tip": {
+   "ru": "Районная газета знает о человеке больше областной. Подшивка в областной библиотеке.",
+   "en": "A district paper knows more about a person than a regional one. Files are in the regional library."
+  },
+  "sample": {
+   "file": "newspaper.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Prawda.16.3.1917.png",
+   "license": "CC BY-SA 2.5",
+   "by": "",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "vedomosti",
+  "group": "press",
+  "name": {
+   "ru": "Губернские и епархиальные ведомости",
+   "en": "Provincial and diocesan gazette"
+  },
+  "from": 1838,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "natlib",
+   "reglib",
+   "yandex"
+  ],
+  "what": {
+   "ru": "Назначения, розыск, торги, списки присяжных и избирателей.",
+   "en": "Appointments, wanted notices, auctions, juror and voter lists."
+  },
+  "tip": {
+   "ru": "Хорошо распознаны: поиск по фамилии и волости.",
+   "en": "Well digitized: search by surname and volost."
+  }
+ },
+ {
+  "id": "kalendar",
+  "group": "press",
+  "name": {
+   "ru": "Памятная книжка и адрес-календарь",
+   "en": "Provincial yearbook"
+  },
+  "from": 1840,
+  "to": 1917,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "natlib",
+   "reglib"
+  ],
+  "what": {
+   "ru": "Чиновники, учителя, священники по годам.",
+   "en": "Officials, teachers and priests by year."
+  },
+  "tip": {
+   "ru": "Показывает год перевода человека в другой город.",
+   "en": "Shows the year a person moved to another town."
+  }
+ },
+ {
+  "id": "wanted",
+  "group": "press",
+  "name": {
+   "ru": "Объявление о розыске родных",
+   "en": "Notice seeking relatives"
+  },
+  "from": 1917,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "il",
+   "us"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "press_online",
+   "natlib",
+   "forums"
+  ],
+  "what": {
+   "ru": "Кто кого ищет, где расстались, прежние имена.",
+   "en": "Who seeks whom, where they parted, former names."
+  },
+  "tip": {
+   "ru": "Газеты 1918-1925 и 1945-1950 годов, передача «Жди меня».",
+   "en": "Papers of 1918-1925 and 1945-1950, the TV show \"Zhdi menya\"."
+  },
+  "sample": {
+   "file": "wanted.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:BRK.SD.JPG",
+   "license": "Public domain",
+   "by": "User:Mattes",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "localbook",
+  "group": "press",
+  "name": {
+   "ru": "Книга о селе и рукопись краеведа",
+   "en": "Village book and local historian's manuscript"
+  },
+  "from": 1850,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "pl"
+  ],
+  "access": "free",
+  "photo": true,
+  "places": [
+   "reglib",
+   "museum",
+   "natlib",
+   "forums"
+  ],
+  "what": {
+   "ru": "Старожилы, прозвища, снимки, списки семей.",
+   "en": "Old residents, nicknames, photos, lists of families."
+  },
+  "tip": {
+   "ru": "Автор часто жив и держит то, что не вошло в книгу.",
+   "en": "The author is often alive and keeps what did not fit in."
+  },
+  "sample": {
+   "file": "localbook.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Local_history_in_Saint_Petersburg_01.jpg",
+   "license": "CC0",
+   "by": "Nikolay Omonov",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "photo_arch",
+  "group": "images",
+  "name": {
+   "ru": "Фотоархив и кинохроника",
+   "en": "Photo archive and newsreel"
+  },
+  "from": 1860,
+  "to": 1991,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "uz",
+   "de",
+   "pl"
+  ],
+  "access": "ask",
+  "photo": true,
+  "places": [
+   "photoarch",
+   "museum",
+   "natl"
+  ],
+  "what": {
+   "ru": "Завод, бригада, улица, иногда имена в описании.",
+   "en": "Plant, team, street, sometimes names in the caption."
+  },
+  "tip": {
+   "ru": "Описание ищется по предприятию и году. Имена редки.",
+   "en": "Search by enterprise and year. Names are rare."
+  },
+  "sample": {
+   "file": "photo_arch.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Staatsarchiv_Erdberg_Sep_2006_002.jpg",
+   "license": "CC BY 2.5",
+   "by": "Gryffindor",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "atelier",
+  "group": "images",
+  "name": {
+   "ru": "Снимок ателье и стеклянный негатив",
+   "en": "Studio portrait and glass negative"
+  },
+  "from": 1860,
+  "to": 1950,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "de",
+   "pl"
+  ],
+  "access": "ask",
+  "photo": true,
+  "places": [
+   "museum",
+   "home",
+   "photoarch",
+   "region"
+  ],
+  "what": {
+   "ru": "Город, мастер, медали на обороте датируют снимок.",
+   "en": "Town, master, medals on the back date the picture."
+  },
+  "tip": {
+   "ru": "Музеи хранят негативы без имён. Сравнивайте место и год.",
+   "en": "Museums keep negatives without names. Compare place and year."
+  },
+  "sample": {
+   "file": "atelier.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Carte_de_visite.jpg",
+   "license": "Public domain",
+   "by": "Sojourner Truth",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "map",
+  "group": "images",
+  "name": {
+   "ru": "Старая карта и список населённых мест",
+   "en": "Old map and gazetteer"
+  },
+  "from": 1720,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "pl"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "maps",
+   "natlib",
+   "federal_old"
+  ],
+  "what": {
+   "ru": "Исчезнувшая деревня, её приход и волость.",
+   "en": "A vanished village, its parish and volost."
+  },
+  "tip": {
+   "ru": "Сначала карта, потом архив: приход определяет фонд.",
+   "en": "First the map, then the archive: the parish decides the fonds."
+  }
+ },
+ {
+  "id": "postcard",
+  "group": "images",
+  "name": {
+   "ru": "Открытка с видом места",
+   "en": "View postcard"
+  },
+  "from": 1895,
+  "to": 1960,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "de",
+   "pl"
+  ],
+  "access": "free",
+  "photo": true,
+  "places": [
+   "natlib",
+   "museum",
+   "forums"
+  ],
+  "what": {
+   "ru": "Улица, завод, имение в нужные годы.",
+   "en": "Street, plant or estate in the right years."
+  },
+  "tip": {
+   "ru": "Аукционы и сайты коллекционеров, поиск по месту.",
+   "en": "Auctions and collector sites, search by place."
+  },
+  "sample": {
+   "file": "postcard.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:1900sc_Postcard-Alligator_01.jpg",
+   "license": "Public domain",
+   "by": "",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "dna_auto",
+  "group": "dna",
+  "name": {
+   "ru": "Аутосомный тест ДНК",
+   "en": "Autosomal DNA test"
+  },
+  "from": 2007,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "pl",
+   "us",
+   "uk",
+   "fr",
+   "il",
+   "balt"
+  ],
+  "access": "paid",
+  "photo": false,
+  "places": [
+   "dnabase",
+   "relatives"
+  ],
+  "what": {
+   "ru": "Живая родня по всем линиям на 5-7 поколений.",
+   "en": "Living kin on all lines for 5-7 generations."
+  },
+  "tip": {
+   "ru": "Загрузите файл в несколько баз. Совпадение говорит о родстве, но не через кого.",
+   "en": "Upload to several databases. A match means kinship, not through whom."
+  },
+  "sample": {
+   "file": "dna_auto.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:World_map_of_prehistoric_human_migrations.jpg",
+   "license": "CC BY-SA 3.0",
+   "by": "",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "dna_y",
+  "group": "dna",
+  "name": {
+   "ru": "Y-ДНК",
+   "en": "Y-DNA test"
+  },
+  "from": 2000,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "pl",
+   "us",
+   "uk",
+   "fr",
+   "il",
+   "balt"
+  ],
+  "access": "paid",
+  "photo": false,
+  "places": [
+   "dnabase"
+  ],
+  "what": {
+   "ru": "Мужская линия на тысячи лет и однофамильцы.",
+   "en": "The male line for thousands of years, and namesakes."
+  },
+  "tip": {
+   "ru": "Проверяет, родня ли вам однофамилец.",
+   "en": "Tells whether a namesake is your kin."
+  },
+  "sample": {
+   "file": "dna_y.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Y-Haplogroup_R1_distribution.png",
+   "license": "CC BY-SA 3.0",
+   "by": "",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "dna_mt",
+  "group": "dna",
+  "name": {
+   "ru": "Митохондриальная ДНК",
+   "en": "Mitochondrial DNA test"
+  },
+  "from": 2000,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "pl",
+   "us",
+   "uk",
+   "fr",
+   "il",
+   "balt"
+  ],
+  "access": "paid",
+  "photo": false,
+  "places": [
+   "dnabase"
+  ],
+  "what": {
+   "ru": "Женская линия.",
+   "en": "The female line."
+  },
+  "tip": {
+   "ru": "Подходит для одной проверки: общая ли праматерь.",
+   "en": "Good for one check: is there a shared foremother."
+  },
+  "sample": {
+   "file": "dna_mt.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Mitochondrial_eve_tree.gif",
+   "license": "CC BY-SA 3.0",
+   "by": "Wapondaponda",
+   "src": "wk1"
+  }
+ },
+ {
+  "id": "social",
+  "group": "web",
+  "name": {
+   "ru": "Группа села в соцсетях",
+   "en": "Village group on social media"
+  },
+  "from": 2006,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "pl",
+   "us"
+  ],
+  "access": "free",
+  "photo": true,
+  "places": [
+   "forums",
+   "relatives"
+  ],
+  "what": {
+   "ru": "Старые снимки, земляки, комментарии с именами.",
+   "en": "Old photos, locals, comments with names."
+  },
+  "tip": {
+   "ru": "Одноклассники для сёл, ВКонтакте для городов. Читайте комментарии.",
+   "en": "Odnoklassniki for villages, VK for towns. Read the comments."
+  }
+ },
+ {
+  "id": "forum",
+  "group": "web",
+  "name": {
+   "ru": "Форум и чужая расшифровка",
+   "en": "Forum and someone's transcription"
+  },
+  "from": 1998,
+  "to": 2026,
+  "countries": [
+   "ru",
+   "ua",
+   "by",
+   "kz",
+   "de",
+   "pl"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "forums",
+   "indexes"
+  ],
+  "what": {
+   "ru": "Выписки по приходу, указатели фамилий.",
+   "en": "Parish extracts, surname indexes."
+  },
+  "tip": {
+   "ru": "Форум ВГД: возможно, вашу книгу уже прочитали.",
+   "en": "The VGD forum: someone may have read your book already."
+  },
+  "sample": {
+   "file": "forum.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Phpbb_3.0_prosilver.png",
+   "license": "GPL",
+   "by": "Meow",
+   "src": "wk0"
+  }
+ },
+ {
+  "id": "kurliste",
+  "group": "press",
+  "name": {
+   "ru": "Список гостей курорта",
+   "en": "Spa visitor list"
+  },
+  "from": 1750,
+  "to": 1940,
+  "countries": [
+   "de",
+   "pl",
+   "ru",
+   "balt"
+  ],
+  "access": "free",
+  "photo": false,
+  "places": [
+   "natlib",
+   "reglib",
+   "press_online"
+  ],
+  "what": {
+   "ru": "Имя, чин, город, гостиница, дата приезда.",
+   "en": "Name, rank, home town, hotel, arrival date."
+  },
+  "tip": {
+   "ru": "Печатали каждую неделю. Показывает, где семья была в этот месяц.",
+   "en": "Printed weekly. Shows where a family was that month."
+  },
+  "sample": {
+   "file": "kurliste.webp",
+   "page": "https://commons.wikimedia.org/wiki/File:Fremdenliste_zingst.jpg",
+   "license": "Public domain",
+   "by": "",
+   "src": "wk1"
+  }
+ }
+]
