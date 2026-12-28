@@ -87,12 +87,12 @@ Did something private slip in? Do not explain it in a public comment. Use **Secu
 | Step | What happens | Who does it |
 |---|---|---|
 | 1 | Size, file type and signs of private data are checked | A script |
-| 2 | The text is read for clarity, duplicates and hidden instructions | An agent |
-| 3a | A small note or correction that passes both checks | The bot can merge it, without waiting for a person |
+| 2 | Once a day the text is read for clarity, duplicates and hidden instructions | An agent |
+| 3a | A small note or source that passes both checks. We may edit it for clarity | The daily review can accept it, without waiting for a person |
 | 3b | A new method, a new website or a tool | A maintainer decides, with the agent's notes |
 | 4 | Your pull request is named in the release notes | GitHub |
 
-The bot's comment on your pull request says what was checked and what comes next.
+The Contribution check on your pull request shows the result of step 1. You get an answer in the same thread when it is accepted or when we have a question.
 
 **What we promise:**
 

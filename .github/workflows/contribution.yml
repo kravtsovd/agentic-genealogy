@@ -1,86 +1,39 @@
-# Reviews a pull request from a stranger. pull_request_target has the repository's secrets, so these rules hold:
-# 1. Never check out or run the pull request's code. It is read through the API as text.
-# 2. The job that talks to the model cannot write. The job that writes does not talk to the model.
-# 3. Switches are repository variables: AGENT_REVIEW=on, AUTO_MERGE=on. Without them a person decides.
+# First check of a pull request: size, file type, new websites and signs of private data.
+# pull_request gives a stranger's change a read-only token and no secrets, so this job cannot comment, label or merge.
+# The result is a hint, because a pull request can change this file. The daily review repeats the check from master.
 name: Contribution
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
-permissions: {}
+permissions:
+  contents: read
+  pull-requests: read
 
 concurrency:
   group: contribution-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
-  review:
-    if: ${{ !github.event.pull_request.draft && github.event.pull_request.base.ref == github.event.repository.default_branch }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      check: ${{ steps.check.outputs.check }}
-      verdict: ${{ steps.agent.outputs.verdict }}
-    steps:
-      - uses: actions/checkout@v6 # the default branch, never the pull request
-        with:
-          persist-credentials: false
-      - name: Read the change as data
-        id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls/$PR/files" | jq 'add // []' > "$RUNNER_TEMP/files.json"
-          now=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .head.sha)
-          [ "$now" = "$SHA" ] || { echo "The pull request changed. A newer run will check it."; exit 1; }
-          python3 tools/check_contribution.py "$RUNNER_TEMP/files.json" . > "$RUNNER_TEMP/check.json"
-          echo "check=$(cat "$RUNNER_TEMP/check.json")" >> "$GITHUB_OUTPUT"
-      - name: Ask the review agent
-        id: agent
-        if: ${{ vars.AGENT_REVIEW == 'on' }}
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --quiet "anthropic==2.25.0"
-          "$RUNNER_TEMP/venv/bin/python" tools/review_contribution.py "$RUNNER_TEMP/files.json" "$RUNNER_TEMP/check.json" . > "$RUNNER_TEMP/verdict.json"
-          echo "verdict=$(cat "$RUNNER_TEMP/verdict.json")" >> "$GITHUB_OUTPUT"
-
-  decide:
-    needs: review
+  check:
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions:
-      contents: write
-      pull-requests: write
-      issues: write
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ github.event.repository.default_branch }} # our check, never the pull request's copy
           persist-credentials: false
-      - name: Comment, label and merge if allowed
+      - name: Read the change as data
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
-          SHA: ${{ github.event.pull_request.head.sha }}
-          CHECK: ${{ needs.review.outputs.check }}
-          VERDICT: ${{ needs.review.outputs.verdict }}
-          AUTO_MERGE: ${{ vars.AUTO_MERGE }}
         run: |
-          action=$(python3 tools/decide.py)
-          for l in private question ready maintainer; do
-            if [ "$l" = "$action" ]; then
-              gh label create "bot:$l" --force --color ededed
-              gh pr edit "$PR" --add-label "bot:$l"
-            else
-              gh pr edit "$PR" --remove-label "bot:$l" 2>/dev/null || true
-            fi
-          done
-          gh pr comment "$PR" --edit-last --create-if-none --body-file comment.md
-          if [ "$action" = merge ]; then gh pr merge "$PR" --squash --match-head-commit "$SHA"; fi
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls/$PR/files" | jq 'add // []' > "$RUNNER_TEMP/files.json"
+          python3 tools/check_contribution.py "$RUNNER_TEMP/files.json" . > "$RUNNER_TEMP/check.json"
+          jq -r '"## Thank you for sending this",
+            (if .private != [] then "**Please look at this first:** the text may contain private data (\(.private | join(", "))). GitHub is public. If it is about a living or private person, close this pull request, remove the data and open a new one from a new branch."
+             elif .lane == "auto" then "The first check passed. An agent reads it within a day."
+             else "A maintainer will read it. Reason: \(.reasons | join("; ")). You do not need to do anything now." end)' \
+            "$RUNNER_TEMP/check.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          jq -e '.private == []' "$RUNNER_TEMP/check.json" > /dev/null

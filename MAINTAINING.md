@@ -18,31 +18,28 @@ A project close to ours shows that this works. [ex-ussr-kinship-research](https:
 
 Why methods never merge by themselves: other people's agents follow these files on computers with family archives. A hidden instruction in a method would reach all of them.
 
-## Three stages
+## How the review runs
 
-| Stage | Switch | Move on when |
-|---|---|---|
-| **1. Script only** | none | The repository is public and the first pull request passed through |
-| **2. Agent reviews, a person merges** | `AGENT_REVIEW=on` | 20 pull requests in a row where the maintainer agreed with every `bot:ready` label |
-| **3. The bot merges small notes** | `AUTO_MERGE=on` | Stay here. Go back to stage 2 after one bad merge |
+1. **At once, on GitHub.** The [Contribution check](.github/workflows/contribution.yml) looks at size, file type, new websites and signs of private data. It can only read. GitHub blocks `pull_request_target` in public repositories by default, so the check does not comment or merge.
+2. **Once a day, on a maintainer's computer.** A script takes every new pull request and note as data and repeats the check with the code from `master`. Then a model reads the text by the rules in [agents/reviewer.md](agents/reviewer.md).
+3. **The rule decides, not the model.** [tools/decide.py](tools/decide.py) allows a merge only when the check and the review both pass. The script may first make small edits for clarity. It refuses an edit that brings in a new link or number, and the edited text is reviewed again. A note sent as an issue becomes a file in `field-notes/` or `sources/`, with its author as co-author.
+4. **Everything else goes to the maintainer.**
 
-To stop the bot at any moment: `gh variable set AUTO_MERGE --body off`.
+The reviewing model gets text only: no tools, no files, no accounts. Text from strangers must not reach an agent that can read private family files.
+
+To stop merging at any moment: `gh variable set AUTO_MERGE --body off`. Turn it off after one bad merge and find out why.
 
 ## Set up once
 
 1. Settings → Code security: turn on **Private vulnerability reporting**. The guide sends people there.
 2. Settings → Actions → General: require approval for all outside contributors.
-3. Protect `main`: no force push, no deletion. If you require a review before a merge, the bot cannot merge.
-4. Create an API key only for this repository, with a monthly spend limit. Then run `gh secret set ANTHROPIC_API_KEY`.
-5. `gh variable set AGENT_REVIEW --body on`
-6. `gh variable set WEEKLY_RELEASE --body on`
-7. Open a test pull request from a second account. Check the comment, the label and that nothing merged.
-
-The review runs on GitHub, not on a maintainer's computer. Text from strangers must not reach an agent that can read private family files.
+3. Protect the default branch: no force push, no deletion. If you require a review before a merge, the script cannot merge.
+4. `gh variable set AUTO_MERGE --body on`
+5. `gh variable set WEEKLY_RELEASE --body on`
 
 ## Every week
 
-- Answer everything with the labels `bot:maintainer`, `bot:question` and `bot:private`. Say yes, ask one question, or say no with a reason.
+- Answer everything the daily review passed on. Say yes, ask one question, or say no with a reason.
 - Turn good issues into changes. Add `Co-authored-by: Name <id+login@users.noreply.github.com>` so that the author gets the credit.
 - Send in one lesson from our own search, through the same path and without family data.
 - Move a method from `tried once` to `confirmed` when another person reports a result.
@@ -61,7 +58,7 @@ Ask at the moment when a person has just learned something. Each place has one s
 | End of every file in `docs/` | *This method comes from a few searches. Do you do it another way, or did it fail for you? [Add your case](../CONTRIBUTING.md).* |
 | End of every file in `sources/` | *Has the price, the link or the access changed? [Correct it](../CONTRIBUTING.md).* |
 | `AGENTS.md` or `SKILL.md` | At the end of a session, follow `agents/contribute-back.md`. Offer once. Never send without a yes. |
-| The bot, after a merge | Already in `tools/decide.py` |
+| The answer after a merge | A link to the new file and thanks, in the author's language |
 | Release notes | What changed this week, and who sent it. What do you do differently? |
 | Video and post | "This is open. Try it on your family, and send back what you did differently. We will add it." |
 
