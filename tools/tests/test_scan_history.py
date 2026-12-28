@@ -1,6 +1,7 @@
 """Edit a synthetic scan inventory the way a tired researcher would, and see whether the first reading survives."""
 from copy import deepcopy
 from hashlib import sha256
+from itertools import combinations, product
 import json
 from pathlib import Path
 import subprocess
@@ -368,6 +369,109 @@ class MonthlyCounts(unittest.TestCase):
         for extra in (("manifest.json",), ("--numbers", "list.json"), ("--months", "list.json"),
                       ("--root", "."), ("--before", "previous.json")):
             self.assertEqual(self.run_months(json.dumps(self.data), *extra).returncode, 2)
+
+
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. Earlier guesses must be movable. A unique maximum can still hide a rival.
+class PairCounts(unittest.TestCase):
+    @staticmethod
+    def check(left, right, *pairs):
+        return check_scans.pair_counts(dict(left_rows=left, right_rows=right, candidates=list(pairs)))
+
+    def test_no_shared_event(self):
+        result = self.check(1, 2, [1, 1], [1, 2])
+        self.assertEqual((result["max_pairs"], result["min_unpaired_right"]), (1, 1))
+        self.assertEqual(result["right_without_candidate"], 0)
+        self.assertEqual(result["left_multiple_at"], [1])
+        self.assertTrue(result["multiple_maxima"])
+        self.assertTrue(result["review"])
+        self.assertTrue(self.check(2, 1, [1, 1], [2, 1])["multiple_maxima"])
+
+    def test_swapping_twins_is_invisible_in_the_count(self):
+        result = self.check(2, 2, [1, 1], [2, 2], [2, 1], [1, 2])
+        self.assertEqual(result["max_pairs"], 2)
+        self.assertEqual(result["right_multiple_at"], [1, 2])
+        self.assertEqual(result["min_unpaired_left"], 0)
+        self.assertTrue(result["multiple_maxima"])
+        self.assertTrue(result["review"])
+
+    def test_full_pairing_with_a_competing_candidate_still_needs_review(self):
+        edges = [[1, 1], [1, 2], [2, 1]]
+        result = self.check(2, 2, *edges)
+        self.assertEqual(self.check(2, 2, *reversed(edges)), result)
+        self.assertEqual(result["max_pairs"], 2)
+        self.assertFalse(result["multiple_maxima"])
+        self.assertTrue(result["review"])
+        self.assertFalse(self.check(2, 2, [1, 2], [2, 1])["review"])
+
+    def test_missing_rows_without_any_candidate(self):
+        result = self.check(10**16, 3, [4, 2])
+        self.assertFalse(result["multiple_maxima"])
+        self.assertEqual(result["left_without_candidate"], 10**16 - 1)
+        self.assertEqual(result["right_without_candidate"], 2)
+        self.assertTrue(result["review"])
+        self.assertTrue(self.check(0, 0)["review"])
+        self.assertTrue(self.check(1, 0)["review"])
+
+    def test_every_row_has_an_option_but_two_rows_need_the_same_partner(self):
+        result = self.check(3, 3, [3, 3], [2, 1], [1, 1], [3, 2])
+        self.assertEqual((result["max_pairs"], result["min_unpaired_left"], result["min_unpaired_right"]), (2, 1, 1))
+        self.assertEqual((result["left_without_candidate"], result["right_without_candidate"]), (0, 0))
+        self.assertTrue(result["multiple_maxima"])
+
+    def test_long_chain_does_not_depend_on_recursion_depth(self):
+        n = 1500
+        edges = [[i, j] for i in range(1, n) for j in (i, i + 1)]
+        result = self.check(n, n, *edges, [n, 1])
+        self.assertEqual(result["max_pairs"], n)
+        self.assertFalse(result["multiple_maxima"])
+        self.assertTrue(self.check(n, n, *edges, [n, 1], [n, n])["multiple_maxima"])
+
+    def test_two_counts_against_direct_enumeration(self):
+        for rows, cols in product(range(4), repeat=2):
+            cells = [[a + 1, b + 1] for a in range(rows) for b in range(cols)]
+            for mask in range(1 << len(cells)):
+                options = [pair for bit, pair in enumerate(cells) if mask & (1 << bit)]
+                result = self.check(rows, cols, *options)
+                for n in range(min(rows, cols), -1, -1):
+                    count = sum(all(len(set(side)) == n for side in zip(*pairs))
+                                for pairs in combinations(options, n))
+                    if count:
+                        self.assertEqual((result["max_pairs"], result["multiple_maxima"]), (n, count > 1))
+                        break
+
+    def test_reject_malformed_pairs(self):
+        valid = dict(left_rows=1, right_rows=1, candidates=[[1, 1]])
+        for bad in (None, [], {}, dict(valid, note="x"), dict(valid, candidates=None),
+                    dict(valid, left_rows=True), dict(valid, right_rows=1.0), dict(valid, left_rows=-1)):
+            with self.assertRaises(ValueError):
+                check_scans.pair_counts(bad)
+        for pair in (None, {}, 1, [], [1], [1, 1, 1], [0, 1], [1, 2], [True, 1], [1, 1.0], ["1", 1]):
+            with self.assertRaises(ValueError):
+                self.check(1, 1, pair)
+        with self.assertRaises(ValueError):
+            self.check(1, 1, [1, 1], [1, 1])
+
+    def test_cli_shows_row_counts_only_and_rejects_mixed_modes(self):
+        with TemporaryDirectory() as td:
+            p = Path(td) / "rows.json"
+            cmd = [sys.executable, str(ROOT / "tools/check_scans.py"), "--pairs", p.name]
+
+            def run(*extra):
+                return subprocess.run([*cmd, *extra], cwd=td, capture_output=True, text=True)
+
+            for choices, code in (([[1, 1]], 0), ([], 1), ([["private name", 1]], 2)):
+                p.write_text(json.dumps(dict(left_rows=1, right_rows=1, candidates=choices)), encoding="utf-8-sig")
+                result = run()
+                self.assertEqual(result.returncode, code)
+                self.assertNotIn("private name", result.stdout + result.stderr)
+                if code != 2:
+                    self.assertEqual(json.loads(result.stdout)["max_pairs"], len(choices))
+            p.write_text('{"left_rows":1,"left_rows":2,"right_rows":0,"candidates":[]}', encoding="utf-8")
+            self.assertEqual(run().returncode, 2)
+            p.write_text('{"left_rows":1,"right_rows":1,"candidates":[[1,1]]}', encoding="utf-8")
+            for extra in (("other.json",), ("--before", "old"), ("--root", "."), ("--months", "file"),
+                          ("--numbers", "other"), ("--pairs", p.name)):
+                self.assertEqual(run(*extra).returncode, 2)
 
 
 class Numbering(unittest.TestCase):

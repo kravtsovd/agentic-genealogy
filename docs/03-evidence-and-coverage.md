@@ -86,6 +86,11 @@ whether her mother remarried there. A widow with the right name is a lead.
 Look for her first husband's death and a household list naming her daughter.
 Check the groom's parish for a later marriage as well as the bride's parish.
 
+Before assigning a birth to a death, check which other entries need the same birth.
+Two apparently good links can contradict each other. Keep the proposed links and their reasons.
+[Check the two lists together](06-archives-and-databases.md#can-the-proposed-pairs-coexist) before accepting either one.
+Apply that constraint only where each person can occur once per list.
+
 ## Coverage: say what you actually looked at
 
 This is the field that stops the most common lie (see

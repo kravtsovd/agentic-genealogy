@@ -3,6 +3,7 @@
 
 With --before, compare with a previous manifest. Use --numbers separately to check one numbered column.
 Use --months separately to compare written totals with both date columns.
+Use --pairs separately to check proposed links between two lists with one row per person in each.
 """
 import argparse
 from hashlib import sha256
@@ -346,19 +347,98 @@ def monthly_counts(data):
             "backwards_at": backwards, "outside_at": outside, "review": review}
 
 
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A child can fit each of two death entries separately, but cannot fill both.
+def _maximum_pairs(options):
+    """Reassign earlier choices along an alternating path. Never publish the chosen pairing."""
+    match, owner = {}, {}
+
+    def augment(start):
+        queue, via = [start], {}
+        for left in queue:
+            for right in options[left]:
+                if right in via:
+                    continue
+                via[right] = left
+                if right in owner:
+                    queue.append(owner[right])
+                    continue
+                while right is not None:
+                    left = via[right]
+                    owner[right] = left
+                    match[left], right = right, match.get(left)
+                return
+
+    for start in options:
+        augment(start)
+    return match, owner
+
+
+def _has_alternative(options, incoming, match, owner):
+    # A non-isolated free row can take a neighbour's place. Otherwise an alternative
+    # of the same size exists exactly when a cycle lets matched rows trade places.
+    if len(options) > len(match) or len(incoming) > len(owner):
+        return True
+    indegree = {left: incoming[right] - 1 for left, right in match.items()}
+    queue = [left for left in match if indegree[left] == 0]
+    for left in queue:
+        for right in options[left]:
+            if right != match[left]:
+                neighbour = owner[right]
+                indegree[neighbour] -= 1
+                if not indegree[neighbour]:
+                    queue.append(neighbour)
+    return len(queue) < len(match)
+
+
+def pair_counts(data):
+    """Bounds given the proposed candidates only. Never infer a link from a maximum."""
+    if not isinstance(data, dict) or set(data) != {"left_rows", "right_rows", "candidates"}:
+        raise ValueError("expected left_rows, right_rows and candidates")
+    left_rows, right_rows = data["left_rows"], data["right_rows"]
+    if any(type(n) is not int or n < 0 for n in (left_rows, right_rows)):
+        raise ValueError("row counts must be nonnegative integers")
+    if not isinstance(data["candidates"], list):
+        raise ValueError("expected a list of candidate pairs")
+    options, incoming = {}, {}
+    for pair in data["candidates"]:
+        if (not isinstance(pair, list) or len(pair) != 2 or
+                any(type(x) is not int or not 1 <= x <= n for x, n in zip(pair, (left_rows, right_rows)))):
+            raise ValueError("expected two row positions within the lists, starting at 1")
+        left, right = pair
+        choices = options.setdefault(left, set())
+        if right in choices:
+            raise ValueError("duplicate candidate pair")
+        choices.add(right)
+        incoming[right] = incoming.get(right, 0) + 1
+    match, owner = _maximum_pairs(options)
+    n = len(match)
+    return {
+        "left_rows": left_rows, "right_rows": right_rows, "candidate_pairs": len(data["candidates"]),
+        "max_pairs": n, "multiple_maxima": _has_alternative(options, incoming, match, owner),
+        "min_unpaired_left": left_rows - n, "min_unpaired_right": right_rows - n,
+        "left_without_candidate": left_rows - len(options), "right_without_candidate": right_rows - len(incoming),
+        "left_multiple_at": sorted(i for i, choices in options.items() if len(choices) > 1),
+        "right_multiple_at": sorted(i for i, count in incoming.items() if count > 1),
+        "review": not (0 < n == left_rows == right_rows == len(data["candidates"])),
+    }
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("manifest", type=Path, nargs="?")
     inputs.add_argument("--numbers", type=Path, action=SingleInput, help="one numbered column in book order, in a separate JSON file")
     inputs.add_argument("--months", type=Path, action=SingleInput, help="monthly totals and two months per row in a separate JSON file")
+    inputs.add_argument("--pairs", type=Path, action=SingleInput, help="row counts and candidate pairs in a separate JSON file")
     parser.add_argument("--root", type=Path, action=SingleInput, help="image directory, defaults to the manifest directory")
     parser.add_argument("--before", type=Path, action=SingleInput, help="previous manifest, its images are not needed")
     args = parser.parse_args(argv)
-    if args.numbers or args.months:
+    if args.numbers or args.months or args.pairs:
         if args.before or args.root:
             parser.error("--before and --root require a scan manifest")
-        path, evaluate = (args.months, monthly_counts) if args.months else (args.numbers, numbering)
+        path, evaluate = next((path, check_fn) for path, check_fn in (
+            (args.numbers, numbering), (args.months, monthly_counts), (args.pairs, pair_counts)
+        ) if path is not None)
         try:
             column = loads_unique(path.read_text(encoding="utf-8-sig"))
         except (OSError, ValueError, RecursionError):

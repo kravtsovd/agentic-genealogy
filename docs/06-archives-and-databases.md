@@ -190,6 +190,34 @@ Here is a fictional example. One child died in December and was buried in Januar
   Exit 2 means the command or file is invalid. Keep checking duplicates, missing pages and dates
   within a month separately. This count alone cannot tell you which date the clerk used.
 
+## Can the proposed pairs coexist?
+
+One child's birth can fit two death records when checked separately. It cannot explain both.
+Check the end of the previous volume and the start of the next one before choosing.
+Keep an unpaired record open. A missing page, a namesake or a copying error could explain it.
+
+Use this check only for two lists that allow one entry per person on each side.
+Count twins separately. Resolve duplicate copies first, or compare the different scenarios separately.
+Do not use this rule for repeat appearances, such as several children of one parent.
+
+Number the rows in each list from 1. Keep a local key from each row to its original entry.
+Include rows without a candidate in the counts. Give each proposed pair once, left position first.
+In this fictional example, two births both fit the first death. A third birth fits the other two deaths.
+
+```json
+{"left_rows": 3, "right_rows": 3, "candidates": [[1,1], [2,1], [3,2], [3,3]]}
+```
+
+Save this as `pairs.json` and run `python3 tools/check_scans.py --pairs pairs.json`.
+Every row has a candidate. Only two pairs can coexist (`max_pairs`).
+At least one row on each side stays open (`min_unpaired_left` and `min_unpaired_right`).
+`multiple_maxima` is true because several choices give that same count.
+The two `*_multiple_at` lists locate competing rows. The `*_without_candidate` counts include only rows with no option.
+
+Exit code 1 asks for review if any row has zero or several options, or a list is empty.
+Exit code 2 signals invalid input. Exit code 0 means only that the supplied choices pair every row exactly once.
+Even a unique way to pair everyone cannot prove identity. The tool never chooses a relative.
+
 ## Check the route before ordering
 
 For example, the [Sverdlovsk archive's rules](https://gaso-ural.ru/uslugi/platnye/) describe a request
