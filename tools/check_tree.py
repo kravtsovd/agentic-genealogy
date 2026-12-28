@@ -198,7 +198,7 @@ def limits(event):
     if (year and parts and parts[0] != year) or (lo and hi and lo > hi):
         return None
     year = year or (parts and parts[0])
-    if (lo or hi) and not (lo == hi and year in (None, lo)):
+    if (lo or hi) and (e.get("approx") or lo != hi or year not in (None, lo)):
         inside = [year] if year else []      # a year outside its own limits widens them
         return (min([lo, *inside]),) if lo else None, (max([hi, *inside]),) if hi else None, style
     if e.get("approx") and year and not lo:

@@ -4,9 +4,10 @@
 The thresholds below select work for a reader. They never decide identity.
 Use check_tree.py for GEDCOM, name checks and the interactive review.
 
-The report has three parts:
+Read these four parts of the report together:
   coverage   how many comparisons were possible ("eligible") and how many were made ("checked")
   skipped    every comparison that was not made, and why
+  assumptions  a potential warning depends on differing calendars, but none were specified
   warnings   what to look at. "calendar": "assumed_same" means it holds only if both unstated calendars are the same
 """
 import argparse
@@ -106,13 +107,23 @@ def why_not(event, need_day=False):
     return "no_exact_day" if need_day and not exact(event) else ""
 
 
+def marriage_overlap(start, end, other_start, other_end):
+    """True only if neither marriage could end on or before the day the other starts."""
+    if start[0] > end[1] or other_start[0] > other_end[1]:
+        return False
+    # Each start must precede or equal its own end. Use the earliest possible
+    # finish of one marriage and the latest possible start of the other.
+    return (max(start[0], end[0]) > min(other_start[1], other_end[1])
+            and max(other_start[0], other_end[0]) > min(start[1], end[1]))
+
+
 def audit(data):
     """Count eligible comparisons even when no warning fires."""
     people = {p["id"]: dict(p, birth=normalized(p.get("birth")), death=normalized(p.get("death")))
               for p in data["persons"]}
     if len(people) != len(data["persons"]) or not people:
         raise ValueError("missing or duplicate people")
-    findings, skipped = [], []
+    findings, skipped, assumptions = [], [], []
     counts = {key: {"eligible": 0, "checked": 0} for key in
               ("birth_death", "parent_age", "parent_death", "ancestry_gaps", "maternal_pairs",
                "marriages", "marriage_lifetime", "marriage_pairs")}
@@ -142,6 +153,8 @@ def audit(data):
             skipped.append(dict(check=key, **who, because={k: "calendar_not_stated" for k, e in events.items() if not stated(e)}))
         elif verdict != "no":
             warn(kind, **who, **extra, **({"calendar": "assumed_same"} if verdict == "assumed" else {}))
+        elif not any(map(stated, events.values())) and any(test(*way) for way in readings(*events.values())):
+            assumptions.append(dict(check=key, kind=kind, calendar="assumed_same", **who))
         return verdict
 
     for key, person in people.items():
@@ -176,8 +189,7 @@ def audit(data):
                 if a not in people:
                     warn("unknown_endpoint", pair=pair)
                     continue
-                if verdict in ("yes", "assumed"):
-                    continue
+                # Even a reversed interval has two dates to check against each person's life.
                 for field, event in period.items():
                     who = {"person": a, "partner": b, "event": field}
                     ask("marriage_lifetime", "marriage_before_birth", lambda when, born: when[1] < born[0],
@@ -252,10 +264,11 @@ def audit(data):
                     n: "marriage_order" for n, bad in (("first", bad_left), ("second", bad_right)) if bad}))
                 continue
             # Only a guaranteed intersection counts. Same-year succession may be valid.
-            ask("marriage_pairs", "marriage_overlap", lambda s, e, t, f: max(s[1], t[1]) < min(e[0], f[0]),
+            ask("marriage_pairs", "marriage_overlap", marriage_overlap,
                 {"first_start": left["start"], "first_end": left["end"],
                  "second_start": right["start"], "second_end": right["end"]}, names)
-    return {"coverage": counts, "skipped": skipped, "warnings": findings, "count": len(findings)}
+    return {"coverage": counts, "skipped": skipped, "assumptions": assumptions,
+            "warnings": findings, "count": len(findings)}
 
 
 def check(data):

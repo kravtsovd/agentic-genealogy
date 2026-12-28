@@ -38,8 +38,9 @@ They are short on purpose. The reasoning behind the sharpest ones is in
    and the part of the record you could read.
 8. **Preserve roles.** Write down each witness and godparent, their residence and patronymic.
    A witness at a wedding could be a sibling, neighbour or namesake. Quote the relationship
-   if the clerk states one. Check surrounding entries for the same wording. A spouse can
-   be a stepparent. Two parents named on a birth record do not establish a registered marriage.
+   if the clerk states one. Name both ends of it. A godmother described as "his sister"
+   could be the godfather's sister. Keep both readings if "his" is ambiguous.
+   A spouse can be a stepparent. Two parents named on a birth record do not establish a registered marriage.
 
 9. **A family story and a document never merge into one fact.** They stand side by side, each with
    its own status. "Grandmother said" is `family`; "the 1907 baptism says" is `record`.

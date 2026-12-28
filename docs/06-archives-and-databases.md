@@ -57,7 +57,8 @@ behind exactly that cut.
 **Brief for a reader**
 
 > Transcribe the entry and its headings. Give the section, number, column, event dates and each person's role.
-> Quote the words of kinship. Mark letters you cannot read. Which fields come from the cover or a neighbouring row?
+> Quote the words of kinship. Whose relative does each phrase name? List any other possible reading.
+> Mark letters you cannot read. Which fields come from the cover or a neighbouring row?
 > Save the literal text before suggesting names or identities.
 
 **Private image inventory.** List the expected frame ids before reading. Save one JSON file next to the images.
@@ -108,12 +109,18 @@ does not remove a registry link from the count.
 
 ## Check a numbered column
 
-Copy the printed numbers in page order, one per entry. Keep each year, section and
+Copy each printed number in page order. Keep each year, section and
 numbering column separate. Include repetitions. Put `null` for an illegible number.
 For a partial run, name the actual range checked. Only include a reported total
 when it covers that same range. Use the book to set the bounds.
 For a mark like `8a`, keep the exact spelling in the transcription and put `null`
 in the number list. Check irregular numbering by eye.
+
+Check what the book counts. Twins can have two numbers in a single entry.
+Include each number in its own column's series. Record both in the same locator
+and keep one origin for the shared entry. Count a shared statement about the
+godparents once. If the clerk lists four names together, preserve the order and
+leave each child's pairing open unless the text resolves it.
 
 Save one series as `numbers.json`. This example uses five lines of a fictional register.
 

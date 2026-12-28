@@ -54,6 +54,18 @@ information. Two relations resting on the same origin do not strengthen each oth
 Two readers can agree and still read the wrong row. Check both halves of a spread.
 Write down the child's sex and column when entry numbers repeat. Treat birth, baptism,
 death and burial as separate events. Record the calendar before comparing dates.
+When an infant's recorded age disagrees with the dates, calculate the intervals from
+birth to death and from birth to burial. Keep the written age. A match with the second
+interval alone cannot tell you how the clerk counted.
+
+### Check what the clerk usually wrote
+
+Before using a missing kinship word as evidence, check comparable entries in the same hand.
+For instance, a clerk may name an unmarried godmother as a sister and a married one by her husband.
+Tally the wording for each group, including uncertain cases. Count appearances separately
+from distinct people. A repeated name can describe one person serving many times.
+If the clerk never labels married women as sisters, silence cannot rule out a sister in that group.
+Check the marriage record for her earlier surname and compare the other witnesses.
 
 ## Coverage: say what you actually looked at
 

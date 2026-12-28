@@ -73,12 +73,19 @@ Give a marriage its own `start` and `end` event objects when known.
 The [chronology checker](../tools/check_plausibility.py) compares known calendars on one day scale.
 A partial date covers an interval. When one calendar is missing the comparison can be skipped.
 With both missing, a warning marked `assumed_same` depends on using the same calendar for both.
-Review `coverage`, `skipped` and `estimated_only` alongside the warnings.
+When no calendar is given, `assumptions` lists comparisons that passed only because the
+checker treated the dates as sharing one calendar. These count as checked and do not
+trigger `--strict`. Review them alongside `coverage`, `skipped` and `estimated_only`.
+For an approximate day, even two equal year limits cover the whole year.
 
 The defaults flag parent ages outside 13-48 for mothers or 13-65 for other birth parents.
 They also flag births after the mother's death or over 335 days after the father's death.
 Separate births to one mother less than 210 days apart merit review. Same-day births may be twins.
-An overlap check needs the limits of both marriages. These thresholds help choose records to reread.
+An overlap check needs the limits of both marriages. The checker tries both orders.
+One marriage may end on the day the next starts. A short marriage entirely inside
+another still triggers a warning. A reversed period skips the overlap comparison.
+The checker still compares both dates to each spouse's lifetime.
+These thresholds help choose records to reread.
 They cannot settle parentage.
 
 ## A relation

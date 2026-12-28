@@ -230,6 +230,64 @@ class UnstatedCalendars(unittest.TestCase):
         self.assertEqual(kinds(data), ["marriage_order"])
 
 
+class MarriageDates(unittest.TestCase):
+    def audit(self, *periods, death=True):
+        people = [dict(id=key, birth={"year": 1880}, death={"year": 1950} if death else {})
+                  for key in ("a", "b", "c")]
+        couples = [dict(type="couple", union="marriage", a="a", b=key, start=start, end=end)
+                   for key, (start, end) in zip(("b", "c"), periods)]
+        return timeline.audit({"persons": people, "relations": couples})
+
+    def test_reversed_period_still_checks_each_date(self):
+        report = self.audit((day("1851"), day("1850")))
+        self.assertEqual(report["coverage"]["marriage_lifetime"], {"eligible": 8, "checked": 8})
+        kinds = [w["kind"] for w in report["warnings"]]
+        self.assertEqual(kinds.count("marriage_order"), 1)
+        self.assertEqual(kinds.count("marriage_before_birth"), 4)
+
+    def test_assumed_reversal_keeps_missing_dates_visible(self):
+        report = self.audit((day("1900-01-05"), day("1899-12-30")), death=False)
+        self.assertEqual(report["coverage"]["marriage_lifetime"], {"eligible": 8, "checked": 4})
+        skips = [s for s in report["skipped"] if s["check"] == "marriage_lifetime"]
+        self.assertEqual([s["because"] for s in skips], [{"death": "no_date"}] * 4)
+        self.assertEqual(report["warnings"][0]["calendar"], "assumed_same")
+
+    def test_nested_marriage_even_when_shorter_than_recorded_precision(self):
+        outer = (day("1900"), day("1920"))
+        for date in ("1910", "1910-07", "1910-07-03"):
+            inner = (day(date), day(date))
+            for periods in ((outer, inner), (inner, outer)):
+                with self.subTest(periods=periods):
+                    report = self.audit(*periods)
+                    self.assertEqual([w["kind"] for w in report["warnings"]], ["marriage_overlap"])
+
+    def test_succession_at_a_boundary_is_possible(self):
+        for date in ("1910", "1910-07", "1910-07-03"):
+            report = self.audit((day("1900"), day(date)), (day(date), day(date)))
+            self.assertEqual(report["warnings"], [])
+
+    def test_possible_start_cannot_be_later_than_its_own_end(self):
+        broad = {"year_min": 1900, "year_max": 1930}
+        for inner in ((broad, day("1910")), (day("1910"), broad)):
+            report = self.audit((day("1905"), day("1920")), inner)
+            self.assertEqual([w["kind"] for w in report["warnings"]], ["marriage_overlap"])
+
+    def test_equal_year_bounds_do_not_make_an_estimate_exact(self):
+        start = day("1905-06-15", year_min=1905, year_max=1905)
+        end = day("1905-03-01")
+        self.assertEqual(self.audit((start, end))["warnings"][0]["kind"], "marriage_order")
+        estimated = dict(start, approx=True)
+        self.assertEqual(self.audit((estimated, end))["warnings"], [])
+        self.assertEqual(tree.days(estimated), tree.days(day("1905")))
+
+    def test_mixed_calendars_could_reverse_an_apparently_clean_order(self):
+        report = self.audit((day("1900-01-01"), day("1900-01-04")))
+        self.assertFalse(report["warnings"])
+        self.assertEqual(report["assumptions"], [dict(check="marriages", kind="marriage_order",
+                                                      pair=["a", "b"], calendar="assumed_same")])
+        self.assertFalse(self.audit((day("1900"), day("1901"))).get("assumptions"))
+
+
 class Coverage(unittest.TestCase):
     def test_birth_and_death_are_counted(self):
         data = family({"year": 1890}, {"year": 1961}, None, {"year": 1989})

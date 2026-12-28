@@ -162,6 +162,8 @@ account. Removing it from the calculation disconnects two ancestors. No person i
   Keep generated pages private. A quote about a deceased person may name a living relative.
 - `check_plausibility.py` reports warnings, checks performed and comparisons skipped.
   `--strict` returns a nonzero exit code for warnings. Missing dates remain visible in `skipped`.
+  Review `assumptions` for date comparisons that passed only if the calendars were the same.
+  Put each wedding in the marriage's `start` field. Leave an unknown `end` blank.
   It can also catch a grandchild born before a grandparent across a gap in the dates.
 - For local photographs, [make a scan inventory](docs/06-archives-and-databases.md#read-a-scan-twice)
   and run `python3 tools/check_scans.py path/to/manifest.json`. On each revision add
