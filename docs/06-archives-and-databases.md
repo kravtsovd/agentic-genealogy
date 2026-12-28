@@ -9,6 +9,27 @@ does — that is a human decision, see [05 — Privacy](05-privacy.md)).
 
 ## The mechanics that save the most time
 
+### Before you promise a record, check the years and the cover
+
+An agent easily says "the birth must be in this parish's book" and starts reading. In one search the
+scanned books twice ended 50-60 years too early.
+
+1. **List the years first.** Open the collection's tree (province, district, parish, volume) and write
+   down the years of every volume. In that search two parishes of three had nothing for the years
+   needed. The honest answer then is "not online, only the archive is left".
+2. **Read the cover before you announce a lead.** A section name in a catalogue is not a parish name.
+   Two promising sections turned out to be a church 60 km away and a mixed volume for the whole
+   district. Frames 1-2 usually show the archive reference, the church, the parish and the years.
+3. **No cover, or the volume starts in the middle?** Identify the parish by the villages in the first
+   entries. This is slower and less certain, so say so in the log.
+4. **Use the film number.** On FamilySearch you can limit a name search to one film and see every
+   indexed entry with that name in the volume. It returned nothing on two volumes of four, and we do
+   not know why. Write "not in the index", which is weaker than "not in the book".
+
+*Tried by one person in Tver province, 1830-1910. Sent by [vl4dK](https://github.com/vl4dK):
+[years](https://github.com/kravtsovd/agentic-genealogy/issues/3),
+[covers](https://github.com/kravtsovd/agentic-genealogy/issues/4).*
+
 ### Cyrillic first, and check which spelling matched
 
 On any site holding post-Soviet records, the Cyrillic spelling finds records the Latin
