@@ -94,6 +94,8 @@ They are short on purpose. The reasoning behind the sharpest ones is in
 19. **Keep the earlier reading.** Save a dated observation before interpreting it. Append the
     correction with the old entry's id, date, author and reason in `supersedes`.
     Update each place that repeats the old conclusion. Preserve the original image.
+    If only the row number changes, keep the first address for anyone following an older citation.
+    Record the corrected address and the reading that supports it. It still counts as one observation.
 20. **Read before comparing.** Give a second reader the spread and the row. Hide the proposed
     answer until the independent reading is saved. Keep disagreements and unreadable letters.
     [Use this brief](06-archives-and-databases.md#read-a-scan-twice).

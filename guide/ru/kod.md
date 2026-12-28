@@ -64,6 +64,9 @@ python3 tools/check_tree.py example/people.json --lang ru --html review.html
   Приёмных родителей отмечайте через `parent_kind`. [Поля и пороги](../../formats/registry.md#dates-and-review-thresholds).
 - Для своей коллекции [составьте опись снимков](../../docs/06-archives-and-databases.md#read-a-scan-twice)
   и запустите `python3 tools/check_scans.py manifest.json`. Два прочтения одного листа по-прежнему дают один источник.
+  Если ошиблись в номере, сохраните прежний адрес в `locator`. Укажите поправку в `locator_corrections`.
+  У каждой поправки есть новый адрес, причина и ссылка на чтение той же записи.
+  Номер по счёту так и пометьте. Сравните описи через `--before`, чтобы заметить потерю старой поправки.
 - [Проверьте номера](../../docs/06-archives-and-databases.md#check-a-numbered-column) отдельно по каждому году, разделу и графе.
   Команда `python3 tools/check_scans.py --numbers numbers.json` заметит повтор и пропуск при верной сумме.
   Перепишите номера по порядку, включая повторы. Нечитаемый номер обозначьте `null`.

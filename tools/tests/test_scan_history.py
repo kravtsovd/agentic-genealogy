@@ -201,6 +201,81 @@ class ScanHistory(unittest.TestCase):
         self.kept()
         self.assertEqual(check_scans.report(self.new)["withdrawn"], 1)
 
+    @staticmethod
+    def address(value="female column, No. 17", ref="r2"):
+        return dict(value=value, reason="Vera follows the sixteenth line", reading_id=ref)
+
+    def test_correct_address_without_moving_or_recounting_the_reading(self):
+        before = check_scans.report(self.old)
+        self.assertEqual(check_scans.current_locator(self.entry), self.entry["locator"])
+        self.entry["locator_corrections"] = [self.address()]
+        self.kept()
+        self.assertEqual(check_scans.current_locator(self.entry), "female column, No. 17")
+        self.assertEqual(check_scans.report(self.new), dict(before, locator_corrections=1))
+        self.assertEqual(self.entry["locator"], self.old["frames"][0]["entries"][0]["locator"])
+        self.assertEqual(self.entry["readings"], self.old["frames"][0]["entries"][0]["readings"])
+
+    def test_restore_original_address_with_a_second_decision(self):
+        self.entry["locator_corrections"] = [self.address()]
+        self.old = deepcopy(self.new)
+        self.entry["locator_corrections"].append(dict(self.address(self.entry["locator"], "r1"),
+                                                       reason="the column restarts here"))
+        self.kept()
+        self.assertEqual(check_scans.current_locator(self.entry), self.entry["locator"])
+        self.assertEqual(check_scans.report(self.new)["locator_corrections"], 2)
+
+    def test_lost_or_changed_address_decision(self):
+        self.old["frames"][0]["entries"][0]["locator_corrections"] = [self.address()]
+        self.lost("locator correction history changed")
+        for patch in (dict(value="No. 42"), dict(reading_id="r1"), dict(reason="another reason")):
+            with self.subTest(patch=patch):
+                self.entry["locator_corrections"] = [dict(self.address(), **patch)]
+                self.lost("locator correction history changed")
+
+    def test_address_requires_a_reading_here(self):
+        for ref in ("r3", "unknown", "r2 ", " ", None, ["r1"]):
+            with self.subTest(ref=ref):
+                self.entry["locator_corrections"] = [self.address(ref=ref)]
+                self.assertEqual(self.run_cli()[0], 1)
+
+    def test_unread_entries_cannot_have_locator_corrections(self):
+        self.entry.update(status="unread", readings=[], locator_corrections=[self.address()])
+        self.assertEqual(self.run_cli(before=False)[0], 1)
+
+    def test_invalid_locator_corrections(self):
+        valid = self.address()
+        bad_items = [None, [], "x", {}, {"value": "new"}, dict(valid, extra=2),
+                     dict(valid, reason=" "), dict(valid, value=3), self.address(self.entry["locator"] + " ")]
+        for value in [None, {}, False, valid, [valid, valid]] + [[x] for x in bad_items]:
+            with self.subTest(value=value):
+                self.entry["locator_corrections"] = value
+                self.assertEqual(self.run_cli()[0], 1)
+
+    def test_current_address_needs_support_after_a_withdrawal(self):
+        self.entry["locator_corrections"] = [self.address(ref="r1")]
+        self.old = deepcopy(self.new)
+        self.correct()
+        self.assertEqual(self.run_cli()[0], 1)
+        self.entry["locator_corrections"].append(dict(self.address(ref="r8"),
+                                                       reason="the name changed, the number still matches"))
+        self.kept()
+        self.assertEqual(check_scans.report(self.new)["withdrawn"], 1)
+
+    def test_duplicate_current_address_in_either_order(self):
+        self.entry["locator_corrections"] = [self.address()]
+        second = frame("extra", "41", "act-c", [reading("r9", "two")], locator="female column, No. 17 ")
+        self.first["entries"].append(second["entries"][0])
+        for _ in range(2):
+            self.first["entries"].reverse()
+            self.assertIn("duplicate current locator", self.run_cli()[1])
+        second["entries"][0]["locator_corrections"] = [self.address("male column, No. 17", "r9")]
+        self.kept()
+
+    def test_address_correction_cannot_excuse_replacing_original_key(self):
+        self.entry["locator_corrections"] = [self.address()]
+        self.entry["locator"] = "female column, No. 9"
+        self.lost("locator of an earlier reading changed")
+
     # --- blind readings
     def test_correction_is_never_blind(self):
         for reader in ("one", "three"):

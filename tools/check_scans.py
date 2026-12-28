@@ -38,6 +38,44 @@ def check(manifest, root):
     return inspect(manifest, Path(root).resolve(strict=True))[0]
 
 
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. The old locator still identifies the observation in earlier exports.
+def current_locator(entry):
+    """Return the accepted address from a validated entry without losing its original spelling."""
+    amendments = entry.get("locator_corrections", [])
+    return (amendments[-1]["value"] if amendments else entry["locator"]).strip()
+
+
+def locator_errors(entry, loc):
+    amendments = entry.get("locator_corrections", [])
+    if not isinstance(amendments, list):
+        return [f"{loc}: locator_corrections must be a list"]
+    if not amendments:
+        return []
+    if entry.get("status") == "unread":
+        return [f"{loc}: read the entry before correcting its locator"]
+    versions = entry.get("readings")
+    if not isinstance(versions, list):
+        return [f"{loc}: locator corrections require readings"]
+    readings = {v["id"]: v for v in versions if isinstance(v, dict) and nonempty(v.get("id"))}
+    last = entry["locator"].strip()
+    for i, item in enumerate(amendments):
+        pos = f"{loc}.locator_corrections[{i}]"
+        if (not isinstance(item, dict) or set(item) != {"value", "reason", "reading_id"}
+                or not all(map(nonempty, item.values()))):
+            return [f"{pos}: require value, reason and reading_id"]
+        if item["reading_id"] not in readings:
+            return [f"{pos}: cite a reading in this entry"]
+        if item["value"].strip() == last and not (
+                i and readings[amendments[i - 1]["reading_id"]].get("withdrawn")
+                and item["reading_id"] != amendments[i - 1]["reading_id"]):
+            return [f"{pos}: locator did not change"]
+        last = item["value"].strip()
+    # A withdrawn reading can explain a past mistake. The last decision needs current support.
+    if readings[amendments[-1]["reading_id"]].get("withdrawn"):
+        return [f"{loc}: the current locator cites a withdrawn reading"]
+    return []
+
+
 def inspect(manifest, root=None):
     """Return errors and the reading ids whose blind flag is false by its own evidence.
 
@@ -73,16 +111,25 @@ def inspect(manifest, root=None):
         if not isinstance(entries, list) or not entries:
             errors.append(f"{at}: missing entries")
             entries = []
-        locators = set()
+        locators, current = set(), set()
         for j, entry in enumerate(entries):
             loc = f"{at}.entries[{j}]"
             required = ("locator", "independence_group", "coverage", "decision")
             if not isinstance(entry, dict) or not all(nonempty(entry.get(k)) for k in required):
                 errors.append(f"{loc}: missing locator, origin, coverage or decision")
                 continue
-            if entry["locator"].strip() in locators:
+            duplicate = entry["locator"].strip() in locators
+            if duplicate:
                 errors.append(f"{loc}: duplicate locator, specify the column or section")
             locators.add(entry["locator"].strip())
+            problems = locator_errors(entry, loc)
+            if problems:
+                errors.extend(problems)
+            else:
+                place = current_locator(entry)
+                if place in current and not duplicate:
+                    errors.append(f"{loc}: duplicate current locator on this frame")
+                current.add(place)
             if entry.get("status", "read") not in ("read", "partial", "unread", "conflict"):
                 errors.append(f"{loc}: invalid reading status")
             versions = entry.get("readings")
@@ -198,6 +245,9 @@ def compare(before, after):
                     else:
                         errors.append(f"{loc}: an unread entry disappeared")
             if now and versions:
+                prior = entry.get("locator_corrections", [])
+                if now.get("locator_corrections", [])[:len(prior)] != prior:
+                    errors.append(f"{loc}: locator correction history changed, append a correction instead")
                 if now["independence_group"].strip() != entry["independence_group"].strip():
                     errors.append(f"{loc}: earlier readings were attached to another origin")
                 status, later = entry.get("status", "read"), now.get("status", "read")
@@ -234,6 +284,7 @@ def report(data):
     return {
         "frames": len(data["frames"]), "entries": len(entries),
         "readings": total, "withdrawn": total - sum(map(len, active)),
+        "locator_corrections": sum(len(e.get("locator_corrections", [])) for e in reviewed),
         "reported_origins": len({e["independence_group"].strip() for e in reviewed}),
         "unread": len(entries) - len(reviewed),
         "partial": sum(e.get("status") == "partial" for e in reviewed),

@@ -107,6 +107,31 @@ When reading an unread entry, keep its locator. You can add a column, for exampl
 `male column, No. 8` for `No. 8`. An unrelated entry cannot stand in for the missing one.
 A change of coordinates or a correction to an old locator needs human review.
 
+**Wrong row number on the right image.** Keep the original `locator` as the key for earlier exports.
+After checking the same row again, append a decision to that entry's `locator_corrections` list.
+For example, a neighbouring number may show that a fold hid a digit.
+
+```json
+{
+  "locator_corrections": [
+    {
+      "value": "female column, No. 17 (inferred)",
+      "reason": "The adjacent rows are 16 and 18.",
+      "reading_id": "r2"
+    }
+  ]
+}
+```
+
+The last value gives the current address. Use `current_locator(entry)` after validation.
+Keep any uncertainty in the address itself when quoting the row.
+Each decision must cite a reading in this entry. The latest one needs an active reading.
+If that reading is withdrawn, append another decision citing its replacement, even if the address stays the same.
+To undo a change, append the earlier value again with a reason.
+Use `--before` to catch a missing or rewritten decision. The checker counts amendments separately.
+It rejects identical current addresses on the same frame. Compare spelling variants by hand.
+A different row or image needs its own entry.
+
 A correction always has `blind: false`. The checker also flags identical readings of two or more
 words by one reader in separate entries of the same origin if both are marked blind.
 A short name can trigger this check. Verify the reading order. A single word or a changed
