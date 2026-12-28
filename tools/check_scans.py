@@ -4,6 +4,7 @@
 With --before, compare with a previous manifest. Use --numbers separately to check one numbered column.
 Use --months separately to compare written totals with both date columns.
 Use --pairs separately to check proposed links between two lists with one row per person in each.
+Use --rows separately to compare two readings by image, position and column.
 """
 import argparse
 from hashlib import sha256
@@ -423,6 +424,63 @@ def pair_counts(data):
     }
 
 
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A missing row shifts the rest of one image. Never align it by a clerk's repeated number.
+def compare_rows(data):
+    """Compare only complete frames, in the order fixed before transcription. Print positions only."""
+    if not isinstance(data, dict) or set(data) != {"columns", "expected", "first", "second"}:
+        raise ValueError("expected columns, expected, first and second")
+    columns = data["columns"]
+    if (not isinstance(columns, list) or not columns or not all(map(nonempty, columns))
+            or len({c.strip() for c in columns}) != len(columns)):
+        raise ValueError("give distinct column names in reading order")
+    frames = data["expected"]
+    if not isinstance(frames, list) or not frames:
+        raise ValueError("expected a nonempty list of images")
+    counts = {}
+    for frame in frames:
+        if (not isinstance(frame, dict) or set(frame) != {"sha256", "rows"}
+                or not isinstance(frame["sha256"], str) or not re.fullmatch("[a-f0-9]{64}", frame["sha256"])
+                or type(frame["rows"]) is not int or frame["rows"] < 0 or frame["sha256"] in counts):
+            raise ValueError("each image needs a unique lowercase SHA-256 and a nonnegative row count")
+        counts[frame["sha256"]] = frame["rows"]
+    readings = data["first"], data["second"]
+    for reading in readings:
+        if not isinstance(reading, dict) or not reading.keys() <= counts.keys():
+            raise ValueError("key each reading by the original image hashes in expected")
+        for rows in reading.values():
+            if not isinstance(rows, list):
+                raise ValueError("each image needs a list of rows")
+            for row in rows:
+                if (not isinstance(row, list) or len(row) != len(columns)
+                        or any(cell is not None and not nonempty(cell) for cell in row)):
+                    raise ValueError("give one literal string or null per column")
+
+    unaligned, uncertain, different, repeats = [], [], [], []
+    compared = 0
+    for position, (key, count) in enumerate(counts.items(), 1):
+        sizes = [len(r[key]) if key in r else None for r in readings]
+        if sizes != [count, count]:
+            unaligned.append({"image": position, "expected": count, "first": sizes[0], "second": sizes[1]})
+            continue
+        compared += count
+        seen = {}
+        for i, (left, right) in enumerate(zip(data["first"][key], data["second"][key]), 1):
+            for side, row in enumerate((left, right), 1):
+                first = seen.setdefault((side, tuple(row)), i)
+                if first != i:
+                    repeats.append({"image": position, "reading": side, "rows": [first, i]})
+            for j, (a, b) in enumerate(zip(left, right), 1):
+                if any(s is None or re.search(r"[?\[\]…\ufffd]|\.{3}", s) for s in (a, b)):
+                    uncertain.append([position, i, j])
+                elif a != b:
+                    different.append([position, i, j])
+    return {
+        "images": len(frames), "expected_rows": sum(counts.values()), "compared_rows": compared,
+        "unaligned": unaligned, "uncertain_at": uncertain, "different_at": different,
+        "repeats": repeats, "review": not compared or bool(unaligned or uncertain or different or repeats),
+    }
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     inputs = parser.add_mutually_exclusive_group(required=True)
@@ -430,14 +488,16 @@ def main(argv=None):
     inputs.add_argument("--numbers", type=Path, action=SingleInput, help="one numbered column in book order, in a separate JSON file")
     inputs.add_argument("--months", type=Path, action=SingleInput, help="monthly totals and two months per row in a separate JSON file")
     inputs.add_argument("--pairs", type=Path, action=SingleInput, help="row counts and candidate pairs in a separate JSON file")
+    inputs.add_argument("--rows", type=Path, action=SingleInput, help="two readings by image in a separate JSON file")
     parser.add_argument("--root", type=Path, action=SingleInput, help="image directory, defaults to the manifest directory")
     parser.add_argument("--before", type=Path, action=SingleInput, help="previous manifest, its images are not needed")
     args = parser.parse_args(argv)
-    if args.numbers or args.months or args.pairs:
+    if args.numbers or args.months or args.pairs or args.rows:
         if args.before or args.root:
             parser.error("--before and --root require a scan manifest")
         path, evaluate = next((path, check_fn) for path, check_fn in (
-            (args.numbers, numbering), (args.months, monthly_counts), (args.pairs, pair_counts)
+            (args.numbers, numbering), (args.months, monthly_counts), (args.pairs, pair_counts),
+            (args.rows, compare_rows),
         ) if path is not None)
         try:
             column = loads_unique(path.read_text(encoding="utf-8-sig"))

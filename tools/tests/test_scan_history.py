@@ -474,6 +474,105 @@ class PairCounts(unittest.TestCase):
                 self.assertEqual(run(*extra).returncode, 2)
 
 
+class RowsByImage(unittest.TestCase):
+    def setUp(self):
+        self.a, self.b = (sha256(c).hexdigest() for c in (b"a", b"b"))
+        table = {self.a: [["4", "A"], ["4", "B"]], self.b: [["5", "C"]]}
+        self.data = dict(columns=["number", "child"],
+                         expected=[dict(sha256=k, rows=len(rows)) for k, rows in table.items()],
+                         first=table, second=deepcopy(table))
+
+    def test_order_is_local_to_the_image_and_two_children_can_share_a_number(self):
+        self.data["second"] = dict(reversed(list(self.data["second"].items())))
+        self.assertFalse(check_scans.compare_rows(self.data)["review"])
+        self.data["second"][self.a].reverse()
+        before = deepcopy(self.data)
+        report = check_scans.compare_rows(self.data)
+        self.assertTrue(report["review"])
+        self.assertEqual(report["different_at"], [[1, 1, 2], [1, 2, 2]])
+        self.assertEqual(report["compared_rows"], 3)
+        self.assertEqual(self.data, before)
+
+    def test_equal_total_with_row_on_neighboring_image(self):
+        self.data["first"][self.b].insert(0, self.data["first"][self.a].pop())
+        report = check_scans.compare_rows(self.data)
+        self.assertEqual(report["unaligned"], [
+            dict(image=1, expected=2, first=1, second=2), dict(image=2, expected=1, first=2, second=1)])
+        self.assertEqual(report["compared_rows"], 0)
+        self.assertEqual(report["different_at"], [])
+        self.assertTrue(report["review"])
+
+    def test_a_shared_omission_and_a_misread_count(self):
+        for reading in ("first", "second"):
+            del self.data[reading][self.a]
+        self.data["second"][self.b][0][1] = "c"
+        self.data["expected"][0]["rows"] = 10**12
+        report = check_scans.compare_rows(self.data)
+        self.assertEqual(report["unaligned"], [dict(image=1, expected=10**12, first=None, second=None)])
+        self.assertEqual(report["compared_rows"], 1)
+        self.assertEqual(report["different_at"], [[2, 1, 2]])
+
+    def test_a_blank_is_an_observation(self):
+        self.data["expected"][0]["rows"] = 0
+        self.data["first"][self.a] = self.data["second"][self.a] = []
+        self.assertFalse(check_scans.compare_rows(self.data)["review"])
+        del self.data["first"][self.a]
+        self.assertTrue(check_scans.compare_rows(self.data)["review"])
+        self.data["first"][self.a] = []
+        self.data["expected"][1]["rows"] = 0
+        self.data["first"][self.b] = self.data["second"][self.b] = []
+        self.assertTrue(check_scans.compare_rows(self.data)["review"])
+
+    def test_matching_templates_require_review(self):
+        for reading in ("first", "second"):
+            self.data[reading][self.a][1] = ["4", "A"]
+        report = check_scans.compare_rows(self.data)
+        self.assertTrue(report["review"])
+        self.assertEqual(report["repeats"], [dict(image=1, reading=i, rows=[1, 2]) for i in (1, 2)])
+        self.assertEqual(report["different_at"], [])
+
+    def test_uncertainty_in_either_reading_stays_open(self):
+        for mark in (None, "[gap]", "A?", "...", "A…", "\ufffd"):
+            for other in (mark, "A"):
+                self.data["first"][self.a][0][1] = mark
+                self.data["second"][self.a][0][1] = other
+                report = check_scans.compare_rows(self.data)
+                self.assertEqual(report["uncertain_at"], [[1, 1, 2]])
+                self.assertEqual(report["different_at"], [])
+                self.assertTrue(report["review"])
+
+    def test_reject_bad_rows_and_unknown_images(self):
+        for change in ({"extra": []}, {"columns": ["n", " n"]}, {"columns": [1]}, {"columns": []},
+                       {"expected": []}, {"expected": [dict(sha256=self.a, rows=True)]},
+                       {"expected": self.data["expected"] * 2}, {"expected": [dict(sha256="a", rows=1)]},
+                       {"first": []}, {"second": {"bad": []}}, {"second": {self.a: None}}):
+            with self.assertRaises(ValueError):
+                check_scans.compare_rows(dict(self.data, **change))
+        for row in ("AB", {}, [], ["one"], ["1", True], [2, "abc"], [" ", "X"], ["1", []], ["1", "Y", "Z"]):
+            with self.assertRaises(ValueError):
+                check_scans.compare_rows(dict(self.data, second={self.a: [row]}))
+
+    def test_command_hides_names_and_rejects_ambiguous_inputs(self):
+        with TemporaryDirectory() as folder:
+            p = Path(folder) / "r.json"
+            cmd = [sys.executable, str(ROOT / "tools/check_scans.py"), "--rows", str(p)]
+            def run(code, *args):
+                proc = subprocess.run(cmd + list(args), capture_output=True, text=True)
+                self.assertEqual(proc.returncode, code)
+                for value in ("private-name", self.a, self.b):
+                    self.assertNotIn(value, proc.stdout + proc.stderr)
+                return proc.stdout
+            p.write_text(json.dumps(self.data), encoding="utf-8-sig")
+            self.assertFalse(json.loads(run(0))["review"])
+            self.data["second"][self.b][0][1] = "private-name"
+            p.write_text(json.dumps(self.data), encoding="utf-8")
+            self.assertTrue(json.loads(run(1))["review"])
+            for args in (("--root", folder), ("--before", str(p)), ("--rows", str(p)), ("--pairs", str(p)), (str(p),)):
+                run(2, *args)
+            p.write_text('{"private-name":1,"private-name":2}', encoding="utf-8")
+            run(2)
+
+
 class Numbering(unittest.TestCase):
     def run_numbers(self, text, *extra):
         with TemporaryDirectory() as td:

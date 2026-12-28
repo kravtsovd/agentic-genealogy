@@ -58,6 +58,11 @@ For an independent search, let each reader list a whole section before naming a 
 Save the first transcription and its checksum. Verify the file in a separate step before
 opening the comparison images. Record any headings, totals or hints already visible.
 A matching checksum shows that the saved text stayed the same. It cannot show what the reader saw first.
+It also cannot show that the text belongs to the right image.
+Before accepting a match, reopen the row, its column heading and the entries on either side.
+When reading one word in isolation, mix in other words from the same hand.
+Keep the first answer, then show the surrounding sentence. If the reader misses clear examples,
+give the doubtful word another reading. A confidence score cannot settle it.
 
 **Brief for a reader**
 
@@ -111,6 +116,45 @@ supplied list covers a whole book. Without the earlier inventory it cannot detec
 The scan inventory and registry are checked separately. Carry a material disagreement into
 the findings, the log and the affected link. An entry marked `conflict` in the inventory alone
 does not remove a registry link from the count.
+
+## Compare two readings by image
+
+Pick a section and count the entries on each original image before comparing names.
+Use the same unit on both passes. For instance, count each child on a shared line.
+Record which side comes first. Keep the image's SHA-256 even if you show readers smaller crops.
+In each pass, write the entries in page order, including blank or unreadable cells.
+Use literal strings for values, including numbers. Use `null` for any uncertain cell.
+Agree on a separate mark for a visibly blank box. Use an empty list for a checked empty image.
+Leave out an image key when the reader missed the image.
+
+In this example the clerk used number 4 twice. The readers differ on the second name.
+Replace the example hash with the digest of the original in your checked scan manifest.
+
+```json
+{
+  "columns": ["number", "name"],
+  "expected": [
+    {"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "rows": 2}
+  ],
+  "first": {
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": [["4", "Anna"], ["4", "Vera"]]
+  },
+  "second": {
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": [["4", "Anna"], ["4", "Vara"]]
+  }
+}
+```
+
+Save this as `rows.json`. Run `python3 tools/check_scans.py --rows rows.json`.
+`different_at` gives `[1, 2, 2]` for image 1, entry 2, column 2. Positions start at 1.
+The report omits all names and hashes. It flags missing images, uncertain cells and repeated
+rows within an image. Question marks, square brackets, ellipses and broken characters count as uncertain.
+If either count differs, the whole image goes into `unaligned`. Reopen that image before matching rows.
+Other images still get compared. Keep the original readings alongside any correction.
+
+Exit code 1 asks for review. Code 2 means the input is invalid. Code 0 means the supplied
+cells match under these checks. Two readers can make the same mistake or see the same hints.
+Run the manifest check separately to verify the images. Neither check proves identity or independence.
 
 ## Check a numbered column
 

@@ -169,6 +169,8 @@ account. Removing it from the calculation disconnects two ancestors. No person i
   and run `python3 tools/check_scans.py path/to/manifest.json`. On each revision add
   `--before path/to/previous-manifest.json` to detect replaced images and lost readings.
   Review scan disagreements against the registry yourself. The two checks run separately.
+  [Compare two readings by image](docs/06-archives-and-databases.md#compare-two-readings-by-image).
+  One entry on the wrong image can leave the total unchanged.
   For a numbered register, [check each column in order](docs/06-archives-and-databases.md#check-a-numbered-column).
   A repeated number and a skipped number can leave the total unchanged.
   The example contains no archive images.
