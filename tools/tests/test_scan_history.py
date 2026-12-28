@@ -287,6 +287,76 @@ class MonthlyCounts(unittest.TestCase):
             return subprocess.run([sys.executable, str(ROOT / "tools/check_scans.py"),
                                    "--months", "list.json", *extra], cwd=td, capture_output=True, text=True)
 
+    def test_wedding_total_cannot_certify_the_four_groups(self):
+        data = dict(section="weddings", totals={"1901-01": 1, "1901-02": 2, "1901-03": 0},
+                    rows=[["1901-01", "repeat", "first"], ["1901-02", None, "repeat"]])
+        process = self.run_months(json.dumps(data))
+        self.assertEqual(process.returncode, 1)
+        result = json.loads(process.stdout)
+        self.assertTrue(result["review"])
+        self.assertEqual(result["unknown_at"], [2])
+        jan, feb, mar = (result["months"][m] for m in data["totals"])
+        self.assertEqual(jan["groups"], [0, 1, 0, 0])
+        self.assertEqual(jan["written"], [None] * 4)
+        self.assertEqual(jan["group_matches"], [None] * 4)
+        self.assertTrue(jan["pairs_match"])
+        self.assertEqual(feb["written_total"], 2)
+        self.assertEqual(feb["pairs"], 1)
+        self.assertIs(feb["pairs_match"], False)
+        self.assertTrue(mar["pairs_match"])
+
+    def test_wedding_total_and_split_months_can_share_one_file(self):
+        data = dict(section="weddings", totals={"1901-01": 1, "1901-02": [0, 0, 1, 0]},
+                    rows=[["1901-01", "repeat", "first"], ["1901-02", "first", "repeat"]])
+        result = check_scans.monthly_counts(data)
+        self.assertTrue(result["review"])
+        self.assertTrue(result["months"]["1901-01"]["pairs_match"])
+        self.assertEqual(result["months"]["1901-02"]["group_matches"], [True] * 4)
+        data["rows"][1][0] = None
+        for item in check_scans.monthly_counts(data)["months"].values():
+            self.assertIsNone(item["pairs_match"])
+
+    def test_unknown_sex_counts_once_for_each_known_date(self):
+        for section, first, second in (("births", "birth", "baptism"), ("deaths", "death", "burial")):
+            data = dict(section=section, totals={"1901-01": 1, "1901-02": 1},
+                        rows=[[None, "1901-01", "1901-02"], ["m", "1901-02", "1901-02"]])
+            process = self.run_months(json.dumps(data))
+            self.assertEqual(process.returncode, 1)
+            result = json.loads(process.stdout)
+            jan, feb = (result["months"][m] for m in data["totals"])
+            self.assertEqual(result["different_months_at"], [1])
+            self.assertEqual(jan[first], [0, 0])
+            self.assertEqual(jan[first + "_total"], 1)
+            self.assertTrue(jan[first + "_total_matches"])
+            self.assertEqual(jan[second + "_total"], 0)
+            self.assertIs(jan[second + "_total_matches"], False)
+            self.assertEqual(feb[second + "_total"], 2)
+            self.assertIs(feb[second + "_total_matches"], False)
+            self.assertEqual(feb[first + "_matches"], [None, None])
+
+    def test_missing_date_only_obscures_its_own_total(self):
+        data = dict(section="deaths", totals={"1901-01": 1, "1901-02": 0, "1901-03": [1, 0]},
+                    rows=[["f", None, "1901-01"], ["m", "1901-03", "1901-03"]])
+        result = check_scans.monthly_counts(data)
+        self.assertTrue(result["review"])
+        for key in ("1901-01", "1901-02"):
+            self.assertIsNone(result["months"][key]["death_total_matches"])
+            self.assertTrue(result["months"][key]["burial_total_matches"])
+        march = result["months"]["1901-03"]
+        self.assertNotIn("written_total", march)
+        self.assertEqual(march["death_matches"], [True, None])
+
+    def test_unsplit_totals_always_need_review(self):
+        for role in ("births", "deaths", "weddings"):
+            row = ["1901-01", "first", "first"] if role == "weddings" else ["f", "1901-01", "1901-01"]
+            data = dict(section=role, totals={"1901-01": 1}, rows=[row])
+            self.assertTrue(check_scans.monthly_counts(data)["review"])
+            for bad in (-1, True, False, 1.0, None, "private", {}, [1]):
+                with self.subTest(section=role, value=bad), self.assertRaises(ValueError):
+                    check_scans.monthly_counts(dict(data, totals={"1901-01": bad}))
+            with self.assertRaises(ValueError):
+                check_scans.monthly_counts(dict(data, totals={"1901-13": 0}))
+
     def test_weddings_can_match_both_margins_but_not_the_pairs(self):
         data = dict(section="weddings", totals={"1901-03": [1, 0, 0, 1]},
                     rows=[["1901-03", "first", "repeat"], ["1901-03", "repeat", "first"]])

@@ -56,6 +56,8 @@ They are short on purpose. The reasoning behind the sharpest ones is in
     results is not all the results. See [03](03-evidence-and-coverage.md).
     [Compare the people behind a total](06-archives-and-databases.md#check-a-monthly-total).
     Births and baptisms can balance while counting different children. Read both sides of the year boundary.
+    Count names and physical lines separately. Two siblings can share one line.
+    Follow a sentence across the fold and back before reading a number as final.
 11. **Coverage before the word "nothing".** Say what the source would have had to contain for its
     silence to mean anything. A land tax list does not name inhabitants; its silence about a person
     is not evidence of absence. Use `context` in the findings for background and `blocked`

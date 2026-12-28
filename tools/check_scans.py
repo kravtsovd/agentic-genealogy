@@ -290,16 +290,26 @@ def _month(key):
             re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", key) is not None)
 
 
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. Some clerks give only a combined count. No group can be inferred from it.
+def _written_counts(month, value, size):
+    """Keep an unsplit total separate from any figures actually written by group."""
+    if not _month(month):
+        raise ValueError("expected YYYY-MM")
+    if type(value) is int and value >= 0:
+        return {"written": [None] * size, "written_total": value}
+    if (not isinstance(value, list) or len(value) != size or
+            any(n is not None and (type(n) is not int or n < 0) for n in value)):
+        raise ValueError(f"expected a nonnegative total or {size} nonnegative counts or nulls")
+    return {"written": value}
+
+
 # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A swap can preserve the number of weddings and each spouse column's totals.
 def _wedding_counts(totals, rows):
     """Count pairs in the order FF, RF, FR, RR. Keep an unread status local to the possible groups."""
     groups = (("first", "first"), ("repeat", "first"), ("first", "repeat"), ("repeat", "repeat"))
     counts = {}
     for key, written in totals.items():
-        if (not _month(key) or not isinstance(written, list) or len(written) != 4 or
-                any(n is not None and (type(n) is not int or n < 0) for n in written)):
-            raise ValueError("expected YYYY-MM and four nonnegative counts or nulls")
-        counts[key] = {"written": written, "pairs": 0, "groups": [0] * 4}
+        counts[key] = {**_written_counts(key, written, 4), "pairs": 0, "groups": [0] * 4}
 
     unknown, outside = [], []
     uncertain = set()
@@ -329,7 +339,8 @@ def _wedding_counts(totals, rows):
     review = bool(not rows or unknown or outside)
     for key, values in counts.items():
         written = values["written"]
-        values["pairs_match"] = None if undated or None in written else values["pairs"] == sum(written)
+        total = values.get("written_total") if None in written else sum(written)
+        values["pairs_match"] = None if undated or total is None else values["pairs"] == total
         values["group_matches"] = [
             None if n is None or (key, i) in uncertain or (None, i) in uncertain else n == values["groups"][i]
             for i, n in enumerate(written)
@@ -371,11 +382,10 @@ def monthly_counts(data):
     fields = events[section]
     counts = {}
     for key, pair in totals.items():
-        if (not _month(key) or not isinstance(pair, list) or len(pair) != 2 or
-                any(n is not None and (type(n) is not int or n < 0) for n in pair)):
-            raise ValueError("expected YYYY-MM and two nonnegative counts or nulls")
-        counts[key] = {"written": pair, **{field: [0, 0] for field in fields},
+        counts[key] = {**_written_counts(key, pair, 2), **{field: [0, 0] for field in fields},
                        **{field + "_only_at": [] for field in fields}}
+        if "written_total" in counts[key]:
+            counts[key].update({field + "_total": 0 for field in fields})
 
     unknown, invalid, moved, backwards, outside = [], [], [], [], []
     # A missing month affects only its own date column. A missing sex affects both counts for that month.
@@ -404,6 +414,9 @@ def monthly_counts(data):
             if first not in counts and second not in counts:
                 outside.append(i)
         for field, key in zip(fields, (first, second)):
+            # A known date counts towards the total even when the sex column is unreadable.
+            if key in counts and "written_total" in counts[key]:
+                counts[key][field + "_total"] += 1
             if sex is None or key is None:
                 for col in (0, 1) if sex is None else (int(sex == "f"),):
                     uncertain.add((key, field, col))
@@ -414,6 +427,11 @@ def monthly_counts(data):
     review = bool(not rows or unknown or invalid or moved or backwards or outside)
     for key, values in counts.items():
         for field in fields:
+            if "written_total" in values:
+                undated = any((None, field, col) in uncertain for col in (0, 1))
+                values[field + "_total_matches"] = (
+                    None if undated else values[field + "_total"] == values["written_total"]
+                )
             matches = []
             for col, written in enumerate(values["written"]):
                 unclear = (key, field, col) in uncertain or (None, field, col) in uncertain

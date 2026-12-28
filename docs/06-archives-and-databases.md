@@ -241,6 +241,19 @@ Here is a fictional example. One child died in December and was buried in Januar
   Exit 2 means the command or file is invalid. Check duplicates and missing pages separately.
   A count alone cannot tell you which date the clerk used.
 
+**When the book gives only a total**, enter a single number for that month.
+For example, `"totals": {"1901-01": 2, "1901-02": [1, 0]}` keeps January unsplit.
+Compare `death_total` and `burial_total` with `written_total` for January.
+The results are `death_total_matches` and `burial_total_matches`. Births use
+`birth` and `baptism` in the same way. A known month counts even if the sex is unclear.
+A missing date leaves its own comparison open. A total alone leaves the groups unchecked,
+so the command still asks for review.
+
+Count physical lines separately. If one burial line serves two named twins, enter two
+people and retain their shared line number in your notes. Confirm the names and dates
+on the other page before applying a shared cause of death. At the fold, follow a number
+written in words to the start of the next line. Read the digits there too.
+
 **Matching totals can hide different people.** Suppose two girls were born a month apart.
 Each baptism fell in the next month. January has one birth and one baptism.
 
@@ -286,7 +299,7 @@ married bride, just as expected. It puts them in different couples.
 Use `python3 tools/check_scans.py --months months.json`. Enter one row per marriage
 with the month, groom and bride in that order. Use the categories only if the book
 supports them. Preserve the exact words and marriage number in the transcription.
-For each month, enter the four written counts in this order.
+When the book gives four counts, enter them in this order.
 
 1. Both marry for the first time.
 2. Only the groom has married before.
@@ -298,6 +311,11 @@ Use `null` for an unknown month, status or count. A row with a known month still
 toward `pairs`. Only rows with two clear statuses and a known month enter `groups`.
 The affected comparisons return `null`. A missing row list entry cannot be detected
 if another row replaces it. Compare the names and record numbers too.
+
+If the clerk counted only weddings, enter the number of couples.
+For example, `"totals": {"1901-03": 2}` checks two weddings, even when a spouse's
+earlier status is missing. `pairs_match` compares the count with `written_total`.
+All four group comparisons stay open. Never enter the number of spouses as the number of pairs.
 
 Exit 0 means the supplied counts match. Exit 1 means review, including unread cells,
 rows outside the listed months or an empty list. Exit 2 means invalid input.
