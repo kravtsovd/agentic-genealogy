@@ -357,7 +357,7 @@ One child's birth can fit two death records when checked separately. It cannot e
 Check the end of the previous volume and the start of the next one before choosing.
 Keep an unpaired record open. A missing page, a namesake or a copying error could explain it.
 
-Use this check only for two lists that allow one entry per person on each side.
+Use this check only for lists where each item can match at most one item on the other side.
 Count twins separately. Resolve duplicate copies first, or compare the different scenarios separately.
 Do not use this rule for repeat appearances, such as several children of one parent.
 
@@ -378,6 +378,32 @@ The two `*_multiple_at` lists locate competing rows. The `*_without_candidate` c
 Exit code 1 asks for review if any row has zero or several options, or a list is empty.
 Exit code 2 signals invalid input. Exit code 0 means only that the supplied choices pair every row exactly once.
 Even a unique way to pair everyone cannot prove identity. The tool never chooses a relative.
+
+### Compare the actual pairs
+
+A household can have different numbers on facing pages. An extra entry on one side changes the gap.
+Keep each original number. Identify continuations first. Check that both sides allow one group per household.
+If a family splits into separate groups, stop and examine the page before using this check.
+
+Fix the full lists in page order. Keep unmatched rows and rows without a number.
+Ask another reader to cover the numbers and use names and kinship words.
+Record both proposals against the same positions. Never renumber after removing unmatched rows.
+Store the evidence for each choice privately.
+
+In this fictional example, both proposals cover three households exactly once.
+
+```json
+{"left_rows": 3, "right_rows": 3,
+ "candidates": [[1,1], [2,2], [3,3]],
+ "second_candidates": [[1,1], [2,3], [3,2]]}
+```
+
+Run the same `--pairs` command. The two proposals each allow three pairs.
+The largest set they have in common contains one pair (`shared.max_pairs`).
+`only_first` and `only_second` locate the differences. The `second` report checks the second list on its own.
+The tool compares every proposed pair, including alternatives outside the largest match.
+With the optional second list, any difference also gives exit code 1. List order does not matter.
+A shared error can still pass. Reopen the source and check each disputed row on both sides.
 
 ## Check the route before ordering
 

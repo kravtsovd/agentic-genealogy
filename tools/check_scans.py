@@ -4,7 +4,7 @@
 With --before, compare with a previous manifest. Use --numbers separately to check one numbered column.
 Use --tally separately to test a count of people with unreadable column marks.
 Use --months separately to check date columns or the four groups in a wedding summary.
-Use --pairs separately to check proposed links between two lists with one row per person in each.
+Use --pairs separately to check one-to-one links and compare two sets of proposed pairs.
 Use --rows separately to compare two readings by image, position and column.
 """
 import argparse
@@ -529,17 +529,11 @@ def _has_alternative(options, incoming, match, owner):
     return len(queue) < len(match)
 
 
-def pair_counts(data):
-    """Bounds given the proposed candidates only. Never infer a link from a maximum."""
-    if not isinstance(data, dict) or set(data) != {"left_rows", "right_rows", "candidates"}:
-        raise ValueError("expected left_rows, right_rows and candidates")
-    left_rows, right_rows = data["left_rows"], data["right_rows"]
-    if any(type(n) is not int or n < 0 for n in (left_rows, right_rows)):
-        raise ValueError("row counts must be nonnegative integers")
-    if not isinstance(data["candidates"], list):
+def _pair_bounds(left_rows, right_rows, candidates):
+    if not isinstance(candidates, list):
         raise ValueError("expected a list of candidate pairs")
     options, incoming = {}, {}
-    for pair in data["candidates"]:
+    for pair in candidates:
         if (not isinstance(pair, list) or len(pair) != 2 or
                 any(type(x) is not int or not 1 <= x <= n for x, n in zip(pair, (left_rows, right_rows)))):
             raise ValueError("expected two row positions within the lists, starting at 1")
@@ -552,14 +546,35 @@ def pair_counts(data):
     match, owner = _maximum_pairs(options)
     n = len(match)
     return {
-        "left_rows": left_rows, "right_rows": right_rows, "candidate_pairs": len(data["candidates"]),
+        "left_rows": left_rows, "right_rows": right_rows, "candidate_pairs": len(candidates),
         "max_pairs": n, "multiple_maxima": _has_alternative(options, incoming, match, owner),
         "min_unpaired_left": left_rows - n, "min_unpaired_right": right_rows - n,
         "left_without_candidate": left_rows - len(options), "right_without_candidate": right_rows - len(incoming),
         "left_multiple_at": sorted(i for i, choices in options.items() if len(choices) > 1),
         "right_multiple_at": sorted(i for i, count in incoming.items() if count > 1),
-        "review": not (0 < n == left_rows == right_rows == len(data["candidates"])),
+        "review": not (0 < n == left_rows == right_rows == len(candidates)),
     }
+
+
+def pair_counts(data):
+    """Bounds given the proposed candidates only. Never infer a link from a maximum."""
+    keys = {"left_rows", "right_rows", "candidates"}
+    if not isinstance(data, dict) or set(data) not in (keys, keys | {"second_candidates"}):
+        raise ValueError("expected left_rows, right_rows, candidates and optionally second_candidates")
+    sizes = data["left_rows"], data["right_rows"]
+    if any(type(n) is not int or n < 0 for n in sizes):
+        raise ValueError("row counts must be nonnegative integers")
+    report = _pair_bounds(*sizes, data["candidates"])
+    if "second_candidates" in data:
+        # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. Two perfect counts can cover entirely different pairs.
+        # Compare the proposals on the same fixed rows, never an arbitrary maximum matching.
+        report["second"] = _pair_bounds(*sizes, data["second_candidates"])
+        a, b = (set(map(tuple, data[key])) for key in ("candidates", "second_candidates"))
+        report["only_first"] = [list(p) for p in sorted(a - b)]
+        report["only_second"] = [list(p) for p in sorted(b - a)]
+        report["shared"] = _pair_bounds(*sizes, [list(p) for p in a & b])
+        report["review"] = report["review"] or a != b
+    return report
 
 
 # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A missing row shifts the rest of one image. Never align it by a clerk's repeated number.

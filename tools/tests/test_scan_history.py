@@ -748,6 +748,63 @@ class PairCounts(unittest.TestCase):
                         self.assertEqual((result["max_pairs"], result["multiple_maxima"]), (n, count > 1))
                         break
 
+    def test_compare_perfect_counts_on_different_pairs(self):
+        first = [[2, 2], [3, 3], [1, 1]]
+        second = [[3, 2], [2, 3], [1, 1]]
+        report = check_scans.pair_counts(dict(left_rows=3, right_rows=3, candidates=first,
+                                               second_candidates=second))
+        self.assertTrue(report["review"])
+        self.assertEqual((report["max_pairs"], report["second"]["max_pairs"]), (3, 3))
+        self.assertEqual(report["only_first"], [[2, 2], [3, 3]])
+        self.assertEqual(report["only_second"], [[2, 3], [3, 2]])
+        self.assertEqual(report["shared"], self.check(3, 3, [1, 1]))
+
+    def test_an_extra_candidate_is_still_a_difference(self):
+        data = dict(left_rows=2, right_rows=2, candidates=[[2, 2], [1, 1]])
+        second = [[1, 1], [2, 2]]
+        same = check_scans.pair_counts(dict(data, second_candidates=second))
+        self.assertFalse(same["review"])
+        self.assertEqual(same["only_first"] + same["only_second"], [])
+        self.assertEqual(same["shared"], check_scans.pair_counts(data))
+        extra = check_scans.pair_counts(dict(data, second_candidates=second + [[1, 2]]))
+        self.assertTrue(extra["review"])
+        self.assertEqual(extra["only_second"], [[1, 2]])
+        self.assertFalse(extra["shared"]["review"])
+        self.assertFalse(extra["second"]["multiple_maxima"])
+        self.assertEqual(data["candidates"], [[2, 2], [1, 1]])
+
+    def test_shared_ambiguity_and_empty_list(self):
+        choices = [[1, 1], [1, 2], [2, 1], [2, 2]]
+        data = dict(left_rows=2, right_rows=2, candidates=choices)
+        equal = check_scans.pair_counts(dict(data, second_candidates=choices))
+        self.assertTrue(equal["review"])
+        self.assertTrue(equal["shared"]["multiple_maxima"])
+        missing = check_scans.pair_counts(dict(data, second_candidates=[]))
+        self.assertEqual(missing["shared"], self.check(2, 2))
+        self.assertEqual(missing["only_first"], choices)
+        other = check_scans.pair_counts(dict(data, second_candidates=choices[2:]))
+        self.assertEqual(other["shared"]["max_pairs"], 1)
+        self.assertEqual(other["shared"]["left_without_candidate"], 1)
+
+    def test_one_extra_group_in_the_middle_changes_the_rest(self):
+        data = dict(left_rows=4, right_rows=5, candidates=[[1, 1], [2, 2], [3, 3], [4, 4]],
+                    second_candidates=[[1, 1], [2, 2], [3, 4], [4, 5]])
+        result = check_scans.pair_counts(data)
+        self.assertEqual(result["only_first"], [[3, 3], [4, 4]])
+        self.assertEqual(result["only_second"], [[3, 4], [4, 5]])
+        self.assertEqual(result["shared"]["max_pairs"], 2)
+        self.assertEqual(result["shared"]["min_unpaired_right"], 3)
+        self.assertTrue(result["review"])
+
+    def test_reject_bad_second_list_before_comparing(self):
+        data = dict(left_rows=2, right_rows=1, candidates=[[1, 1]])
+        for bad in (False, None, 0, {}, [1], [[1, 1], [1, 1]], [[1, 2]], [[True, 1]],
+                    [[1, 1.0]], [[0, 1]], [[1, []]], [[1, 1, 1]]):
+            with self.assertRaises(ValueError):
+                check_scans.pair_counts(dict(data, second_candidates=bad))
+        with self.assertRaises(ValueError):
+            check_scans.pair_counts(dict(left_rows=2, right_rows=1, second_candidates=[]))
+
     def test_reject_malformed_pairs(self):
         valid = dict(left_rows=1, right_rows=1, candidates=[[1, 1]])
         for bad in (None, [], {}, dict(valid, note="x"), dict(valid, candidates=None),
@@ -775,6 +832,14 @@ class PairCounts(unittest.TestCase):
                 self.assertNotIn("private name", result.stdout + result.stderr)
                 if code != 2:
                     self.assertEqual(json.loads(result.stdout)["max_pairs"], len(choices))
+            for other, code in (([[1, 1]], 0), ([], 1), ([["private name", 1]], 2)):
+                p.write_text(json.dumps(dict(left_rows=1, right_rows=1, candidates=[[1, 1]],
+                                              second_candidates=other)), encoding="utf-8")
+                result = run()
+                self.assertEqual(result.returncode, code)
+                self.assertNotIn("private name", result.stdout + result.stderr)
+                if code != 2:
+                    self.assertEqual(json.loads(result.stdout)["shared"]["max_pairs"], len(other))
             p.write_text('{"left_rows":1,"left_rows":2,"right_rows":0,"candidates":[]}', encoding="utf-8")
             self.assertEqual(run().returncode, 2)
             p.write_text('{"left_rows":1,"right_rows":1,"candidates":[[1,1]]}', encoding="utf-8")
