@@ -276,6 +276,104 @@ class ScanHistory(unittest.TestCase):
         self.kept()
 
 
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. Enumerate readings independently of the arithmetic used to test the written figures.
+class TallyCounts(unittest.TestCase):
+    def test_count_already_excludes_the_written_figures(self):
+        data = dict(written=[3, 1], total=4, rows=["f", "f", "m", None])
+        old = deepcopy(data)
+        result = check_scans.tally_counts(data)
+        self.assertEqual(data, old)
+        self.assertEqual(result["minimum"], [1, 2])
+        self.assertEqual(result["maximum"], [2, 3])
+        self.assertEqual(result["unknown_at"], [4])
+        self.assertEqual(result["matches"], [False, False])
+        self.assertTrue(result["total_matches"])
+        self.assertFalse(result["possible"])
+
+    def test_one_unclear_mark_cannot_supply_two_shortfalls(self):
+        out = check_scans.tally_counts(dict(written=[2, 2], rows=["f", None, "m"]))
+        self.assertEqual(out["matches"], [None, None])
+        self.assertIs(out["possible"], False)
+        self.assertTrue(out["review"])
+
+    def test_unreadable_figures_and_empty_input_never_pass(self):
+        result = check_scans.tally_counts(dict(written=[None, None], rows=["m"]))
+        self.assertIsNone(result["possible"])
+        self.assertTrue(result["review"])
+        self.assertTrue(check_scans.tally_counts(dict(written=[0, 0], rows=[]))["review"])
+        out = check_scans.tally_counts(dict(written=[None, 0], total=1, rows=["m"]))
+        self.assertTrue(out["possible"])
+        self.assertTrue(out["review"])
+        self.assertEqual(out["written"], [None, 0])
+
+    def test_each_small_tally_against_every_completion(self):
+        for size in range(5):
+            choices = [None, *range(size + 2)]
+            for rows in product(("m", "f", None), repeat=size):
+                outcomes = set()
+                for fill in product(("m", "f"), repeat=rows.count(None)):
+                    remaining = iter(fill)
+                    whole = [x or next(remaining) for x in rows]
+                    outcomes.add((whole.count("m"), whole.count("f")))
+                for a, b in product(choices, repeat=2):
+                    totals = [None, size, size + 1]
+                    for total in totals:
+                        data = dict(written=[a, b], total=total, rows=list(rows))
+                        actual = check_scans.tally_counts(data)
+                        expected = any(a in (None, m) and b in (None, f) and total in (None, m + f)
+                                       for m, f in outcomes)
+                        if a is b is total is None:
+                            expected = None
+                        self.assertIs(actual["possible"], expected)
+                        clean = bool(rows and None not in rows and None not in (a, b) and expected)
+                        self.assertIs(actual["review"], not clean)
+
+    def test_month_checks_use_only_their_own_date_column(self):
+        month, other = "1901-01", "1901-02"
+        data = dict(section="deaths", totals={month: [1, 1]},
+                    rows=[["m", month, month], ["f", month, other], [None, month, month]])
+        out = check_scans.monthly_counts(data)["months"][month]
+        self.assertFalse(out["death_possible"])
+        self.assertTrue(out["burial_possible"])
+        self.assertEqual(out["burial_matches"], [None, None])
+        data["rows"][1][2] = None
+        out = check_scans.monthly_counts(data)["months"][month]
+        self.assertIsNone(out["burial_possible"])
+        self.assertFalse(out["death_possible"])
+
+    def test_malformed_inputs(self):
+        valid = dict(written=[1, 0], rows=["m"])
+        for patch in (dict(total=True), dict(total=-1), dict(written=1), dict(written=[1]),
+                      dict(written=[1, 0, 0]), dict(written=[1.0, 0]), dict(written=[0, False]),
+                      dict(written=[-1, 1]), dict(rows="m"), dict(rows=[{}]), dict(rows=["M"]),
+                      dict(extra="private")):
+            with self.assertRaises(ValueError):
+                check_scans.tally_counts({**valid, **patch})
+        for bad in (None, {}, [], dict(rows=[]), dict(written=[1, 0])):
+            with self.assertRaises(ValueError):
+                check_scans.tally_counts(bad)
+
+    def test_tally_cli_is_separate_and_keeps_bad_inputs_private(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "counts.json"
+            def invoke(source, *extra):
+                path.write_text(source, encoding="utf-8-sig")
+                return subprocess.run([sys.executable, str(ROOT / "tools/check_scans.py"),
+                                       "--tally", str(path), *extra], text=True, capture_output=True)
+            valid = '{"written":[0,1],"rows":["f"]}'
+            self.assertEqual(invoke(valid).returncode, 0)
+            result = invoke('{"written":[0,1],"rows":[null]}')
+            self.assertEqual(result.returncode, 1)
+            self.assertTrue(json.loads(result.stdout)["possible"])
+            for source in ('{"written":[1,0],"rows":["secret_text"]}',
+                           '{"written":[1,0],"rows":[],"rows":["secret_text"]}'):
+                result = invoke(source)
+                self.assertEqual(result.returncode, 2)
+                self.assertNotIn("secret_text", result.stdout + result.stderr)
+            for option in ("--months", "--rows", "--tally", "--numbers", "--pairs", "--root", "--before"):
+                self.assertEqual(invoke(valid, option, str(path)).returncode, 2)
+
+
 class MonthlyCounts(unittest.TestCase):
     def setUp(self):
         self.data = dict(section="deaths", totals={"1901-01": [1, 1]},

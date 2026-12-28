@@ -2,6 +2,7 @@
 """Check a private scan manifest against local files. Never download a missing image.
 
 With --before, compare with a previous manifest. Use --numbers separately to check one numbered column.
+Use --tally separately to test a count of people with unreadable column marks.
 Use --months separately to check date columns or the four groups in a wedding summary.
 Use --pairs separately to check proposed links between two lists with one row per person in each.
 Use --rows separately to compare two readings by image, position and column.
@@ -285,6 +286,42 @@ def numbering(data):
     }
 
 
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. Each unreadable mark can fill one column only, even if each figure fits alone.
+def _bounds(known, missing, written, total):
+    ceiling = [n + missing for n in known]
+    matches = []
+    for low, high, goal in zip(known, ceiling, written):
+        if goal is None or (missing and low <= goal <= high):
+            matches.append(None)
+        else:
+            matches.append(low == goal)
+    size = sum(known) + missing
+    total_matches = None if total is None else total == size
+    possible = False not in matches and total_matches is not False
+    if None not in written:
+        possible = possible and sum(written) == size
+    elif written == [None, None] and total is None:
+        possible = None
+    return {"minimum": known, "maximum": ceiling, "matches": matches,
+            "total_matches": total_matches, "possible": possible}
+
+
+def tally_counts(data):
+    """Test the written figures for one complete set of people without filling any blanks."""
+    if not isinstance(data, dict) or set(data) - {"total"} != {"written", "rows"}:
+        raise ValueError("expected written, rows and an optional total")
+    written, total, rows = data["written"], data.get("total"), data["rows"]
+    if (not isinstance(written, list) or len(written) != 2 or
+            any(n is not None and (type(n) is not int or n < 0) for n in (*written, total))):
+        raise ValueError("expected two counts and an optional total, each a nonnegative integer or null")
+    if not isinstance(rows, list) or any(x not in ("m", "f", None) for x in rows):
+        raise ValueError("expected a list of m, f or null marks")
+    unknown = [i for i, mark in enumerate(rows, 1) if mark is None]
+    limits = _bounds([rows.count("m"), rows.count("f")], len(unknown), written, total)
+    return {"written": written, "written_total": total, "rows": len(rows), "unknown_at": unknown,
+            **limits, "review": bool(not rows or unknown or None in written or not limits["possible"])}
+
+
 def _month(key):
     return (isinstance(key, str) and not key.startswith("0000") and
             re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", key) is not None)
@@ -390,6 +427,7 @@ def monthly_counts(data):
     unknown, invalid, moved, backwards, outside = [], [], [], [], []
     # A missing month affects only its own date column. A missing sex affects both counts for that month.
     uncertain = set()
+    missing = {}
     for i, row in enumerate(rows, 1):
         if not isinstance(row, list) or len(row) != 3 or row[0] not in ("m", "f", None):
             raise ValueError("expected a column (m, f or null) and two date fields per row")
@@ -417,6 +455,8 @@ def monthly_counts(data):
             # A known date counts towards the total even when the sex column is unreadable.
             if key in counts and "written_total" in counts[key]:
                 counts[key][field + "_total"] += 1
+            if sex is None and key in counts:
+                missing[key, field] = missing.get((key, field), 0) + 1
             if sex is None or key is None:
                 for col in (0, 1) if sex is None else (int(sex == "f"),):
                     uncertain.add((key, field, col))
@@ -427,8 +467,11 @@ def monthly_counts(data):
     review = bool(not rows or unknown or invalid or moved or backwards or outside)
     for key, values in counts.items():
         for field in fields:
+            undated = any((None, field, col) in uncertain for col in (0, 1))
+            values[field + "_possible"] = None if undated else _bounds(
+                values[field], missing.get((key, field), 0), values["written"], values.get("written_total")
+            )["possible"]
             if "written_total" in values:
-                undated = any((None, field, col) in uncertain for col in (0, 1))
                 values[field + "_total_matches"] = (
                     None if undated else values[field + "_total"] == values["written_total"]
                 )
@@ -581,18 +624,19 @@ def main(argv=None):
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("manifest", type=Path, nargs="?")
     inputs.add_argument("--numbers", type=Path, action=SingleInput, help="one numbered column in book order, in a separate JSON file")
+    inputs.add_argument("--tally", type=Path, action=SingleInput, help="written figures and one column mark per person")
     inputs.add_argument("--months", type=Path, action=SingleInput, help="monthly totals and event rows in a separate JSON file")
     inputs.add_argument("--pairs", type=Path, action=SingleInput, help="row counts and candidate pairs in a separate JSON file")
     inputs.add_argument("--rows", type=Path, action=SingleInput, help="two readings by image in a separate JSON file")
     parser.add_argument("--root", type=Path, action=SingleInput, help="image directory, defaults to the manifest directory")
     parser.add_argument("--before", type=Path, action=SingleInput, help="previous manifest, its images are not needed")
     args = parser.parse_args(argv)
-    if args.numbers or args.months or args.pairs or args.rows:
+    if args.numbers or args.tally or args.months or args.pairs or args.rows:
         if args.before or args.root:
             parser.error("--before and --root require a scan manifest")
         path, evaluate = next((path, check_fn) for path, check_fn in (
             (args.numbers, numbering), (args.months, monthly_counts), (args.pairs, pair_counts),
-            (args.rows, compare_rows),
+            (args.rows, compare_rows), (args.tally, tally_counts),
         ) if path is not None)
         try:
             column = loads_unique(path.read_text(encoding="utf-8-sig"))

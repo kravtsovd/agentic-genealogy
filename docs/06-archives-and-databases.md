@@ -210,6 +210,31 @@ It cannot rule out a missing page, a repeated event or a wrongly chosen range.
 Exit code 2 means the input or command could not be read.
 This check runs separately from the image and history checks.
 
+## Check a count with blanks
+
+Can the written figures still be right? Count one complete section first.
+Use the same people for the total and both columns. Run each district separately.
+Two children sharing one line need two entries.
+
+Run `python3 tools/check_scans.py --tally counts.json` on a file like this one.
+
+```json
+{"written": [3, 1], "total": 4, "rows": ["f", "f", "m", null]}
+```
+
+- Copy the male and female figures in that order. Use `null` for an unreadable figure.
+  Omit `total` if the book gives no separate total.
+- Copy each person's column mark in order. Use `null` where the mark is missing.
+  Keep a count based on names separate.
+- The four people match the total. Yet two female marks already exceed one.
+  Even if the blank belonged to the male column, it could reach only two.
+  The command reports `minimum`, `maximum`, and `possible: false`.
+- A single blank cannot fill both columns. The command checks both figures together.
+  With no written figure, `possible` is `null`. A possible count cannot identify a person.
+- Exit 0 requires readable marks, both figures and agreement on a nonempty list.
+  Exit 1 calls for review, including a possible count with gaps. Exit 2 means invalid input.
+  Recheck the images, district boundaries and your transcription before questioning the book.
+
 ## Check a monthly total
 
 Copy the totals before changing any disputed row. Count births and baptisms separately.
@@ -237,6 +262,10 @@ Here is a fictional example. One child died in December and was buried in Januar
 - The output counts the readable cells. A comparison is `null` where a gap might affect it.
   Row numbers start at 1. Check `unknown_at`, reversed dates in `backwards_at`, and rows
   entirely outside the chosen months in `outside_at`. Each needs review, as does an empty list.
+- For births and deaths, check each date column separately, for example `birth_possible`
+  and `baptism_possible`. A false value rules out that count even with missing column marks.
+  If a month is unreadable in a date column, this test stays open for that column.
+  It checks one month at a time. It cannot assign the missing marks across months.
 - Exit 0 means the supplied counts agree and no row raised a warning. Exit 1 asks for review.
   Exit 2 means the command or file is invalid. Check duplicates and missing pages separately.
   A count alone cannot tell you which date the clerk used.
