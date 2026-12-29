@@ -53,6 +53,92 @@ class CrossChecks(unittest.TestCase):
                                     "--findings", str(base / self.file), *args])
             return code, out.getvalue()
 
+    def test_same_line_valid_id_wrong_generation(self):
+        row = json.loads(self.log[1])
+        pid = row["people"][0]
+        row["expected_generation"] = {pid: self.people[pid]["generation"] - 1}
+        self.log[1] = json.dumps(row)
+        code, output = self.run_case()
+        self.assertNotEqual(code, 0)
+        self.assertIn("generation_mismatch", output)
+        self.assertNotIn(pid, output)
+        self.assertNotIn(row["note"], output)
+
+    def test_targets_are_optional_and_counts_show_what_was_checked(self):
+        first = json.loads(self.log[1])
+        pid = first["people"][0]
+        first["expected_generation"] = {pid: self.people[pid]["generation"]}
+        self.log[1] = json.dumps(first)
+        self.log[0] = json.dumps(dict(json.loads(self.log[0]), line=99, expected_generation={pid: 77}))
+        code, output = self.run_case()
+        self.assertEqual(code, 0)
+        counts = json.loads(output)["report"]["journal_checks"]["targets"]
+        self.assertEqual(counts["generation_checked"], 1)
+        self.assertEqual(counts["references"], sum(len(json.loads(v)["people"]) for v in self.log[1:]))
+        self.assertEqual(counts["active_rows"], len(self.log) - 1)
+
+    def test_wrong_line_then_corrected(self):
+        row = dict(json.loads(self.log[1]), line=99)
+        self.log[1] = json.dumps(row)
+        code, output = self.run_case()
+        self.assertNotEqual(code, 0)
+        self.assertIn("wrong_line", output)
+        repair = dict(self.correction("scope", "2026-12-29", row["outcome"], row), line=1)
+        self.assertEqual(self.run_case(extra_logs=(repair,))[0], 0)
+
+    def test_both_corrected_branches_need_checks(self):
+        a = self.correction("a", "2026-12-18", "found")
+        b = dict(a, id="b", line=88)
+        for pair in ((a, b), (b, a)):
+            code, output = self.run_case(extra_logs=pair)
+            self.assertNotEqual(code, 0)
+            self.assertIn("wrong_line", output)
+
+    def test_missing_and_mixed_lines_are_not_rejections(self):
+        people = [dict(id="a", lines=[2, 3]), dict(id="b", lines=[1]), dict(id="c")]
+        rows = [dict(id="x", people=["a", "b"], line=3),
+                dict(id="y", people=["b", "c"], line=2),
+                dict(id="z", people=["a"], line=0), dict(id="topic", people=[], line=99)]
+        counts, issues = evidence.journal_targets(people, rows)
+        self.assertEqual(issues, [])
+        self.assertEqual([counts[k] for k in ("line_checked", "outside_line", "line_unknown", "line_zero")],
+                         [3, 2, 1, 1])
+
+    def test_expected_generation_requires_distinct_named_people_and_whole_numbers(self):
+        row = json.loads(self.log[0])
+        pid = row["people"][0]
+        for value in ([], {}, None, {"other": -2}, {pid: True}, {pid: "-1"}, {pid: -1.5}):
+            with self.subTest(value=value):
+                errors = method.validate_log([json.dumps(dict(row, expected_generation=value))])
+                self.assertTrue(errors)
+        self.assertTrue(method.validate_log([json.dumps(dict(row, people=[pid, pid]))]))
+        self.assertFalse(method.validate_log([json.dumps(dict(row, expected_generation={pid: 0}))]))
+
+    def test_missing_generation_is_not_a_match_at_zero(self):
+        rows = [dict(id="x", people=["a"], line=0, expected_generation={"a": 0})]
+        for value in (False, "", None, 0.0):
+            counts, issues = evidence.journal_targets([dict(id="a", generation=value)], rows)
+            self.assertEqual(issues, [(1, "generation_unknown")])
+            self.assertEqual(counts["generation_checked"], 0)
+        self.assertFalse(evidence.journal_targets([dict(id="a", generation=0)], rows)[1])
+
+    def test_streamed_history_checks_the_surviving_row_at_its_original_position(self):
+        people = [dict(id="a", lines=[1], generation=-2)]
+        rows = [dict(id="x", people=["a"], line=9, expected_generation={"a": -4}),
+                dict(id="y", people=["a"], line=1, supersedes={"id": "x"}),
+                dict(id="z", people=["a"], line=1, supersedes={"id": "x"},
+                     expected_generation={"a": -3})]
+        counts, issues = evidence.journal_targets(iter(people), iter(rows))
+        self.assertEqual(issues, [(3, "generation_mismatch")])
+        self.assertEqual(counts["active_rows"], 2)
+        self.assertEqual(counts["generation_checked"], 1)
+
+    def test_missing_card_cannot_look_like_an_unrelated_line(self):
+        counts, issues = evidence.journal_targets([], [dict(id="x", line=1, people=["no-card"])])
+        self.assertEqual(issues, [(1, "unknown_person")])
+        self.assertEqual(counts["line_unknown"], 1)
+        self.assertEqual(counts["outside_line"], 0)
+
     def test_rival_in_findings_alone(self):
         rival = dict(self.people[self.last["parent"]], id="rival")
         self.tree["persons"].append(rival)

@@ -42,6 +42,7 @@ Shown with line breaks for reading. Write it as one line in the file.
 | `who` | your researcher label |
 | `line` | which family line (1-N); `0` for the whole family or for method |
 | `people` | list of registry `id`s the check is about; empty when it is about a line in general |
+| `expected_generation` | optional map of selected person ids to whole generation numbers known before matching |
 | `source` | plain name of the source: the site, base, or book |
 | `url` | the exact address read or searched; empty string when there is none |
 | `query` | the words searched or the section read |
@@ -50,6 +51,27 @@ Shown with line breaks for reading. Write it as one line in the file.
 | `independence_group` | stable origin label; copies and extracts from the same act share it |
 | `note` | one or two short sentences, plain words |
 | `supersedes` | optional — when this check changes an earlier conclusion (see below) |
+
+## Check which card the log points to
+
+Two people on the same branch can share a name. Decide whose record you seek
+before looking up an id. For a grandparent, the expected generation is -2.
+If you know this independently, record `"expected_generation": {"demo-grandmother": -2}`.
+Use the [registry convention](registry.md#a-person). Skip a generation you cannot establish.
+Copying a value from the selected card would hide a mistake.
+
+With both inputs, the validator checks each active log entry against the registry.
+It reports a missing or different generation when you asked for that comparison.
+It flags a family line if every named card has line data and none belongs to that line.
+Cross-branch comparisons can list both people. Zero is for work across the family.
+For a branch-wide search, leave the list empty until a person has an id.
+
+Look under `journal_checks.targets` for the counts of references checked, missing line
+data and generation checks. One person can appear in many entries. A match cannot
+prove identity. Resolve a wrong choice with a correction and keep the earlier entry.
+Each correction stands on its own. Repeat any independent generation check
+that still applies. If the earlier expectation was mistaken, explain why in
+the correction. Check both branches when two entries correct the same row.
 
 ## The five outcome words, and only these five
 

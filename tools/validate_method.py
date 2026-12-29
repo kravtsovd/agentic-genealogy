@@ -11,9 +11,11 @@ import sys
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from check_tree import SingleInput, loads_unique, role_overlaps
+    from evidence_audit import journal_targets, valid_targets
     from evidence_audit import address, audit, citations, claim_matches, compare, complete, key, structural, text
 else:
     from .check_tree import SingleInput, loads_unique, role_overlaps
+    from .evidence_audit import journal_targets, valid_targets
     from .evidence_audit import address, audit, citations, claim_matches, compare, complete, key, structural, text
 
 STATUSES = ("record", "lead", "context", "family", "conflict")
@@ -161,6 +163,8 @@ def validate_log(lines, path="research-log.jsonl", known=None, previous=None, hi
             errors.append(f"{where}: url must be a string")
         if not isinstance(row.get("people"), list) or not all(map(text, row["people"])):
             errors.append(f"{where}: people must be a list of ids")
+        elif not valid_targets(row):
+            errors.append(f"{where}: use distinct people and integer expected_generation values for listed people")
         elif known is not None and set(row["people"]) - known:
             errors.append(f"{where}: unregistered person")
         if row.get("outcome") not in OUTCOMES:
@@ -449,6 +453,10 @@ def main(argv=None):
                                    path.name, known=known, previous=previous, history=history)
         if not errors:
             result["journal_checks"] = {"supplied": bool(args.log), "rows": len(history)}
+            if args.registry and history:
+                counts, issues = journal_targets(registry["persons"], history.values())
+                result["journal_checks"]["targets"] = counts
+                errors += [f"log row {n} across input files: {reason}" for n, reason in issues]
             errors += check_corrections(registry, files, history, result["journal_checks"])
         if args.before and not errors:
             old = loads_unique(args.before.read_text(encoding="utf-8"))

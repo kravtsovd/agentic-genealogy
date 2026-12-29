@@ -9,6 +9,65 @@ def text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A valid id can still select the wrong namesake.
+# A generation is an optional prediction made before choosing an id, never a date estimate.
+def valid_targets(row):
+    ids = row.get("people", [])
+    if not isinstance(ids, list) or not all(map(text, ids)) or len(set(ids)) != len(ids):
+        return False
+    if "expected_generation" not in row:
+        return True
+    expected = row["expected_generation"]
+    return (isinstance(expected, dict) and bool(expected)
+            and all(pid in ids and type(value) is int for pid, value in expected.items()))
+
+
+def journal_targets(persons, rows):
+    """Compare the current journal targets to cards. Call after validating ids and pointers."""
+    cards = {p["id"]: p for p in persons}
+    # A later correction can retire the very first target in a streamed journal.
+    rows = tuple(rows)
+    retired = {r["supersedes"]["id"] for r in rows if "id" in (r.get("supersedes") or {})}
+    counts = dict(active_rows=0, references=0, line_checked=0, line_unknown=0,
+                  line_zero=0, outside_line=0, generation_requested=0, generation_checked=0)
+    issues = []
+    for number, row in enumerate(rows, 1):
+        if row["id"] in retired:
+            continue
+        counts["active_rows"] += 1
+        expected = row.get("expected_generation", {})
+        linked = row.get("people", [])
+        outside = 0
+        for pid in linked:
+            counts["references"] += 1
+            card = cards.get(pid, {})
+            if pid not in cards:
+                issues.append((number, "unknown_person"))
+            lines = card.get("lines")
+            if not row["line"]:
+                counts["line_zero"] += 1
+            elif not (isinstance(lines, list) and lines and all(type(x) is int and x > 0 for x in lines)):
+                counts["line_unknown"] += 1
+            else:
+                counts["line_checked"] += 1
+                if row["line"] not in lines:
+                    counts["outside_line"] += 1
+                    outside += 1
+            if pid in expected:
+                counts["generation_requested"] += 1
+                if type(card.get("generation")) is not int:
+                    issues.append((number, "generation_unknown"))
+                else:
+                    counts["generation_checked"] += 1
+                    if card["generation"] != expected[pid]:
+                        issues.append((number, "generation_mismatch"))
+        # A comparison can involve another branch. Flag a row only if every
+        # named person has line data and all of them fall outside its scope.
+        if linked and outside == len(linked):
+            issues.append((number, "wrong_line"))
+    return counts, issues
+
+
 def key(rel):
     if rel["type"] == "parent":
         return ("parent", rel["parent"], rel["child"])

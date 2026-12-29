@@ -96,6 +96,9 @@ They are short on purpose. The reasoning behind the sharpest ones is in
     Update each place that repeats the old conclusion. Preserve the original image.
     If only the row number changes, keep the first address for anyone following an older citation.
     Record the corrected address and the reading that supports it. It still counts as one observation.
+    Check the person id too. Two people on one branch can share a name.
+    If you already know the generation, write it down before selecting the card.
+    [Check the log against the registry](../formats/research-log.md#check-which-card-the-log-points-to).
 20. **Read before comparing.** Give a second reader the spread and the row. Hide the proposed
     answer until the independent reading is saved. Keep disagreements and unreadable letters.
     [Use this brief](06-archives-and-databases.md#read-a-scan-twice).
