@@ -460,6 +460,102 @@ class MonthlyCounts(unittest.TestCase):
             return subprocess.run([sys.executable, str(ROOT / "tools/check_scans.py"),
                                    "--months", "list.json", *extra], cwd=td, capture_output=True, text=True)
 
+    def test_same_heading_does_not_force_same_event_month(self):
+        data = dict(section="births", totals={"1901-01": [1, 1], "1901-02": [0, 0]},
+                    rows=[["f", "1900-12", "1901-01"], ["m", "1901-01", "1901-02"]],
+                    headings=["1901-01", "1901-01"])
+        saved = deepcopy(data)
+        process = self.run_months(json.dumps(data))
+        self.assertEqual(process.returncode, 1)
+        result = check_scans.monthly_counts(data)
+        self.assertEqual(data, saved)
+        self.assertEqual(json.loads(process.stdout), result)
+        self.assertEqual(result["different_headings_at"], [1, 2])
+        jan = result["months"]["1901-01"]
+        self.assertEqual(jan["heading_matches"], [True, True])
+        self.assertEqual(jan["birth_matches"], [True, False])
+        self.assertEqual(jan["baptism_matches"], [False, True])
+        self.assertEqual(jan["birth_only_at"], [2])
+        self.assertEqual(jan["baptism_only_at"], [1])
+
+    def test_heading_swap_stays_visible_despite_perfect_totals(self):
+        data = dict(section="deaths", totals={"1901-01": [0, 1], "1901-02": [0, 1]},
+                    rows=[["f", "1901-01", "1901-01"], ["f", "1901-02", "1901-02"]],
+                    headings=["1901-02", "1901-01"])
+        result = check_scans.monthly_counts(data)
+        self.assertTrue(result["review"])
+        self.assertEqual(result["different_months_at"], [])
+        self.assertEqual(result["different_headings_at"], [1, 2])
+        self.assertTrue(all(v["heading_matches"] == [True, True] for v in result["months"].values()))
+        data["headings"].reverse()
+        self.assertFalse(check_scans.monthly_counts(data)["review"])
+
+    def test_no_rite_keeps_child_in_the_register(self):
+        data = dict(section="births", calendar="gregorian", totals={"1901-01": [0, 1], "1901-02": [1, 0]},
+                    rows=[["f", "1901-01-31", None], ["m", "1901-02-01", "1901-02-02"]],
+                    headings=["1901-01", "1901-02"])
+        ordinary = check_scans.monthly_counts(data)
+        self.assertEqual(ordinary["unknown_at"], [1])
+        self.assertIsNone(ordinary["months"]["1901-02"]["baptism_possible"])
+        result = check_scans.monthly_counts(dict(data, no_rite_at=[1]))
+        self.assertEqual(result["unknown_at"], [])
+        self.assertEqual(result["no_rite_at"], [1])
+        self.assertTrue(result["review"])
+        jan, feb = result["months"].values()
+        self.assertEqual(jan["birth"], jan["heading"])
+        self.assertEqual(jan["baptism"], [0, 0])
+        self.assertIs(jan["baptism_possible"], False)
+        self.assertIs(feb["baptism_possible"], True)
+
+    def test_no_rite_cannot_hide_missing_information(self):
+        data = dict(section="deaths", calendar="julian", totals={"1901-01": 1},
+                    rows=[["f", "1901-01", None], [None, "1901-02-29", None],
+                          ["m", None, None], ["f", "1901-02-02", None]],
+                    headings=["1901-01", "1901-02", None, "1901-02"], no_rite_at=[4, 1, 2])
+        result = check_scans.monthly_counts(data)
+        self.assertEqual(result["unknown_at"], [1, 2, 3])
+        self.assertEqual(result["invalid_days_at"], [2])
+        self.assertEqual(result["outside_at"], [2, 4])
+        self.assertEqual(result["no_rite_at"], [1, 2, 4])
+        month = result["months"]["1901-01"]
+        self.assertIsNone(month["heading_total_matches"])
+        self.assertIsNone(month["burial_total_matches"])
+
+    def test_heading_only_row_is_in_scope_without_inventing_dates(self):
+        data = dict(section="deaths", totals={"1901-01": 1}, headings=["1901-01"],
+                    rows=[[None, "1900-12", "1900-12"]])
+        result = check_scans.monthly_counts(data)
+        self.assertEqual(result["outside_at"], [])
+        self.assertEqual(result["unknown_at"], [1])
+        self.assertEqual(result["different_headings_at"], [1])
+        month = result["months"]["1901-01"]
+        self.assertTrue(month["heading_total_matches"])
+        self.assertEqual(month["heading_matches"], [None, None])
+        self.assertFalse(month["burial_total_matches"])
+        self.assertFalse(month["death_total_matches"])
+
+    def test_missing_heading_does_not_erase_readable_dates(self):
+        result = check_scans.monthly_counts(dict(self.data, headings=[None, "1901-01"]))
+        self.assertEqual(result["unknown_at"], [1])
+        self.assertEqual(result["different_headings_at"], [])
+        jan = result["months"]["1901-01"]
+        self.assertEqual(jan["heading_matches"], [None, True])
+        self.assertEqual(jan["burial_matches"], [True, True])
+        self.assertTrue(jan["death_possible"])
+
+    def test_month_context_must_align_with_each_original_row(self):
+        for h in (None, 0, {}, [], ["1901-01"], [None] * 3, ["1901-02-01", None], [False, None]):
+            with self.subTest(headings=h), self.assertRaises(ValueError):
+                check_scans.monthly_counts(dict(self.data, headings=h))
+        self.data["rows"][0][2] = None
+        for ids in (None, 0, {}, [False], [True], [1.0], [0], [-1], [3], [1, 1], [[]], [2]):
+            with self.subTest(no_rite_at=ids), self.assertRaises(ValueError):
+                check_scans.monthly_counts(dict(self.data, no_rite_at=ids))
+        for key in ("headings", "no_rite_at"):
+            with self.assertRaises(ValueError):
+                check_scans.monthly_counts({"section": "weddings", "totals": {"1901-01": 0},
+                                            "rows": [], key: []})
+
     def test_wedding_total_cannot_certify_the_four_groups(self):
         data = dict(section="weddings", totals={"1901-01": 1, "1901-02": 2, "1901-03": 0},
                     rows=[["1901-01", "repeat", "first"], ["1901-02", None, "repeat"]])

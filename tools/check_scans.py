@@ -3,7 +3,7 @@
 
 With --before, compare with a previous manifest. Use --numbers separately to check one numbered column.
 Use --tally separately to test a count of people with unreadable column marks.
-Use --months separately to check date columns or the four groups in a wedding summary.
+Use --months separately to check date columns, month headings or the four groups in a wedding summary.
 Use --pairs separately to check one-to-one links and compare two sets of proposed pairs.
 Use --rows separately to compare two readings by image, position and column.
 """
@@ -449,11 +449,25 @@ def _register_date(value, style):
     raise ValueError("expected YYYY-MM or null, or YYYY-MM-DD with a stated calendar")
 
 
-# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A month heading may follow the rite even when the event fell in another year.
+def _month_context(data, rows):
+    """Keep the printed heading independent of both dates. A blank cell alone says nothing about a rite."""
+    headings = data.get("headings", [])
+    skipped = data.get("no_rite_at", [])
+    if "headings" in data and (not isinstance(headings, list) or len(headings) != len(rows)
+                               or any(m is not None and not _month(m) for m in headings)):
+        raise ValueError("expected one month heading (YYYY-MM or null) for each row")
+    if (not isinstance(skipped, list)
+            or any(type(i) is not int or not 1 <= i <= len(rows) for i in skipped)
+            or len(set(skipped)) != len(skipped)):
+        raise ValueError("no_rite_at needs distinct row numbers starting at 1")
+    return headings, set(skipped)
+
+
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. The clerk can count a child under a heading even when no baptism took place.
 def monthly_counts(data):
     """Compare each column independently. An unreadable cell must not silently become zero."""
     events = {"births": ("birth", "baptism"), "deaths": ("death", "burial")}
-    if not isinstance(data, dict) or set(data) - {"calendar"} != {"section", "totals", "rows"}:
+    if not isinstance(data, dict) or set(data) - {"calendar", "headings", "no_rite_at"} != {"section", "totals", "rows"}:
         raise ValueError("expected section, totals and rows")
     section, totals, rows = data["section"], data["totals"], data["rows"]
     if not isinstance(section, str) or section not in (*events, "weddings"):
@@ -465,17 +479,21 @@ def monthly_counts(data):
     if "calendar" in data and (style not in STYLES or section == "weddings"):
         raise ValueError("a calendar must be gregorian or julian and applies only to births or deaths")
     if section == "weddings":
+        if "headings" in data or "no_rite_at" in data:
+            raise ValueError("headings and no_rite_at apply only to births or deaths")
         return _wedding_counts(totals, rows)
 
-    fields = events[section]
+    headings, skipped = _month_context(data, rows)
+    fields = events[section] + (("heading",) if "headings" in data else ())
     counts = {}
     for key, pair in totals.items():
         counts[key] = {**_written_counts(key, pair, 2), **{field: [0, 0] for field in fields},
-                       **{field + "_only_at": [] for field in fields}}
+                       **{field + "_only_at": [] for field in events[section]}}
         if "written_total" in counts[key]:
             counts[key].update({field + "_total": 0 for field in fields})
 
     unknown, invalid, moved, backwards, outside = [], [], [], [], []
+    different_headings = []
     # A missing month affects only its own date column. A missing sex affects both counts for that month.
     uncertain = set()
     missing = {}
@@ -485,24 +503,34 @@ def monthly_counts(data):
         sex = row[0]
         first, day1, bad1 = _register_date(row[1], style)
         second, day2, bad2 = _register_date(row[2], style)
-        days_known = day1 is not None and day2 is not None
-        if None in row or (style and not days_known):
+        if i in skipped and second is not None:
+            raise ValueError("a row in no_rite_at must have a null rite date")
+        observed = dict(zip(events[section], (first, second)))
+        if i in skipped:
+            del observed[events[section][1]]
+        if headings:
+            heading = headings[i - 1]
+            if heading and any(m and m != heading for m in observed.values()):
+                different_headings.append(i)
+            observed["heading"] = heading
+        days_known = day1 is not None and (day2 is not None or i in skipped)
+        if sex is None or None in observed.values() or (style and not days_known):
             unknown.append(i)
         if bad1 or bad2:
             invalid.append(i)
         if first and second:
             if first != second:
                 moved.append(i)
-                for field, key in zip(fields, (first, second)):
+                for field, key in zip(events[section], (first, second)):
                     if key in counts:
                         counts[key][field + "_only_at"].append(i)
                 if first > second:
                     backwards.append(i)
             elif days_known and not (bad1 or bad2) and day1 > day2:
                 backwards.append(i)
-            if first not in counts and second not in counts:
-                outside.append(i)
-        for field, key in zip(fields, (first, second)):
+        if all(key and key not in counts for key in observed.values()):
+            outside.append(i)
+        for field, key in observed.items():
             # A known date counts towards the total even when the sex column is unreadable.
             if key in counts and "written_total" in counts[key]:
                 counts[key][field + "_total"] += 1
@@ -515,7 +543,7 @@ def monthly_counts(data):
                 counts[key][field][int(sex == "f")] += 1
 
     # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. One row entering and one leaving can hide a change of people in equal totals.
-    review = bool(not rows or unknown or invalid or moved or backwards or outside)
+    review = bool(not rows or unknown or invalid or moved or backwards or outside or skipped or different_headings)
     for key, values in counts.items():
         for field in fields:
             undated = any((None, field, col) in uncertain for col in (0, 1))
@@ -533,8 +561,13 @@ def monthly_counts(data):
             values[field + "_matches"] = matches
             if not all(matches):
                 review = True
-    return {"months": counts, "rows": len(rows), "unknown_at": unknown, "invalid_days_at": invalid,
-            "different_months_at": moved, "backwards_at": backwards, "outside_at": outside, "review": review}
+    result = {"months": counts, "rows": len(rows), "unknown_at": unknown, "invalid_days_at": invalid,
+              "different_months_at": moved, "backwards_at": backwards, "outside_at": outside, "review": review}
+    if "headings" in data:
+        result["different_headings_at"] = different_headings
+    if "no_rite_at" in data:
+        result["no_rite_at"] = sorted(skipped)
+    return result
 
 
 # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A child can fit each of two death entries separately, but cannot fill both.

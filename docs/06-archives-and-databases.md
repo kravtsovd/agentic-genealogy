@@ -295,6 +295,21 @@ Here is a fictional example. One child died in December and was buried in Januar
   Exit 2 means the command or file is invalid. Check duplicates and missing pages separately.
   A count alone cannot tell you which date the clerk used.
 
+**If the clerk groups rows under month headings**, copy the headings separately.
+For the example above, add `"headings": ["1901-01", "1901-01"]` if both rows
+appear under January. Enter one month per row, in the same order. Use `null` when
+the heading is unknown. Never derive these labels from the dates or the total.
+Compare `heading_matches` with the two date columns. Check `different_headings_at`
+even if the totals match. Two rows can trade places without changing a count.
+
+**If the source explicitly records no rite**, leave that date null. Give
+the row numbers separately in `no_rite_at`, starting at 1. For example, a clerk
+may count a stillborn child in a birth register. Keep the source wording with
+your private transcription. A blank cell alone does not justify this label.
+The check counts the birth and the heading separately and skips the baptism.
+The row still needs review. A missing day, month or sex still appears in
+`unknown_at`. These two options apply to births and deaths only.
+
 **When the book gives only a total**, enter a single number for that month.
 For example, `"totals": {"1901-01": 2, "1901-02": [1, 0]}` keeps January unsplit.
 Compare `death_total` and `burial_total` with `written_total` for January.
