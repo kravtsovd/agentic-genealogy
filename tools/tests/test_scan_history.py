@@ -1,5 +1,6 @@
 """Edit a synthetic scan inventory the way a tired researcher would, and see whether the first reading survives."""
 from copy import deepcopy
+from datetime import date
 from hashlib import sha256
 from itertools import combinations, product
 import json
@@ -33,6 +34,106 @@ def frame(uid, number, group, readings, locator="female column, No. 7", **more):
                 sha256=sha256(page(uid)).hexdigest(), entries=[entry])
 
 
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. Keep equal totals from obscuring a substitution between two rows.
+class Ages(unittest.TestCase):
+    def setUp(self):
+        self.rows = [dict(birth="2023-02-01", death="2023-04-01", age=2, unit="months"),
+                     dict(birth="2023-07-01", death="2023-08-30", age=2, unit="months")]
+        self.data = dict(calendar="gregorian", rows=self.rows)
+
+    def cli(self, raw, *extra):
+        with TemporaryDirectory() as td:
+            source = Path(td) / "cases.json"
+            source.write_text(raw, encoding="utf-8")
+            command = [sys.executable, str(ROOT / "tools/check_scans.py"), "--ages", "cases.json", *extra]
+            p = subprocess.run(command, cwd=td, capture_output=True, text=True)
+            for private in ("2023", "Sokolova", "private-note"):
+                self.assertNotIn(private, p.stdout + p.stderr)
+            return p.returncode, p.stdout
+
+    def test_equal_totals_different_rows(self):
+        code, raw = self.cli(json.dumps(self.data))
+        self.assertEqual(code, 1)
+        result = json.loads(raw)
+        for name in ("at_death", "thirty_day_months"):
+            self.assertEqual(result["totals"][name], dict(tested=2, matched=1))
+        self.assertEqual(result["totals"]["at_burial"], dict(tested=0, matched=0))
+        self.assertEqual(result["review_at"], [1, 2])
+        self.assertEqual([r["differs"] for r in result["rows"]], [["thirty_day_months"], ["at_death"]])
+        self.assertEqual([r["elapsed_days"] for r in result["rows"]], [59, 60])
+
+    def test_events_can_shift_the_result(self):
+        self.rows[0].update(baptism="2023-02-03", burial="2023-04-04")
+        self.rows[1].update(age=1, burial="2023-09-01")
+        result = check_scans.age_counts(self.data)
+        self.assertEqual(result["totals"]["at_death"], dict(tested=2, matched=2))
+        self.assertEqual(result["totals"]["from_baptism"], dict(tested=1, matched=0))
+        self.assertEqual(result["totals"]["at_burial"], dict(tested=2, matched=1))
+        self.assertEqual(result["review_at"], [1, 2])
+
+    def test_whole_units_at_day_zero_and_week_boundary(self):
+        self.rows[:] = [dict(birth="2024-02-28", death=f"2024-03-0{d}", age=a, unit=u)
+                        for d, a, u in ((1, 2, "days"), (5, 0, "weeks"), (6, 1, "weeks"))]
+        self.rows.append(dict(birth=date.min.isoformat(), death=date.min.isoformat(), age=0, unit="days"))
+        self.rows.append(dict(birth=date.max.isoformat(), death=date.max.isoformat(), age=0, unit="years"))
+        code, text = self.cli(json.dumps(self.data))
+        self.assertEqual(code, 0, text)
+        result = json.loads(text)
+        self.assertEqual(result["review_at"], [])
+        self.assertEqual([r["values"]["at_death"] for r in result["rows"]], [2, 0, 1, 0, 0])
+        self.assertTrue(all(r["values"]["thirty_day_months"] is None for r in result["rows"]))
+
+    def test_short_month_does_not_move_the_next_anniversary(self):
+        self.rows[:] = [dict(birth="2023-01-31", death=end, age=1, unit="months")
+                        for end in ("2023-02-28", "2023-03-30", "2023-03-31")]
+        self.rows.append(dict(birth="2024-02-29", death="2025-02-28", age=1, unit="years"))
+        result = check_scans.age_counts(self.data)
+        self.assertEqual([r["values"]["at_death"] for r in result["rows"]], [1, 1, 2, 1])
+
+    def test_calendar_must_allow_the_whole_day(self):
+        century = "19" + "00"
+        self.rows[0].update(birth=century + "-02-29", death=century + "-03-01", age=1, unit="days")
+        with self.assertRaises(ValueError):
+            check_scans.age_counts(self.data)
+        self.data["calendar"] = "julian"
+        self.assertEqual(check_scans.age_counts(self.data)["rows"][0]["elapsed_days"], 1)
+        self.rows[0]["birth"] = century + "-02-30"
+        with self.assertRaises(ValueError):
+            check_scans.age_counts(self.data)
+
+    def test_blank_and_reversed_dates_stay_visible(self):
+        self.rows[:] = [dict(self.rows[0], **change) for change in (
+            {"age": None}, {"death": None}, {"unit": None}, {"birth": None},
+            {"death": "2023-01-01"}, {"baptism": "2023-04-02"}, {"burial": "2023-03-20"},
+            {"birth": None, "death": None, "baptism": "2023-05-01", "burial": "2023-04-01"})]
+        result = check_scans.age_counts(self.data)
+        self.assertEqual(result["review_at"], list(range(1, 9)))
+        self.assertEqual(result["totals"]["at_death"]["tested"], 2)
+        self.assertIsNone(result["rows"][2]["values"]["at_death"])
+        self.assertIsNone(result["rows"][4]["values"]["at_death"])
+        self.assertEqual(result["rows"][4]["elapsed_days"], -31)
+        self.assertEqual([r["out_of_order"] for r in result["rows"]], [False] * 4 + [True] * 4)
+
+    def test_bad_shape_and_format_do_not_print_input(self):
+        for obj in (None, [], {}, dict(rows=self.rows), dict(self.data, rows=[]),
+                    dict(self.data, calendar=[]), dict(self.data, extra=True),
+                    dict(self.data, rows=[None]), dict(self.data, rows=[{}])):
+            with self.assertRaises(ValueError):
+                check_scans.age_counts(obj)
+        for change in (dict(age=True), dict(age=1.0), dict(age=-1), dict(age="1"), dict(unit="day"),
+                       dict(unit=[]), dict(birth=True), dict(birth=f"{date.min.year - 1:04d}-01-01"), dict(birth="2023-04"),
+                       dict(death="2023-01-32"), dict(burial=0), dict(baptism={}), dict(name="private-note")):
+            with self.assertRaises(ValueError):
+                check_scans.age_counts(dict(self.data, rows=[dict(self.rows[0], **change)]))
+        raw = json.dumps(self.data)
+        for args in (("--root", "."), ("--before", "cases.json"), ("--ages", "cases.json"),
+                     ("--rows", "cases.json"), ("cases.json",)):
+            self.assertEqual(self.cli(raw, *args)[0], 2)
+        for broken in (raw.replace('"age":', '"age": 0, "age":'), raw.replace("2023-02-01", "Sokolova"),
+                       raw.replace('"unit":', '"private-note":')):
+            self.assertEqual(self.cli(broken)[0], 2)
+
+
 class ScanHistory(unittest.TestCase):
     def setUp(self):
         self.old = dict(expected=["f1", "f2"], frames=[
@@ -58,6 +159,44 @@ class ScanHistory(unittest.TestCase):
         for private in ("Vera", "Varvara", "Anna", "Sokolova", "parish", "act-", "No. 7", ".pgm"):
             self.assertNotIn(private, result.stdout + result.stderr)
         return result.returncode, result.stdout
+
+    def test_select_a_column_before_adding_a_reading(self):
+        choose = check_scans.select_entry
+        self.assertIs(choose(self.first), self.entry)
+        male = frame("other", "41", "act-c", [reading("r4", "three")], "male column, No. 7")["entries"][0]
+        self.first["entries"].insert(0, male)
+        for address in (None, "", "   ", "No. 7", "No. 70", False):
+            with self.assertRaises(ValueError):
+                choose(self.first, address)
+        self.assertIs(choose(self.first, " female column, No. 7 "), self.entry)
+        self.assertIs(choose(self.first, male["locator"]), male)
+        self.kept()
+        self.first["entries"].append(deepcopy(male))
+        with self.assertRaises(ValueError):
+            choose(self.first, male["locator"])
+
+    def test_bind_a_reading_to_the_original_key_when_the_display_label_changes(self):
+        self.entry["locator_corrections"] = [dict(value="female column, No. 8", reason="new scan", reading_id="r2")]
+        self.first["entries"].append(frame("f1", "41", "act-c", [reading("r4", "three")],
+                                           "male column, No. 8")["entries"][0])
+        with self.assertRaises(ValueError):
+            check_scans.select_entry(self.first, self.entry["locator"])
+        target = check_scans.select_entry(self.first, "female column, No. 8")
+        new = reading("r5", "four", expected_locator=target["locator"])
+        target["readings"].append(new)
+        self.kept()
+        self.old = deepcopy(self.new)
+        del new["expected_locator"]
+        self.lost("expected_locator")
+        for wrong in (False, " ", None, {}, "male column, No. 8", "female column, No. 8"):
+            new["expected_locator"] = wrong
+            code, out = self.run_cli(before=False)
+            self.assertEqual(code, 1, out)
+            self.assertIn("expected_locator", out)
+
+    def test_cannot_add_a_claim_about_the_original_target_retroactively(self):
+        self.entry["readings"][0]["expected_locator"] = self.entry["locator"]
+        self.lost("expected_locator")
 
     def lost(self, *messages):
         """The new file alone looks valid. Only the comparison shows the loss."""

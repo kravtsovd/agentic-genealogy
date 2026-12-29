@@ -80,6 +80,12 @@ Keep the family under study out of the comparison. Report how many matches were
 clear, ambiguous or missing. Show the age differences among the clear matches.
 A common error can explain why a match is plausible. It cannot identify the child.
 
+For an infant, read the number and its unit separately. Check the uncropped edge.
+[Compare the actual pairs under each age convention](06-archives-and-databases.md#check-an-age-at-death).
+Two conventions can match the same total while selecting different children.
+Separate the date at the head of a household list from the date someone saw the family.
+An apparent death before that heading needs a check of both dates and the proposed identity.
+
 For a bride listed in a different village, test two explanations separately.
 Look for a source that gives both place names for the same settlement. Then check
 whether her mother remarried there. A widow with the right name is a lead.

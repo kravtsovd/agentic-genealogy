@@ -132,6 +132,13 @@ Use `--before` to catch a missing or rewritten decision. The checker counts amen
 It rejects identical current addresses on the same frame. Compare spelling variants by hand.
 A different row or image needs its own entry.
 
+When importing readings, call `select_entry(frame, locator)` on a validated frame.
+Use the exact current label, including the column. Omit it only on a frame with one entry.
+Check the column against the source before writing. Save the selected entry's original
+`locator` in the new reading's optional `expected_locator` field. Keep that value through later label corrections.
+This catches a reading copied to a different label. It cannot catch a wrong choice at the start.
+Use `--before` to detect later edits or removal of that field.
+
 A correction always has `blind: false`. The checker also flags identical readings of two or more
 words by one reader in separate entries of the same origin if both are marked blind.
 A short name can trigger this check. Verify the reading order. A single word or a changed
@@ -475,6 +482,40 @@ for the entire file of births or deaths. Use one calendar as written, with dates
 A day impossible in that calendar appears in `invalid_days_at`. Both keep the readable
 month in its count. The checker can now flag a burial before a death in the same month.
 It never fills in or converts dates. Without a calendar, supply months only.
+
+## Check an age at death
+
+Fix the candidate pairs using names and relationships before you look at the ages.
+Keep any uncertain pair separate. Save the rows in a local file, in that same order.
+Run `python3 tools/check_scans.py --ages ages.json`. These dates are invented.
+
+```json
+{
+  "calendar": "gregorian",
+  "rows": [
+    {"birth": "2023-02-01", "death": "2023-04-01", "age": 2, "unit": "months"},
+    {"birth": "2023-07-01", "death": "2023-08-30", "age": 2, "unit": "months"}
+  ]
+}
+```
+
+The first child lived 59 days and reached two calendar months.
+The second lived 60 days and fell short of two calendar months.
+Both ways of counting agree with one entry. They pick different entries.
+Check `review_at` and the list of differences on each row. Row numbers start at one.
+
+- Use one calendar, `julian` or `gregorian`, for the whole file. Enter full dates.
+- Give the written age as a whole number and the unit as `days`, `weeks`, `months` or `years`.
+  Keep the four keys in each row. Use `null` for any unknown value, including a missing unit.
+  For a fraction, keep the wording in the transcript and leave the number unknown here.
+- Add `baptism` or `burial` when visible. Missing optional dates skip their comparisons.
+  The main count runs from birth to death. The other checks change one date at a time.
+  A separate check uses 30 days per month. Each comparison reports how many pairs it could test.
+- Count completed units. Birth is day zero. A week lasts seven days.
+  For months and years, use the day of birth or the last day of a shorter month.
+  A child born on January 31 reaches two months on March 31.
+- The command returns 1 for missing required values, reversed dates or any disagreement, even in an alternative count.
+  It returns 2 for invalid input. No result establishes a child's identity or the clerk's convention.
 
 ## Check the four groups of couples
 

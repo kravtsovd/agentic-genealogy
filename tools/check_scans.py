@@ -4,6 +4,7 @@
 With --before, compare with a previous manifest. Use --numbers separately to check one numbered column.
 Use --tally separately to test a count of people with unreadable column marks.
 Use --months separately to check date columns, month headings or the four groups in a wedding summary.
+Use --ages separately to compare a written age with the dates of birth, baptism, death and burial.
 Use --pairs separately to check one-to-one links and compare two sets of proposed pairs.
 Use --folios separately to compare book order with page labels on each image.
 Use --references separately to check a citation against the numbered slots on the cited image.
@@ -18,9 +19,9 @@ import sys
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from check_tree import STYLES, SingleInput, loads_unique, month_end
+    from check_tree import STYLES, SingleInput, day_number, loads_unique, month_end
 else:
-    from .check_tree import STYLES, SingleInput, loads_unique, month_end
+    from .check_tree import STYLES, SingleInput, day_number, loads_unique, month_end
 
 
 def nonempty(value):
@@ -45,6 +46,22 @@ def current_locator(entry):
     """Return the accepted address from a validated entry without losing its original spelling."""
     amendments = entry.get("locator_corrections", [])
     return (amendments[-1]["value"] if amendments else entry["locator"]).strip()
+
+
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. One page can give the same number to two people in separate columns.
+def select_entry(frame, locator=None):
+    """Resolve a current label on a validated frame. Never choose the first of several rows."""
+    entries = frame["entries"]
+    if locator is None:
+        if len(entries) != 1:
+            raise ValueError("give the exact current locator")
+        return entries[0]
+    if not nonempty(locator):
+        raise ValueError("give the exact current locator")
+    matches = [e for e in entries if current_locator(e) == locator.strip()]
+    if len(matches) != 1:
+        raise ValueError("missing or ambiguous current locator")
+    return matches[0]
 
 
 def locator_errors(entry, loc):
@@ -151,6 +168,10 @@ def inspect(manifest, root=None):
                 elif version["id"] in readings:
                     errors.append(f"{loc}: duplicate reading id")
                 else:
+                    if "expected_locator" in version and (
+                            not nonempty(version["expected_locator"])
+                            or version["expected_locator"].strip() != entry["locator"].strip()):
+                        errors.append(f"{loc}: expected_locator must match the entry's original locator")
                     readings.add(version["id"])
                     reader = version["reader"].strip()
                     if version["blind"] and reader in readers:
@@ -266,7 +287,7 @@ def compare(before, after):
                 frame_id, locator, current = places[version["id"]]
                 if now and (frame_id, locator) != (old["id"], place):
                     errors.append(f"{spot}: the reading moved to another entry")
-                changed = [f for f in ("reader", "text", "supersedes", "correction")
+                changed = [f for f in ("reader", "text", "supersedes", "correction", "expected_locator")
                            if str(current.get(f, "")).strip() != str(version.get(f, "")).strip()]
                 # The only flag to repair in place is one that this manifest itself disproves.
                 if current["blind"] != version["blind"] and (current["blind"] or version["id"] not in not_blind):
@@ -449,6 +470,74 @@ def _register_date(value, style):
         year, month, day = map(int, value.split("-"))
         return value[:7], day, not 1 <= day <= month_end(year, month, style)
     raise ValueError("expected YYYY-MM or null, or YYYY-MM-DD with a stated calendar")
+
+
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. Each anniversary starts from the original day, including after a short month.
+def _age_at(start, end, style, unit):
+    if start is None or end is None or end < start or unit is None:
+        return None
+    if unit in ("days", "weeks"):
+        days = day_number(end, style) - day_number(start, style)
+        return days if unit == "days" else days // 7
+    years = end[0] - start[0]
+    month = end[1] if unit == "months" else start[1]
+    day = min(start[2], month_end(end[0], month, style))
+    whole = years * 12 + month - start[1] if unit == "months" else years
+    return whole - int(end[1:] < (month, day))
+
+
+def age_counts(data):
+    """Check each proposed pairing on the dates as written. Agreement cannot identify a person."""
+    if (not isinstance(data, dict) or set(data) != {"calendar", "rows"}
+            or data["calendar"] not in STYLES or not isinstance(data["rows"], list) or not data["rows"]):
+        raise ValueError("supply a calendar (julian or gregorian) and a nonempty rows list")
+    style = data["calendar"]
+    required = {"birth", "death", "age", "unit"}
+    variants = ("at_death", "from_baptism", "at_burial", "thirty_day_months")
+    totals = {name: {"tested": 0, "matched": 0} for name in variants}
+    results, review_at = [], []
+    for i, row in enumerate(data["rows"], 1):
+        if not isinstance(row, dict) or not required <= row.keys() <= required | {"baptism", "burial"}:
+            raise ValueError("each row requires birth, death, age and unit, with optional baptism and burial")
+        age, unit = row["age"], row["unit"]
+        if (age is not None and (type(age) is not int or age < 0)) or unit not in (
+                None, "days", "weeks", "months", "years"):
+            raise ValueError("use a nonnegative whole age and days, weeks, months or years, or null for unknowns")
+        dates = []
+        for key in ("birth", "baptism", "death", "burial"):
+            value = row.get(key)
+            if value is None:
+                dates.append(None)
+                continue
+            _, day, invalid = _register_date(value, style)
+            if invalid or day is None:
+                raise ValueError("each date must be a valid YYYY-MM-DD in the given calendar or null")
+            dates.append(tuple(map(int, value.split("-"))))
+        birth, baptism, death, burial = dates
+        known = [d for d in dates if d is not None]
+        disorder = sorted(known) != known
+        days = day_number(death, style) - day_number(birth, style) if birth and death else None
+        values = {
+            "at_death": _age_at(birth, death, style, unit),
+            "from_baptism": _age_at(baptism, death, style, unit),
+            "at_burial": _age_at(birth, burial, style, unit),
+            "thirty_day_months": days // 30 if unit == "months" and days is not None and days >= 0 else None,
+        }
+        differs = []
+        for name, count in values.items():
+            if count is None or age is None:
+                continue
+            totals[name]["tested"] += 1
+            if count == age:
+                totals[name]["matched"] += 1
+            else:
+                differs.append(name)
+        missing = age is None or unit is None or birth is None or death is None
+        if disorder or missing or differs:
+            review_at.append(i)
+        results.append({"row": i, "elapsed_days": days, "values": values, "differs": differs,
+                        "missing": missing, "out_of_order": disorder})
+    return {"rows": results, "totals": totals, "review_at": review_at, "review": bool(review_at)}
 
 
 def _month_context(data, rows):
@@ -935,6 +1024,7 @@ def main(argv=None):
     inputs.add_argument("--numbers", type=Path, action=SingleInput, help="one numbered column in book order, in a separate JSON file")
     inputs.add_argument("--tally", type=Path, action=SingleInput, help="written figures and one column mark per person")
     inputs.add_argument("--months", type=Path, action=SingleInput, help="monthly totals and event rows in a separate JSON file")
+    inputs.add_argument("--ages", type=Path, action=SingleInput, help="ages and dates in a separate JSON file")
     inputs.add_argument("--pairs", type=Path, action=SingleInput, help="row counts and candidate pairs in a separate JSON file")
     inputs.add_argument("--folios", type=Path, action=SingleInput, help="expected page order and sides seen on each image")
     inputs.add_argument("--references", type=Path, action=SingleInput, help="image index and citations to check")
@@ -942,13 +1032,14 @@ def main(argv=None):
     parser.add_argument("--root", type=Path, action=SingleInput, help="image directory, defaults to the manifest directory")
     parser.add_argument("--before", type=Path, action=SingleInput, help="previous manifest, its images are not needed")
     args = parser.parse_args(argv)
-    if args.numbers or args.tally or args.months or args.pairs or args.rows or args.references or args.folios:
+    if (args.numbers or args.tally or args.months or args.ages or args.pairs or args.rows
+            or args.references or args.folios):
         if args.before or args.root:
             parser.error("--before and --root require a scan manifest")
         path, evaluate = next((path, check_fn) for path, check_fn in (
             (args.numbers, numbering), (args.months, monthly_counts), (args.pairs, pair_counts),
             (args.rows, compare_rows), (args.tally, tally_counts), (args.references, check_references),
-            (args.folios, check_folios),
+            (args.folios, check_folios), (args.ages, age_counts),
         ) if path is not None)
         try:
             column = loads_unique(path.read_text(encoding="utf-8-sig"))

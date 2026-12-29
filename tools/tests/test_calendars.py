@@ -117,6 +117,15 @@ class ReportedCases(unittest.TestCase):
         self.assertIn("birth 1900-01-08 gregorian or later", errors(late)[0])
         self.assertIn("died by 1899-12-26 julian", errors(late)[0])
 
+    def test_posthumous_review_is_specific_to_the_parent(self):
+        dead = day("2022-01-01", "gregorian")
+        for birth, sex, flag in (("2022-01-02", "F", True), ("2022-01-02", "M", False),
+                                 ("2022-12-02", "M", False), ("2022-12-03", "M", True)):
+            data = family(None, dead, day(birth, "gregorian"), sex=sex)
+            self.assertEqual("check_posthumous_birth" in kinds(data), flag)
+            self.assertEqual(any("died by" in e for e in errors(data)), flag)
+            self.assertEqual(timeline.audit(data)["coverage"]["parent_death"]["checked"], 1)
+
     def test_iso_date_without_year(self):
         data = family(day("1950-01-01"), None, day("1916-01-01"))
         self.assertTrue(any("too young" in e for e in errors(data)))
