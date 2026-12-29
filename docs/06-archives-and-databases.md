@@ -589,6 +589,25 @@ Exit code 1 asks for review if any row has zero or several options, or a list is
 Exit code 2 signals invalid input. Exit code 0 means only that the supplied choices pair every row exactly once.
 Even a unique way to pair everyone cannot prove identity. The tool never chooses a relative.
 
+### What changes if you accept one disputed pair?
+
+Suppose two births fit the first death. Only the first birth fits the second death.
+Someone proposes that the first birth and the first death describe the same child.
+Put that proposal in `test_pair` and use the same command.
+
+```json
+{"left_rows": 2, "right_rows": 2, "candidates": [[1,1], [2,1], [1,2]], "test_pair": [1,1]}
+```
+
+- `test_pair.max_with` is 1. Accepting the proposal uses both first rows. The two remaining rows cannot go together.
+- `test_pair.max_without` is 2. Excluding that proposal leaves two possible pairs that can coexist.
+
+Recheck the entries that compete for the same rows. A missing birth could make the smaller count correct.
+Equal counts mean the number of pairs cannot settle the question.
+
+The pair must appear in at least one candidate list. With two lists, check the same fields under `second` and `shared`.
+Where the list omits the pair, `max_with` is `null`. Testing a pair leaves the candidates and exit code unchanged.
+
 ### Compare the actual pairs
 
 A household can have different numbers on facing pages. An extra entry on one side changes the gap.

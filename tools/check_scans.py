@@ -793,14 +793,30 @@ def _has_alternative(options, incoming, match, owner):
     return len(queue) < len(match)
 
 
-def _pair_bounds(left_rows, right_rows, candidates):
+def _validate_pair(pair, left_rows, right_rows):
+    if (not isinstance(pair, list) or len(pair) != 2 or
+            any(type(x) is not int or not 1 <= x <= n for x, n in zip(pair, (left_rows, right_rows)))):
+        raise ValueError("expected two row positions within the lists, starting at 1")
+
+
+def _pair_trial(options, pair, maximum):
+    # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. Reserving both rows consumes one pair. Excluding it leaves both rows available.
+    a, b = pair
+    if b not in options.get(a, ()):
+        return {"pair": pair.copy(), "max_with": None, "max_without": maximum}
+    other_rows = {i: choices - {b} for i, choices in options.items() if i != a}
+    without_pair = options.copy()
+    without_pair[a] = options[a] - {b}
+    return {"pair": pair.copy(), "max_with": 1 + len(_maximum_pairs(other_rows)[0]),
+            "max_without": len(_maximum_pairs(without_pair)[0])}
+
+
+def _pair_bounds(left_rows, right_rows, candidates, test_pair=None):
     if not isinstance(candidates, list):
         raise ValueError("expected a list of candidate pairs")
     options, incoming = {}, {}
     for pair in candidates:
-        if (not isinstance(pair, list) or len(pair) != 2 or
-                any(type(x) is not int or not 1 <= x <= n for x, n in zip(pair, (left_rows, right_rows)))):
-            raise ValueError("expected two row positions within the lists, starting at 1")
+        _validate_pair(pair, left_rows, right_rows)
         left, right = pair
         choices = options.setdefault(left, set())
         if right in choices:
@@ -809,7 +825,7 @@ def _pair_bounds(left_rows, right_rows, candidates):
         incoming[right] = incoming.get(right, 0) + 1
     match, owner = _maximum_pairs(options)
     n = len(match)
-    return {
+    report = {
         "left_rows": left_rows, "right_rows": right_rows, "candidate_pairs": len(candidates),
         "max_pairs": n, "multiple_maxima": _has_alternative(options, incoming, match, owner),
         "min_unpaired_left": left_rows - n, "min_unpaired_right": right_rows - n,
@@ -818,26 +834,34 @@ def _pair_bounds(left_rows, right_rows, candidates):
         "right_multiple_at": sorted(i for i, count in incoming.items() if count > 1),
         "review": not (0 < n == left_rows == right_rows == len(candidates)),
     }
+    if test_pair is not None:
+        report["test_pair"] = _pair_trial(options, test_pair, n)
+    return report
 
 
 def pair_counts(data):
     """Bounds given the proposed candidates only. Never infer a link from a maximum."""
     keys = {"left_rows", "right_rows", "candidates"}
-    if not isinstance(data, dict) or set(data) not in (keys, keys | {"second_candidates"}):
-        raise ValueError("expected left_rows, right_rows, candidates and optionally second_candidates")
+    if not isinstance(data, dict) or not keys <= data.keys() <= keys | {"second_candidates", "test_pair"}:
+        raise ValueError("expected left_rows, right_rows, candidates and optionally second_candidates and test_pair")
     sizes = data["left_rows"], data["right_rows"]
     if any(type(n) is not int or n < 0 for n in sizes):
         raise ValueError("row counts must be nonnegative integers")
-    report = _pair_bounds(*sizes, data["candidates"])
+    test = data.get("test_pair")
+    if "test_pair" in data:
+        _validate_pair(test, *sizes)
+    report = _pair_bounds(*sizes, data["candidates"], test)
     if "second_candidates" in data:
         # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. Two perfect counts can cover entirely different pairs.
         # Compare the proposals on the same fixed rows, never an arbitrary maximum matching.
-        report["second"] = _pair_bounds(*sizes, data["second_candidates"])
+        report["second"] = _pair_bounds(*sizes, data["second_candidates"], test)
         a, b = (set(map(tuple, data[key])) for key in ("candidates", "second_candidates"))
         report["only_first"] = [list(p) for p in sorted(a - b)]
         report["only_second"] = [list(p) for p in sorted(b - a)]
-        report["shared"] = _pair_bounds(*sizes, [list(p) for p in a & b])
+        report["shared"] = _pair_bounds(*sizes, [list(p) for p in a & b], test)
         report["review"] = report["review"] or a != b
+    if test is not None and test not in data["candidates"] and test not in data.get("second_candidates", []):
+        raise ValueError("test_pair must occur in at least one candidate list")
     return report
 
 
@@ -1025,7 +1049,7 @@ def main(argv=None):
     inputs.add_argument("--tally", type=Path, action=SingleInput, help="written figures and one column mark per person")
     inputs.add_argument("--months", type=Path, action=SingleInput, help="monthly totals and event rows in a separate JSON file")
     inputs.add_argument("--ages", type=Path, action=SingleInput, help="ages and dates in a separate JSON file")
-    inputs.add_argument("--pairs", type=Path, action=SingleInput, help="row counts and candidate pairs in a separate JSON file")
+    inputs.add_argument("--pairs", type=Path, action=SingleInput, help="row counts, candidates and an optional test_pair in JSON")
     inputs.add_argument("--folios", type=Path, action=SingleInput, help="expected page order and sides seen on each image")
     inputs.add_argument("--references", type=Path, action=SingleInput, help="image index and citations to check")
     inputs.add_argument("--rows", type=Path, action=SingleInput, help="two readings by image in a separate JSON file")

@@ -1091,6 +1091,64 @@ class MonthlyCounts(unittest.TestCase):
 
 # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. Earlier guesses must be movable. A unique maximum can still hide a rival.
 class PairCounts(unittest.TestCase):
+    # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A disputed edge can reduce coverage even when every row has an option.
+    def test_one_question_can_have_three_answers_in_two_readings(self):
+        first = [[1, 1], [1, 2], [2, 1]]
+        case = dict(left_rows=2, right_rows=2, candidates=first, test_pair=[1, 1],
+                    second_candidates=[[1, 1], [1, 2], [2, 1], [2, 2]])
+        before = deepcopy(case)
+        result = check_scans.pair_counts(case)
+        self.assertEqual(result["test_pair"], {"pair": [1, 1], "max_with": 1, "max_without": 2})
+        self.assertEqual(result["second"]["test_pair"], {"pair": [1, 1], "max_with": 2, "max_without": 2})
+        self.assertEqual(result["shared"]["test_pair"], result["test_pair"])
+        other = check_scans.pair_counts(dict(case, second_candidates=[[1, 1], [2, 2]]))
+        self.assertEqual(other["second"]["test_pair"], {"pair": [1, 1], "max_with": 2, "max_without": 1})
+        self.assertTrue(other["review"])
+        self.assertEqual(case, before)
+
+    def test_pair_in_one_reading_only_is_never_added_to_the_other(self):
+        for a, b in (([], [[3, 2]]), ([[3, 2]], [])):
+            d = dict(left_rows=10**16, right_rows=2, candidates=a, second_candidates=b, test_pair=[3, 2])
+            result = check_scans.pair_counts(d)
+            for source, view in ((a, result), (b, result["second"]), ([], result["shared"])):
+                self.assertEqual(view["test_pair"], {"pair": [3, 2], "max_with": 1 if source else None, "max_without": 0})
+        single = check_scans.pair_counts(dict(left_rows=1, right_rows=1, candidates=[[1, 1]], test_pair=[1, 1]))
+        self.assertFalse(single["review"])
+        self.assertEqual(single["test_pair"]["max_without"], 0)
+        self.assertNotIn("test_pair", self.check(1, 1, [1, 1]))
+
+    def test_disputed_pair_must_be_a_real_candidate(self):
+        for bad in (None, {}, 3, [], [1], [1, 1, 1], [1, 0], [1, 2], [2, 1], [1, True], [1.0, 1], ["1", 1]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                check_scans.pair_counts(dict(left_rows=2, right_rows=1, candidates=[[1, 1]], test_pair=bad))
+        with self.assertRaises(ValueError):
+            check_scans.pair_counts(dict(left_rows=2, right_rows=1, candidates=[], second_candidates=[], test_pair=[1, 1]))
+
+    def test_disputed_pair_against_every_matching_on_small_lists(self):
+        cells = [[i, j] for i, j in product(range(1, 4), repeat=2)]
+        for mask in range(1, 1 << len(cells)):
+            edges = [edge for i, edge in enumerate(cells) if mask & (1 << i)]
+            fits = [group for n in range(4) for group in combinations(edges, n)
+                    if all(len(set(side)) == n for side in zip(*group))]
+            for edge in edges:
+                result = check_scans.pair_counts(dict(left_rows=3, right_rows=3, candidates=edges, test_pair=edge))
+                trial = result["test_pair"]
+                self.assertEqual(trial["max_with"], max(len(g) for g in fits if edge in g))
+                self.assertEqual(trial["max_without"], max(len(g) for g in fits if edge not in g))
+
+    def test_pair_trial_cli(self):
+        with TemporaryDirectory() as td:
+            file = Path(td) / "pairs.json"
+            cmd = [sys.executable, str(ROOT / "tools/check_scans.py"), "--pairs", file.name]
+            for pair, code in (([2, 2], 1), ([2, 1], 2), (["private name", 1], 2)):
+                file.write_text(json.dumps(dict(left_rows=2, right_rows=2, candidates=[[1, 1], [1, 2], [2, 2]],
+                                                test_pair=pair)), encoding="utf-8")
+                proc = subprocess.run(cmd, cwd=td, capture_output=True, text=True)
+                self.assertEqual(proc.returncode, code, proc.stderr)
+                self.assertNotIn("private name", proc.stdout + proc.stderr)
+                if code == 1:
+                    self.assertEqual(json.loads(proc.stdout)["test_pair"]["max_without"], 1)
+
     @staticmethod
     def check(left, right, *pairs):
         return check_scans.pair_counts(dict(left_rows=left, right_rows=right, candidates=list(pairs)))
