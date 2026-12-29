@@ -445,7 +445,7 @@ class TallyCounts(unittest.TestCase):
                 result = invoke(source)
                 self.assertEqual(result.returncode, 2)
                 self.assertNotIn("secret_text", result.stdout + result.stderr)
-            for option in ("--months", "--rows", "--tally", "--numbers", "--pairs", "--references", "--root", "--before"):
+            for option in ("--months", "--rows", "--tally", "--numbers", "--pairs", "--references", "--folios", "--root", "--before"):
                 self.assertEqual(invoke(valid, option, str(path)).returncode, 2)
 
 
@@ -1311,6 +1311,108 @@ class ReferenceChecks(unittest.TestCase):
             for extra in (("another.json",), ("--root", "."), ("--before", p.name),
                           ("--references", p.name), ("--rows", p.name)):
                 check(raw, 2, *extra)
+
+
+class Folios(unittest.TestCase):
+    def setUp(self):
+        self.labels = ["7v", "8", "8v", "8а", "8аv", "9"]
+        self.frames = [dict(sha256=c * 64, pages=self.labels[i:i+2])
+                       for i, c in zip((0, 2, 4), "abc")]
+        self.data = dict(expected=self.labels, frames=self.frames)
+
+    def test_inserted_leaf_in_catalogue_order(self):
+        self.assertFalse(check_scans.check_folios(self.data)["review"])
+        self.frames[1:] = self.frames[1:][::-1]
+        out = check_scans.check_folios(self.data)
+        self.assertTrue(out["review"])
+        self.assertEqual(out["seen"], 6)
+        self.assertEqual(out["missing"], [])
+        self.assertEqual(out["backwards_at"], [[3, 1]])
+        # The archive supplied Cyrillic а. Latin a would silently lose a leaf after transliteration.
+        self.frames[2]["pages"][1] = "8a"
+        out = check_scans.check_folios(self.data)
+        self.assertEqual(out["missing"], [4])
+        self.assertEqual(out["outside_at"], [[3, 2]])
+
+    def test_one_missing_spread_can_reappear_at_the_end(self):
+        other = self.frames.pop(1)
+        self.assertEqual(check_scans.check_folios(self.data)["missing"], [3, 4])
+        self.frames.append(other)
+        self.assertTrue(check_scans.check_folios(self.data)["review"])
+        self.frames.insert(1, self.frames.pop())
+        self.assertFalse(check_scans.check_folios(self.data)["review"])
+        self.frames.clear()
+        self.assertEqual(check_scans.check_folios(self.data)["missing"], list(range(1, 7)))
+
+    def test_hash_reuse_is_separate_from_overlapping_images(self):
+        self.frames[2]["sha256"] = self.frames[0]["sha256"]
+        out = check_scans.check_folios(self.data)
+        self.assertTrue(out["review"])
+        self.assertEqual(out["reused_images"], [[1, 3]])
+        self.assertEqual(out["repeated_at"], [])
+        self.frames[2].update(sha256="c"*64, pages=["8а", "8аv", "9"])
+        out = check_scans.check_folios(self.data)
+        self.assertEqual(out["reused_images"], [])
+        self.assertEqual(out["repeated_at"], [[[2, 2], [3, 1]]])
+        self.assertTrue(out["review"])
+
+    def test_unknown_and_extra_sides_do_not_mask_a_reversal(self):
+        self.frames[1]["pages"] = ["8а", None, "foreign page", "8v"]
+        out = check_scans.check_folios(self.data)
+        self.assertEqual(out["unread_at"], [[2, 2]])
+        self.assertEqual(out["outside_at"], [[2, 3]])
+        self.assertEqual(out["backwards_at"], [[2, 4]])
+        self.assertEqual(out["missing"], [])
+        self.assertTrue(out["review"])
+
+    def test_compare_with_literal_sequences(self):
+        for length in range(1, 5):
+            expected = self.labels[:length]
+            for sides in product(expected + [None, "x"], repeat=length):
+                frames = [dict(sha256="a"*64, pages=list(sides))]
+                out = check_scans.check_folios(dict(expected=expected, frames=frames))
+                self.assertEqual(not out["review"], list(sides) == expected)
+                self.assertEqual(out["missing"], [i for i, v in enumerate(expected, 1) if v not in sides])
+
+    def test_malformed_input(self):
+        base = self.frames[0]
+        for bad in (None, {}, [], 1, False, "1", dict(self.data, extra=1),
+                    dict(self.data, expected=[]), dict(self.data, expected=["a", "a"]),
+                    dict(self.data, frames={}), dict(self.data, expected="ab")):
+            with self.assertRaises(ValueError):
+                check_scans.check_folios(bad)
+        for bad in (None, 3, {}, "abc", dict(base, extra=True), dict(base, pages=None),
+                    dict(base, pages="ab"), dict(base, pages=[]), dict(base, sha256=None),
+                    dict(base, sha256="g"*64), dict(base, sha256="a"*63)):
+            with self.assertRaises(ValueError):
+                check_scans.check_folios(dict(self.data, frames=[bad]))
+        for value in ("", " ", "1 ", " 1", "A\nB", "?", "[12]", "...", "\ufffd", 1, [], {}, True):
+            with self.assertRaises(ValueError):
+                check_scans.check_folios(dict(self.data, expected=[value]))
+            with self.assertRaises(ValueError):
+                check_scans.check_folios(dict(self.data, frames=[dict(base, pages=[value])]))
+
+    def test_cli_reports_positions_only(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "input.json"
+            def run(text, code, *extra):
+                path.write_text(text, encoding="utf-8")
+                cmd = [sys.executable, str(ROOT / "tools/check_scans.py"), "--folios", path.name]
+                p = subprocess.run(cmd + list(extra), cwd=temp, capture_output=True, text=True)
+                self.assertEqual(p.returncode, code, p.stderr)
+                for secret in (QUOTE, "a" * 64):
+                    self.assertNotIn(secret, p.stdout + p.stderr)
+                return p.stdout
+
+            raw = json.dumps(self.data)
+            self.assertEqual(json.loads(run("\ufeff" + raw, 0))["seen"], 6)
+            self.frames[0]["pages"] = [QUOTE]
+            self.assertEqual(json.loads(run(json.dumps(self.data), 1))["outside_at"], [[1, 1]])
+            run(json.dumps(dict(self.data, extra=QUOTE)), 2)
+            run('{"expected":[],"expected":[],"frames":[]}', 2)
+            run('{"expected": ["' + QUOTE + '",}', 2)
+            for option in ("--root", "--before", "--folios", "--references", "--numbers"):
+                run(raw, 2, option, path.name)
 
 
 if __name__ == "__main__":

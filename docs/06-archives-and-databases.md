@@ -181,6 +181,50 @@ Exit code 1 asks for review. Code 2 means the input is invalid. Code 0 means the
 cells match under these checks. Two readers can make the same mistake or see the same hints.
 Run the manifest check separately to verify the images. Neither check proves identity or independence.
 
+## Check page order
+
+A scan can pass its checksum even if it sits in the wrong place.
+An archive might list an inserted leaf before the one it follows.
+Read the page marks before testing record numbers.
+
+Make an ordered list from the inventory or a separate reading of the volume.
+Give each expected side a unique label. Include blank sides within the search.
+Write `v` for the back of a leaf if you use that convention throughout.
+Keep inserted letters. Give repeated marks distinct labels only when something
+else fixes their positions. Keep the marks as written in your notes.
+
+List the images in the order you received them. Take the hashes from the
+checked manifest. For each image list the visible sides in reading order.
+Use `null` for an unreadable side. Leave question marks, brackets and ellipses in your notes. Never fill a gap by guessing.
+
+```json
+{
+  "expected": ["5v", "6", "6v", "6a", "6av", "7"],
+  "frames": [
+    {"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "pages": ["5v", "6"]},
+    {"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "pages": ["6av", "7"]},
+    {"sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "pages": ["6v", "6a"]}
+  ]
+}
+```
+
+Save this as `folios.json`. Run `python3 tools/check_scans.py --folios folios.json`.
+The report counts all six sides. It flags `backwards_at: [[3, 1]]`.
+The first side of image 3 comes before the last side of image 2.
+Record why you change the reading order. Keep the original list and run both.
+
+Positions start at 1. `missing` lists positions in the expected list with
+no known match. `reused_images` groups image positions with the same hash.
+The other lists use pairs of image and side positions. `repeated_at` groups
+the sightings of each expected side seen more than once. Blank scans may
+share identical bytes. Overlapping photographs can repeat a page. Review them
+before counting people. Keep a separate list for each copy of the book.
+
+Exit code 0 means the supplied order agrees. Code 1 asks for review.
+Code 2 means the input is invalid. The command checks labels exactly.
+It cannot spot a side left out of both lists or verify image files.
+Run the manifest check too. A missing match may be an unreadable page.
+
 ## Check a citation on the image
 
 A correct page number can hide a wrong citation. Two columns may use the same

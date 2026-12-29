@@ -5,6 +5,7 @@ With --before, compare with a previous manifest. Use --numbers separately to che
 Use --tally separately to test a count of people with unreadable column marks.
 Use --months separately to check date columns, month headings or the four groups in a wedding summary.
 Use --pairs separately to check one-to-one links and compare two sets of proposed pairs.
+Use --folios separately to compare book order with page labels on each image.
 Use --references separately to check a citation against the numbered slots on the cited image.
 Use --rows separately to compare two readings by image, position and column.
 """
@@ -719,6 +720,62 @@ def compare_rows(data):
     }
 
 
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A catalogue can misplace an inserted leaf even if every file passes its checksum.
+def check_folios(data):
+    """Compare the sides seen on each image with an independently ordered list."""
+    if not isinstance(data, dict) or set(data) != {"expected", "frames"}:
+        raise ValueError("expected an ordered page list and frames")
+    expected, frames = data["expected"], data["frames"]
+
+    def label(value):
+        return (nonempty(value) and value == value.strip() and value.isprintable()
+                and not any(mark in value for mark in ("?", "[", "]", "...", "…", "\ufffd")))
+
+    if not isinstance(expected, list) or not expected or not all(map(label, expected)):
+        raise ValueError("give distinct legible page labels without outer spaces")
+    order = {key: index for index, key in enumerate(expected, 1)}
+    if len(order) != len(expected) or not isinstance(frames, list):
+        raise ValueError("give unique expected labels and a list of frames")
+
+    seen, copies = {}, {}
+    unread, outside, backwards = [], [], []
+    previous = None
+    for image, frame in enumerate(frames, 1):
+        if not isinstance(frame, dict) or set(frame) != {"sha256", "pages"}:
+            raise ValueError("each frame needs sha256 and pages")
+        key, pages = frame["sha256"], frame["pages"]
+        if not isinstance(key, str) or not re.fullmatch("[a-f0-9]{64}", key):
+            raise ValueError("expected a lowercase SHA-256 digest")
+        if not isinstance(pages, list) or not pages:
+            raise ValueError("give page labels or null for each unreadable side")
+        copies.setdefault(key, []).append(image)
+        for side, name in enumerate(pages, 1):
+            loc = [image, side]
+            if name is None:
+                unread.append(loc)
+                continue
+            if not label(name):
+                raise ValueError("use a page label or null")
+            if name not in order:
+                outside.append(loc)
+                continue
+            index = order[name]
+            seen.setdefault(index, []).append(loc)
+            if previous is not None and index < previous:
+                backwards.append(loc)
+            previous = index
+
+    gaps = [index for index in order.values() if index not in seen]
+    repeats = [positions for positions in seen.values() if len(positions) > 1]
+    reused = [positions for positions in copies.values() if len(positions) > 1]
+    return {
+        "expected": len(order), "images": len(frames), "seen": len(seen),
+        "missing": gaps, "repeated_at": repeats, "reused_images": reused,
+        "unread_at": unread, "outside_at": outside, "backwards_at": backwards,
+        "review": bool(gaps or repeats or reused or unread or outside or backwards),
+    }
+
+
 # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. The same number on the same page can refer to someone in a different column.
 def check_references(data):
     """Check citations against an independent list of numbered slots. Return citation positions only."""
@@ -790,17 +847,19 @@ def main(argv=None):
     inputs.add_argument("--tally", type=Path, action=SingleInput, help="written figures and one column mark per person")
     inputs.add_argument("--months", type=Path, action=SingleInput, help="monthly totals and event rows in a separate JSON file")
     inputs.add_argument("--pairs", type=Path, action=SingleInput, help="row counts and candidate pairs in a separate JSON file")
+    inputs.add_argument("--folios", type=Path, action=SingleInput, help="expected page order and sides seen on each image")
     inputs.add_argument("--references", type=Path, action=SingleInput, help="image index and citations to check")
     inputs.add_argument("--rows", type=Path, action=SingleInput, help="two readings by image in a separate JSON file")
     parser.add_argument("--root", type=Path, action=SingleInput, help="image directory, defaults to the manifest directory")
     parser.add_argument("--before", type=Path, action=SingleInput, help="previous manifest, its images are not needed")
     args = parser.parse_args(argv)
-    if args.numbers or args.tally or args.months or args.pairs or args.rows or args.references:
+    if args.numbers or args.tally or args.months or args.pairs or args.rows or args.references or args.folios:
         if args.before or args.root:
             parser.error("--before and --root require a scan manifest")
         path, evaluate = next((path, check_fn) for path, check_fn in (
             (args.numbers, numbering), (args.months, monthly_counts), (args.pairs, pair_counts),
             (args.rows, compare_rows), (args.tally, tally_counts), (args.references, check_references),
+            (args.folios, check_folios),
         ) if path is not None)
         try:
             column = loads_unique(path.read_text(encoding="utf-8-sig"))
