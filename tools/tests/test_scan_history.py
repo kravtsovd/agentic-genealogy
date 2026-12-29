@@ -460,6 +460,105 @@ class MonthlyCounts(unittest.TestCase):
             return subprocess.run([sys.executable, str(ROOT / "tools/check_scans.py"),
                                    "--months", "list.json", *extra], cwd=td, capture_output=True, text=True)
 
+    # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. Check every date that could fit, not the first fit found.
+    def test_only_a_mix_can_fit_the_two_months(self):
+        a, b = "1901-01", "1901-02"
+        data = dict(section="deaths", totals={a: [1, 1], b: [0, 1]},
+                    rows=[["m", a, b], ["f", a, b], ["f", a, a]], headings=[b, a, None])
+        pure = check_scans.monthly_counts(data)
+        self.assertNotIn("mixed", pure)
+        self.assertEqual(check_scans.monthly_counts(dict(data, mixed=False)), pure)
+        data["mixed"] = True
+        saved = deepcopy(data)
+        process = self.run_months(json.dumps(data))
+        self.assertEqual(process.returncode, 1)
+        result = check_scans.monthly_counts(data)
+        self.assertEqual(data, saved)
+        self.assertEqual(json.loads(process.stdout), result)
+        self.assertEqual(result.pop("mixed"), dict(possible=True, event_required_at=[1],
+                                                  rite_required_at=[2], either_at=[]))
+        self.assertEqual(result, pure)
+
+    def test_a_single_crossing_cannot_fill_two_places(self):
+        a, b, c = "1901-01", "1901-02", "1901-03"
+        data = dict(section="births", totals={a: 1, b: 1}, mixed=True,
+                    rows=[["m", a, b], ["f", c, c]], headings=[a, b])
+        result = check_scans.monthly_counts(data)
+        self.assertTrue(result["months"][a]["birth_possible"])
+        self.assertTrue(result["months"][b]["baptism_possible"])
+        self.assertEqual(result["mixed"], {"possible": False})
+        self.assertTrue(result["review"])
+
+    def test_missing_month_is_not_evidence_of_no_rite(self):
+        a, b = "1901-01", "1901-02"
+        data = dict(section="births", totals={a: 1, b: 1}, mixed=True,
+                    rows=[["m", a, b], [None, a, None]])
+        self.assertEqual(check_scans.monthly_counts(data)["mixed"], {"possible": None, "missing_month_at": [2]})
+        data["no_rite_at"] = [2]
+        self.assertEqual(check_scans.monthly_counts(data)["mixed"]["rite_required_at"], [1])
+        data["rows"][1][1] = None
+        self.assertIsNone(check_scans.monthly_counts(data)["mixed"]["possible"])
+
+    def test_mixed_works_on_months_without_repairing_the_days(self):
+        data = dict(section="deaths", calendar="julian", mixed=True,
+                    rows=[["m", "1901-02-31", "1901-01"], ["f", "1900-11", "1900-12"]],
+                    totals={"1901-02": [1, None]})
+        result = check_scans.monthly_counts(data)
+        self.assertEqual(result["invalid_days_at"], [1])
+        self.assertEqual(result["backwards_at"], [1])
+        self.assertEqual(result["mixed"]["event_required_at"], [1])
+        self.assertEqual(result["mixed"]["either_at"], [2])
+        self.assertTrue(result["review"])
+
+    def test_mixed_requires_a_boolean_and_two_date_columns(self):
+        for value in (1, 0, None, "true", [], {}):
+            with self.assertRaises(ValueError):
+                check_scans.monthly_counts(dict(self.data, mixed=value))
+        with self.assertRaises(ValueError):
+            check_scans.monthly_counts(dict(section="weddings", totals={"1901-01": 0}, rows=[], mixed=True))
+
+    def test_mixed_limits_and_empty_input(self):
+        for n in (0, 1, 10**40):
+            result = check_scans.monthly_counts(dict(section="deaths", totals={"1901-01": n}, rows=[], mixed=True))
+            self.assertTrue(result["review"])
+            self.assertEqual(result["mixed"]["possible"], n == 0)
+
+    def test_many_transfers_are_not_enumerated(self):
+        a, b = "1900-12", "1901-01"
+        data = dict(section="births", totals={a: 500, b: 500}, rows=[[None, a, b]] * 1000, mixed=True)
+        result = check_scans.monthly_counts(data)["mixed"]
+        self.assertEqual(result["either_at"], list(range(1, 1001)))
+
+    def test_mixed_against_every_choice_for_two_rows(self):
+        a, b = "1901-01", "1901-02"
+        totals = (0, 1, 2, [0, 0], [1, 1], [0, 1], [1, None], [None, 0])
+        for sexes in product(("m", "f", None), repeat=2):
+            rows = [[sex, a, b] for sex in sexes]
+            options = [list(product((a, b), (s,) if s else ("m", "f"))) for s in sexes]
+            for figures in product(totals, repeat=2):
+                written = dict(zip((a, b), figures))
+
+                def fits(pair):
+                    for month, n in written.items():
+                        columns = [sex for m, sex in pair if m == month]
+                        if isinstance(n, int):
+                            if n != len(columns):
+                                return False
+                        elif any(k is not None and columns.count(s) != k for s, k in zip(("m", "f"), n)):
+                            return False
+                    return True
+
+                matches = [p for p in product(*options) if fits(p)]
+                data = dict(section="deaths", totals=written, rows=rows, mixed=True)
+                result = check_scans.monthly_counts(data)["mixed"]
+                self.assertEqual(result["possible"], bool(matches), data)
+                if matches:
+                    for i in range(2):
+                        months = {p[i][0] for p in matches}
+                        self.assertEqual(i + 1 in result["either_at"], len(months) == 2, data)
+                        self.assertEqual(i + 1 in result["event_required_at"], months == {a}, data)
+                        self.assertEqual(i + 1 in result["rite_required_at"], months == {b}, data)
+
     def test_same_heading_does_not_force_same_event_month(self):
         data = dict(section="births", totals={"1901-01": [1, 1], "1901-02": [0, 0]},
                     rows=[["f", "1900-12", "1901-01"], ["m", "1901-01", "1901-02"]],

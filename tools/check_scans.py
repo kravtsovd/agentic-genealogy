@@ -465,11 +465,90 @@ def _month_context(data, rows):
     return headings, set(skipped)
 
 
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. Two independent monthly fits can spend the same row twice.
+def _mixed_counts(counts, dates):
+    """Use each row once. Report the date choices common to all fits, never a selected allocation."""
+    gaps = [i for i, (_, months) in dates.items() if None in months]
+    if gaps:
+        return {"possible": None, "missing_month_at": gaps}
+
+    # One bucket per printed count. All unconstrained choices share the remaining places.
+    limits = {}
+    for month, item in counts.items():
+        if "written_total" in item:
+            limits[month] = item["written_total"]
+        for sex, n in zip(("m", "f"), item["written"]):
+            if n is not None:
+                limits[month, sex] = n
+    limits[None] = len(dates) - sum(limits.values())
+    if limits[None] < 0:
+        return {"possible": False}
+
+    def buckets(sex, month):
+        if month in limits:
+            return (month,)
+        columns = (sex,) if sex else ("m", "f")
+        return tuple((month, col) if (month, col) in limits else None for col in columns)
+
+    choices = {i: [buckets(sex, m) for m in months] for i, (sex, months) in dates.items()}
+    targets = {i: dict.fromkeys(key for group in groups for key in group) for i, groups in choices.items()}
+    here, members = {}, {key: {} for key in limits}
+    for i in sorted(targets, key=lambda k: len(targets[k])):
+        # Follow earlier rows to their other buckets until we find a spare place.
+        via = dict.fromkeys(targets[i], i)
+        queue = sorted(via, key=lambda key: len(members[key]) >= limits[key])
+        for key in queue:
+            if len(members[key]) < limits[key]:
+                while True:
+                    row = via[key]
+                    members[key][row] = True
+                    if row == i:
+                        here[row] = key
+                        break
+                    here[row], key = key, here[row]
+                    del members[key][row]
+                break
+            for row in members[key]:
+                for other in targets[row]:
+                    if other not in via:
+                        via[other] = row
+                        queue.append(other)
+        else:
+            return {"possible": False}
+
+    # All buckets are full. A change is possible exactly when other rows can close the cycle.
+    moves = {key: set() for key in limits}
+    for i, key in here.items():
+        moves[key].update(targets[i])
+
+    def can_return(start, end):
+        seen, queue = {start}, [start]
+        for key in queue:
+            if key == end:
+                return True
+            for other in moves[key] - seen:
+                seen.add(other)
+                queue.append(other)
+        return False
+
+    result = {"possible": True, "event_required_at": [], "rite_required_at": [], "either_at": []}
+    for i, groups in choices.items():
+        if len(groups) == 2:
+            first, second = (any(can_return(key, here[i]) for key in group) for group in groups)
+            if first and second:
+                result["either_at"].append(i)
+            elif first:
+                result["event_required_at"].append(i)
+            else:
+                result["rite_required_at"].append(i)
+    return result
+
+
 # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. The clerk can count a child under a heading even when no baptism took place.
 def monthly_counts(data):
     """Compare each column independently. An unreadable cell must not silently become zero."""
     events = {"births": ("birth", "baptism"), "deaths": ("death", "burial")}
-    if not isinstance(data, dict) or set(data) - {"calendar", "headings", "no_rite_at"} != {"section", "totals", "rows"}:
+    if not isinstance(data, dict) or set(data) - {"calendar", "headings", "no_rite_at", "mixed"} != {"section", "totals", "rows"}:
         raise ValueError("expected section, totals and rows")
     section, totals, rows = data["section"], data["totals"], data["rows"]
     if not isinstance(section, str) or section not in (*events, "weddings"):
@@ -477,6 +556,9 @@ def monthly_counts(data):
     if not isinstance(totals, dict) or not totals or not isinstance(rows, list):
         raise ValueError("expected monthly totals and a list of rows")
 
+    mixed = data.get("mixed", False)
+    if "mixed" in data and (type(mixed) is not bool or section == "weddings"):
+        raise ValueError("mixed must be a boolean and applies only to births or deaths")
     style = data.get("calendar")
     if "calendar" in data and (style not in STYLES or section == "weddings"):
         raise ValueError("a calendar must be gregorian or julian and applies only to births or deaths")
@@ -496,6 +578,7 @@ def monthly_counts(data):
 
     unknown, invalid, moved, backwards, outside = [], [], [], [], []
     different_headings = []
+    dates = {}
     # A missing month affects only its own date column. A missing sex affects both counts for that month.
     uncertain = set()
     missing = {}
@@ -510,6 +593,8 @@ def monthly_counts(data):
         observed = dict(zip(events[section], (first, second)))
         if i in skipped:
             del observed[events[section][1]]
+        if mixed:
+            dates[i] = (sex, tuple(dict.fromkeys(observed.values())))
         if headings:
             heading = headings[i - 1]
             if heading and any(m and m != heading for m in observed.values()):
@@ -569,6 +654,10 @@ def monthly_counts(data):
         result["different_headings_at"] = different_headings
     if "no_rite_at" in data:
         result["no_rite_at"] = sorted(skipped)
+    if mixed:
+        result["mixed"] = _mixed_counts(counts, dates)
+        if result["mixed"]["possible"] is not True:
+            result["review"] = True
     return result
 
 

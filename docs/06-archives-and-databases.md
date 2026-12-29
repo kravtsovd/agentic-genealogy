@@ -436,6 +436,39 @@ The command returns 1 whenever a row crosses a month, even when both counts matc
 Death registers use `death_only_at` and `burial_only_at`. Only known month pairs
 can establish a crossing. A crossing can be perfectly ordinary. Follow the people across it.
 
+**Could the clerk have used a mix of the two dates?** Add `"mixed": true` to a
+birth or death file. Keep the same `--months` command. It checks all the supplied
+counts together. Use one row per person. Include both sides of a month boundary.
+
+In this fictional book, two people died in January and were buried in February.
+A third person died and was buried in January.
+
+```json
+{
+  "section": "deaths",
+  "totals": {"1901-01": [1, 1], "1901-02": [0, 1]},
+  "rows": [["m", "1901-01", "1901-02"], ["f", "1901-01", "1901-02"], ["f", "1901-01", "1901-01"]],
+  "mixed": true
+}
+```
+
+Neither date column alone works. Look under `mixed`. Row 1 must count in January
+(`event_required_at`). Row 2 must count in February (`rite_required_at`).
+Row 3 has only one month. The lists cover only rows that cross a month.
+If a row appears in `either_at`, each choice works in some solution.
+Two such choices may still clash. The check uses every row exactly once.
+
+- `possible: true` means there is at least one fit. It does not prove the clerk's rule.
+- `possible: false` rules out a mix of the two months for the rows and totals supplied.
+  Check copies, missing pages, entries without numbers and the written summary.
+- `possible: null` lists gaps in `missing_month_at`. A heading cannot fill a missing date.
+  Only a documented `no_rite_at` row can rely on the event alone.
+  To test an assumption, use a separate file. Keep the original gap and record what you changed.
+
+An unreadable column mark can count in either group. A single total constrains both
+groups together. Months and groups without figures have no quota. An impossible day
+still contributes its written month. The test keeps the original warnings and exit codes.
+
 **Checking the day as well.** Add `"calendar": "gregorian"` or `"calendar": "julian"`
 for the entire file of births or deaths. Use one calendar as written, with dates as
 `YYYY-MM-DD`. If the day is unreadable, keep `YYYY-MM`. That row appears in `unknown_at`.
@@ -540,6 +573,14 @@ The largest set they have in common contains one pair (`shared.max_pairs`).
 The tool compares every proposed pair, including alternatives outside the largest match.
 With the optional second list, any difference also gives exit code 1. List order does not matter.
 A shared error can still pass. Reopen the source and check each disputed row on both sides.
+
+**Check each column separately.** A clerk can swap just the witnesses of two marriages.
+Use the same three rows above. Suppose the ministers line up as in `candidates`.
+A note beside each group of witnesses points to a marriage number as in `second_candidates`.
+Both lists look complete. Reopen the two notes and follow each to its numbered row.
+Keep the ministers in place. Record the two witness links separately, with the exact words
+and a location for each note. A witness can serve many times. Here the unit is one group
+of witnesses on the page, even if someone appears in both groups.
 
 ## Check the route before ordering
 
