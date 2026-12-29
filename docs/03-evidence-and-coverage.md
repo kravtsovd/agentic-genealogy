@@ -141,6 +141,24 @@ For each proposed parent, `ancestry.edges` holds out that link in memory. Its ze
 path. Rows with no loss are omitted. Losses overlap, so never sum the column.
 Use this measure to choose what to check first. It says nothing about how likely a claim is.
 
+### What if a whole source is wrong?
+
+One page can name two parents. A common ancestor may be reachable through either of them.
+Checking one link at a time will miss that both paths rely on the same sheet.
+
+Add `--by-origin` to the registry check. The [group report](../formats/registry.md#testing-a-shared-source)
+asks three questions for each reported source.
+
+1. Set the source aside. Which links still have a complete citation from another group?
+   Which ancestors lose their last supported path?
+2. Suppose the links that lost support are actually wrong. Who drops out of the full birth tree?
+3. As a stronger test, reject every link the source mentions. Include open claims and links
+   with other support. Who would disappear then?
+
+In the [example](../example/people.json) the family account is the middle step.
+Setting it aside costs no supported path. Rejecting that relationship removes two possible ancestors.
+Two readers can repeat one error. Check the original before calling their citations independent.
+
 Before accepting a change, inspect the contrary evidence. Record the decision, its author
 and the remaining uncertainty. Rebuild the pages that depend on it and check the links again.
 

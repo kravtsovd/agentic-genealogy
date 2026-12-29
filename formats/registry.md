@@ -160,6 +160,29 @@ This is the third link in the [example registry](../example/people.json).
 python3 tools/validate_method.py --registry example/people.json --findings example/findings_demo.json
 ```
 
+## Testing a shared source
+
+Add `--by-origin` to a registry check to get `report.by_origin`. It groups by
+`independence_group` after trimming spaces. Each citation needs a matching `claim`.
+A family account can mention a link. Only a complete direct citation can keep it supported.
+A conflict counts as a mention. Holding it out never resolves a dispute.
+
+Positions start at zero, in the order of the input.
+
+- `ungrouped` lists relations with no qualifying mention. The check skips leads, context,
+  unread citations and unread links.
+- Each item in `groups` starts with `at`, the first pair of relation and citation positions.
+  Count the inline citation first if present, then the entries in `sources`, including skipped ones.
+- `mentioned` lists relation positions. Of the supported links on that list, `lose_support`
+  need this group. Those in `keep_support` have another complete origin.
+- `cited_chain_loss` lists positions in `persons` no longer reachable by supported birth links.
+- `if_dependent_wrong` lists positions lost from the full birth tree if the links in
+  `lose_support` are wrong. `if_all_mentioned_wrong` rejects every mentioned link,
+  even one with other support. Both tests keep any route through links outside the removed set.
+
+The group report omits names and labels. Other sections, including comparisons, may show ids.
+Keep the whole output private. [How to read the result](../docs/03-evidence-and-coverage.md).
+
 ## A hypothesis (two versions never become two relations)
 
 Competing versions live inside one hypothesis as `variants`, each with a status. A rejected variant

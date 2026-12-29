@@ -6,13 +6,13 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import check_plausibility as timeline
 import check_scans
-from evidence_audit import ancestors, audit, compare, origins, structural
+from evidence_audit import ancestors, audit, by_origin, compare, origins, structural
 from validate_method import crosscheck, main, validate_findings, validate_log, validate_registry
 
 
@@ -111,6 +111,140 @@ class EvidenceTests(unittest.TestCase):
             self.assertTrue(validate_log([json.dumps(dict(row, **change))]))
         self.assertTrue(validate_log([json.dumps(row)], known=set()))
         self.assertTrue(validate_log(["null", "{"]))
+
+
+class OriginImpactTests(unittest.TestCase):
+    def setUp(self):
+        self.data = json.loads((ROOT / "example/people.json").read_text())
+
+    @staticmethod
+    def edge(parent, child, group, role="birth"):
+        claim = "parent" if role == "birth" else role
+        return dict(type="parent", parent=parent, child=child, parent_kind=role,
+                    evidence="document", review="direct", identity="resolved",
+                    independence_group=group, claim=[claim, parent, child],
+                    source="private address", locator="private location", quote="private quote",
+                    coverage="private scope")
+
+    def test_read_only_and_anonymous(self):
+        original = copy.deepcopy(self.data)
+        result = by_origin(self.data)
+        self.assertEqual(self.data, original)
+        self.assertEqual(result["ungrouped"], [])
+        self.assertEqual(len(result["groups"]), 3)
+        for link in self.data["relations"]:
+            for field in ("parent", "child", "independence_group", "source"):
+                self.assertNotIn(link[field], json.dumps(result))
+        child, parent, distant = result["groups"]
+        self.assertEqual(child["at"], [0, 0])
+        self.assertEqual(child["cited_chain_loss"], [1])
+        self.assertEqual(child["if_dependent_wrong"], [1, 2, 3])
+        self.assertEqual(parent["lose_support"], [])
+        self.assertEqual(parent["if_all_mentioned_wrong"], [2, 3])
+        self.assertEqual(distant["lose_support"], [2])
+        self.assertEqual(distant["cited_chain_loss"], [])
+
+    def test_hold_both_sides_of_a_diamond_together(self):
+        data = dict(meta={"root": "a"}, persons=[{"id": c} for c in "abcd"],
+                    relations=[self.edge("b", "a", " shared "), self.edge("c", "a", "shared"),
+                               self.edge("d", "b", "other"), self.edge("d", "c", "other")])
+        self.assertEqual(structural(data), [])
+        for r in data["relations"][:2]:
+            self.assertIn("d", ancestors(data, omit=(r["type"], r["parent"], r["child"])))
+        first, second = by_origin(data)["groups"]
+        self.assertEqual(first["mentioned"], [0, 1])
+        self.assertEqual(first["lose_support"], [0, 1])
+        self.assertEqual(first["cited_chain_loss"], [1, 2, 3])
+        self.assertEqual(second["cited_chain_loss"], [3])
+        # Another full citation keeps the route through b.
+        data["relations"][0]["sources"] = [self.edge("b", "a", "extra")]
+        first, extra, second = by_origin(data)["groups"]
+        self.assertEqual(first["keep_support"], [0])
+        self.assertEqual(first["lose_support"], [1])
+        self.assertEqual(first["cited_chain_loss"], [2])
+        self.assertEqual(first["if_dependent_wrong"], [2])
+        self.assertEqual(first["if_all_mentioned_wrong"], [1, 2, 3])
+        self.assertEqual(extra["at"], [0, 1])
+        self.assertEqual(extra["cited_chain_loss"], [])
+        self.assertEqual(second["at"], [2, 0])
+
+    def test_multiple_copies_do_not_hold_a_link_up(self):
+        row = self.data["relations"][0]
+        row["sources"] = [dict(row, source="second copy"), dict(row, source="another copy")]
+        result = by_origin(self.data)
+        self.assertEqual(len(result["groups"]), 3)
+        self.assertEqual(result["groups"][0]["mentioned"], [0])
+        self.assertEqual(result["groups"][0]["keep_support"], [])
+        self.assertEqual(result["groups"][0]["lose_support"], [0])
+
+    def test_only_complete_direct_backup_keeps_support(self):
+        row = self.data["relations"][0]
+        for change in (dict(kind="family"), dict(support="indirect"), dict(quote=" ")):
+            source = {**row, **change, "independence_group": "other"}
+            source.pop("sources", None)
+            row["sources"] = [source]
+            current, other = by_origin(self.data)["groups"][:2]
+            self.assertEqual(current["lose_support"], [0])
+            self.assertEqual(other["keep_support"], [0])
+            self.assertEqual(other["if_all_mentioned_wrong"], [1, 2, 3])
+
+    def test_no_promotion_after_holding_out_conflict_or_open_identity(self):
+        row = self.data["relations"][0]
+        row["sources"] = [dict(row, support="conflict", independence_group="adverse")]
+        for group in by_origin(self.data)["groups"][:2]:
+            self.assertEqual(group["mentioned"], [0])
+            self.assertEqual(group["lose_support"], [])
+            self.assertEqual(group["keep_support"], [])
+            self.assertEqual(group["cited_chain_loss"], [])
+        del row["sources"]
+        row.update(identity="open")
+        self.assertEqual(by_origin(self.data)["groups"][0]["lose_support"], [])
+
+    def test_roles_and_nonreadings(self):
+        data = dict(meta={"root": "a"}, persons=[{"id": c} for c in "abcd"],
+                    relations=[self.edge("b", "a", "x", "step"),
+                               self.edge("c", "a", "x"), self.edge("d", "c", "z")])
+        data["relations"][1]["review"] = "unread"
+        first = by_origin(data)["groups"][0]
+        self.assertEqual(first["lose_support"], [0])
+        self.assertEqual(first["if_all_mentioned_wrong"], [])
+        self.assertEqual(by_origin(data)["ungrouped"], [1])
+        for prop in (dict(claim=None), dict(claim=["parent", "c", "d"]), dict(kind="context"),
+                     dict(kind="lead"), dict(independence_group=" "), dict(support="unread")):
+            data["relations"][2] = {**self.edge("d", "c", "z"), **prop}
+            self.assertEqual(by_origin(data)["ungrouped"], [1, 2])
+
+    def test_citation_order_when_no_inline_entry(self):
+        row = self.data["relations"][0]
+        self.data["relations"][0] = {k: row[k] for k in
+                                     ("type", "parent", "child", "review", "identity", "evidence")}
+        self.data["relations"][0]["sources"] = [dict(row, kind="lead"), row]
+        self.assertEqual(by_origin(self.data)["groups"][0]["at"], [0, 1])
+
+    def test_no_links(self):
+        self.data["relations"] = []
+        self.assertEqual(by_origin(self.data), {"groups": [], "ungrouped": []})
+
+    def test_cli_opt_in_and_failure(self):
+        path = str(ROOT / "example/people.json")
+        for flags in ([], ["--by-origin"]):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(main(["--registry", path, "--findings", str(ROOT / "example/findings_demo.json")] + flags), 0)
+            report = json.loads(out.getvalue())["report"]
+            self.assertEqual("by_origin" in report, bool(flags))
+            if flags:
+                self.assertEqual(report["by_origin"], by_origin(self.data))
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            main(["--by-origin", "--log", "no-log"])
+        with tempfile.TemporaryDirectory() as tmp:
+            wrong = Path(tmp) / "wrong.json"
+            self.data["relations"][0]["claim"].reverse()
+            wrong.write_text(json.dumps(self.data), encoding="utf-8")
+            out = io.StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(main(["--by-origin", "--registry", str(wrong)]), 1)
+            self.assertEqual(json.loads(out.getvalue())["report"], {})
 
 
 class DateTests(unittest.TestCase):

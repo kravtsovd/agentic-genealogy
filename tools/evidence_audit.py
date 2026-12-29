@@ -166,6 +166,56 @@ def impact(data):
             "edges": sorted(rows, key=lambda row: -row["loss"])}
 
 
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A single register entry may name both parents.
+# Preserve other cited paths and keep the two counterfactuals separate from source loss.
+def by_origin(data):
+    """Hold out one reported group at a time. Return positions, never quotes or names."""
+    members = defaultdict(set)
+    first, accepted, positions = {}, {}, {}
+    for row, rel in enumerate(data["relations"]):
+        positions[key(rel)] = row
+        if supported(rel):
+            accepted[row] = origins(rel)
+        for index, source in enumerate(citations(rel)):
+            group = source.get("independence_group")
+            if (not text(group) or not claim_matches(source.get("claim"), rel)
+                    or source.get("kind", "document") not in ("document", "family")
+                    or source.get("support", "direct") == "unread" or rel.get("review") == "unread"):
+                continue
+            name = group.strip()
+            first.setdefault(name, [row, index])
+            members[name].add(row)
+
+    people = {p["id"]: i for i, p in enumerate(data["persons"])}
+    possible, cited = ancestors(data), ancestors(data, supported)
+
+    relevant = {i for i, rel in enumerate(data["relations"])
+                if birth_link(rel) and rel["parent"] in possible}
+
+    def lost(before, omitted, strict=False):
+        if omitted.isdisjoint(relevant):
+            return []
+
+        def retain(rel):
+            i = positions[key(rel)]
+            return i not in omitted and (not strict or i in accepted)
+
+        after = ancestors(data, retain)
+        return sorted(people[uid] for uid in before - after)
+
+    results = []
+    for group, rows in members.items():
+        direct = {i for i in rows if i in accepted}
+        dependent = {i for i in direct if accepted[i] == {group}}
+        results.append(dict(at=first[group], mentioned=sorted(rows),
+                            lose_support=sorted(dependent), keep_support=sorted(direct - dependent),
+                            cited_chain_loss=lost(cited, dependent, strict=True),
+                            if_dependent_wrong=lost(possible, dependent),
+                            if_all_mentioned_wrong=lost(possible, rows)))
+    included = set().union(*members.values())
+    return {"groups": results, "ungrouped": sorted(set(positions.values()) - included)}
+
+
 def changed_fields(a, b, path=""):
     """Report where text changed without printing private quotes or family accounts."""
     if isinstance(a, dict) and isinstance(b, dict):

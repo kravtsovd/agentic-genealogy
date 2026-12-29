@@ -11,11 +11,11 @@ import sys
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from check_tree import SingleInput, loads_unique, role_overlaps
-    from evidence_audit import journal_targets, valid_targets
+    from evidence_audit import by_origin, journal_targets, valid_targets
     from evidence_audit import address, audit, citations, claim_matches, compare, complete, key, structural, text
 else:
     from .check_tree import SingleInput, loads_unique, role_overlaps
-    from .evidence_audit import journal_targets, valid_targets
+    from .evidence_audit import by_origin, journal_targets, valid_targets
     from .evidence_audit import address, audit, citations, claim_matches, compare, complete, key, structural, text
 
 STATUSES = ("record", "lead", "context", "family", "conflict")
@@ -415,7 +415,11 @@ def main(argv=None):
         ap.add_argument("--" + opt, type=Path, action=SingleInput)
     for opt in ("findings", "log"):
         ap.add_argument("--" + opt, type=Path, action="append", default=[])
+    ap.add_argument("--by-origin", action="store_true",
+                    help="hold out one reported source group at a time (requires --registry)")
     args = ap.parse_args(argv)
+    if args.by_origin and not args.registry:
+        ap.error("--by-origin requires --registry")
     if not any((args.registry, args.findings, args.log)) or (args.before and not args.registry):
         ap.error("give --registry, --findings or --log. --before requires --registry")
     errors, result, registry = [], {}, {}
@@ -466,6 +470,8 @@ def main(argv=None):
                 errors += check_promotions(old, registry)
                 if result["comparison"]["removed_variants"]:
                     errors.append("comparison: a previous variant disappeared, keep rejected alternatives")
+        if args.by_origin and not errors:
+            result["by_origin"] = by_origin(registry)
     except (ValueError, TypeError, KeyError, OSError, AttributeError, RecursionError) as exc:
         print(f"cannot read or compare inputs ({type(exc).__name__})", file=sys.stderr)
         return 2
