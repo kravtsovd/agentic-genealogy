@@ -445,7 +445,7 @@ class TallyCounts(unittest.TestCase):
                 result = invoke(source)
                 self.assertEqual(result.returncode, 2)
                 self.assertNotIn("secret_text", result.stdout + result.stderr)
-            for option in ("--months", "--rows", "--tally", "--numbers", "--pairs", "--root", "--before"):
+            for option in ("--months", "--rows", "--tally", "--numbers", "--pairs", "--references", "--root", "--before"):
                 self.assertEqual(invoke(valid, option, str(path)).returncode, 2)
 
 
@@ -1217,6 +1217,100 @@ class Numbering(unittest.TestCase):
                 self.assertIn("only once", result.stderr)
                 self.assertNotIn("private", result.stderr + result.stdout)
                 self.assertEqual(list(Path(temp).iterdir()), [])
+
+
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A real number on the right page still needs the cited column and, for repeats, the correct position.
+class ReferenceChecks(unittest.TestCase):
+    key = "a" * 64
+
+    def setUp(self):
+        self.image = {"complete": True, "rows": [["L", 7], ["R", 7], ["L", 8], ["L", 8], ["L", 9]]}
+        self.ref = {"sha256": self.key, "column": "L", "number": 7}
+        self.data = {"images": {self.key: self.image}, "references": [self.ref]}
+
+    def test_number_on_the_right_image_in_the_other_column(self):
+        self.data["references"] += [dict(self.ref, number=8), dict(self.ref, column="R", number=9),
+                                    dict(self.ref, number=19), dict(self.ref, row=2), dict(self.ref, row=88),
+                                    dict(self.ref, number=8, row=4), dict(self.ref, sha256="b" * 64)]
+        out = check_scans.check_references(self.data)
+        self.assertEqual(out, dict(references=8, matched=2, review=True, ambiguous=[2], other_column=[3],
+                                   absent=[4], wrong_row=[5, 6], unknown_image=[8], incomplete=[], uncertain=[]))
+
+    def test_unreadable_position_can_hide_a_repeat(self):
+        for slot in ([None, 7], ["L", None], [None, None]):
+            with self.subTest(slot=slot):
+                self.image["rows"] = [["L", 7], slot]
+                self.data["references"] = [self.ref, dict(self.ref, row=1), dict(self.ref, row=2)]
+                out = check_scans.check_references(self.data)
+                self.assertEqual(out["uncertain"], [1, 3])
+                self.assertEqual(out["matched"], 1)
+                self.image["rows"] = [slot]
+                self.assertEqual(check_scans.check_references(self.data)["uncertain"], [1, 2])
+
+    def test_irrelevant_unknowns_and_verified_empty_image(self):
+        self.image["rows"] += [[None, 2], ["R", None]]
+        self.assertFalse(check_scans.check_references(self.data)["review"])
+        self.image["complete"] = False
+        self.assertEqual(check_scans.check_references(self.data)["incomplete"], [1])
+        self.image.update(complete=True, rows=[])
+        self.assertEqual(check_scans.check_references(self.data)["absent"], [1])
+
+    def test_fill_every_unknown_for_small_pages(self):
+        # A clean address must point to a single slot for every way of filling in the blanks.
+        choices = {(c, n): list(product([c] if c else ["L", "R"], [n] if n else [7, 8]))
+                   for c in ("L", "R", None) for n in (7, 8, None)}
+        for size in range(4):
+            for slots in product(choices, repeat=size):
+                self.image["rows"] = [list(row) for row in slots]
+                possibilities = list(product(*(choices[row] for row in slots)))
+                for row in range(size + 1):
+                    self.data["references"] = [dict(self.ref, row=row) if row else self.ref]
+                    if row:
+                        certain = all(p[row - 1] == ("L", 7) for p in possibilities)
+                    else:
+                        certain = all(p.count(("L", 7)) == 1 for p in possibilities)
+                    result = check_scans.check_references(self.data)
+                    self.assertEqual(result["review"], not certain, (slots, row))
+
+    def test_bad_address_types_do_not_match_integers(self):
+        for ref in ({}, None, 1, dict(self.ref, column=" "), dict(self.ref, column="L "),
+                    dict(self.ref, sha256="X" * 64), dict(self.ref, note=QUOTE),
+                    *(dict(self.ref, **{field: bad}) for field in ("number", "row")
+                      for bad in (0, True, -1, 1.0, None, {}, [], "1"))):
+            with self.assertRaises(ValueError):
+                check_scans.check_references(dict(self.data, references=[ref]))
+        for image in (None, [], {}, dict(self.image, complete=1), dict(self.image, extra=True),
+                      *(dict(self.image, rows=[bad]) for bad in ([], ["L"], "L7", None, ["L", True],
+                                                                [1, 2], ["L", -7], ["L", "7"], ["L", 0]))):
+            with self.assertRaises(ValueError):
+                check_scans.check_references(dict(self.data, images={self.key: image}))
+        for data in (None, {}, [], dict(self.data, images={}), dict(self.data, references=[]),
+                     dict(self.data, images={self.key.upper(): self.image}), dict(self.data, extra=QUOTE)):
+            with self.assertRaises(ValueError):
+                check_scans.check_references(data)
+
+    def test_cli_flags_and_reports_do_not_reveal_the_source(self):
+        with TemporaryDirectory() as temp:
+            p = Path(temp) / "references.json"
+            cmd = [sys.executable, str(ROOT / "tools/check_scans.py"), "--references", p.name]
+
+            def check(raw, code, *extra):
+                p.write_text(raw, encoding="utf-8")
+                run = subprocess.run(cmd + list(extra), cwd=temp, capture_output=True, text=True)
+                self.assertEqual(run.returncode, code, run.stderr)
+                self.assertNotIn(QUOTE, run.stderr + run.stdout)
+                self.assertNotIn(self.key, run.stderr + run.stdout)
+                return run.stdout
+
+            raw = json.dumps(self.data)
+            self.assertEqual(json.loads(check("\ufeff" + raw, 0))["matched"], 1)
+            self.ref["column"] = QUOTE
+            self.assertEqual(json.loads(check(json.dumps(self.data), 1))["other_column"], [1])
+            check(json.dumps(dict(self.data, notes=QUOTE)), 2)
+            check(raw.replace('"number": 7', '"number": 7, "number": 7'), 2)
+            for extra in (("another.json",), ("--root", "."), ("--before", p.name),
+                          ("--references", p.name), ("--rows", p.name)):
+                check(raw, 2, *extra)
 
 
 if __name__ == "__main__":

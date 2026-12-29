@@ -5,6 +5,7 @@ With --before, compare with a previous manifest. Use --numbers separately to che
 Use --tally separately to test a count of people with unreadable column marks.
 Use --months separately to check date columns, month headings or the four groups in a wedding summary.
 Use --pairs separately to check one-to-one links and compare two sets of proposed pairs.
+Use --references separately to check a citation against the numbered slots on the cited image.
 Use --rows separately to compare two readings by image, position and column.
 """
 import argparse
@@ -718,6 +719,69 @@ def compare_rows(data):
     }
 
 
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. The same number on the same page can refer to someone in a different column.
+def check_references(data):
+    """Check citations against an independent list of numbered slots. Return citation positions only."""
+    if not isinstance(data, dict) or set(data) != {"images", "references"}:
+        raise ValueError("expected images and references")
+    images, refs = data["images"], data["references"]
+    if not isinstance(images, dict) or not images or not isinstance(refs, list) or not refs:
+        raise ValueError("give an image index and a nonempty list of references")
+
+    def image_key(key):
+        return isinstance(key, str) and re.fullmatch("[a-f0-9]{64}", key)
+
+    def positive(value):
+        return type(value) is int and value > 0
+
+    def column(value):
+        return nonempty(value) and value == value.strip()
+
+    for key, image in images.items():
+        if (not image_key(key) or not isinstance(image, dict) or set(image) != {"complete", "rows"}
+                or type(image["complete"]) is not bool or not isinstance(image["rows"], list)):
+            raise ValueError("each image needs a lowercase SHA-256 key, a complete flag and rows")
+        for row in image["rows"]:
+            if (not isinstance(row, list) or len(row) != 2
+                    or row[0] is not None and not column(row[0])
+                    or row[1] is not None and not positive(row[1])):
+                raise ValueError("give a column and a positive integer per slot, with null for unreadable cells")
+
+    flags = {name: [] for name in ("unknown_image", "incomplete", "uncertain", "absent",
+                                    "other_column", "wrong_row", "ambiguous")}
+    for index, ref in enumerate(refs, 1):
+        if (not isinstance(ref, dict) or set(ref) - {"sha256", "column", "number", "row"}
+                or not image_key(ref.get("sha256")) or not column(ref.get("column"))
+                or not positive(ref.get("number")) or "row" in ref and not positive(ref["row"])):
+            raise ValueError("cite the original hash, column, positive number and optional positive row")
+        image = images.get(ref["sha256"])
+        if image is None:
+            flags["unknown_image"].append(index)
+            continue
+        if not image["complete"]:
+            flags["incomplete"].append(index)
+            continue
+        rows = image["rows"]
+        col, number, pos = ref["column"], ref["number"], ref.get("row")
+        if pos is not None and pos > len(rows):
+            flags["wrong_row"].append(index)
+            continue
+        scope = rows if pos is None else [rows[pos - 1]]
+        if scope.count([col, number]) > 1:
+            flags["ambiguous"].append(index)
+        elif any(None in row and row[0] in (col, None) and row[1] in (number, None) for row in scope):
+            flags["uncertain"].append(index)
+        elif [col, number] not in scope:
+            if pos is not None and [col, number] in rows:
+                flags["wrong_row"].append(index)
+            elif any(n == number for _, n in scope):
+                flags["other_column"].append(index)
+            else:
+                flags["absent"].append(index)
+    review = sum(map(len, flags.values()))
+    return {"references": len(refs), "matched": len(refs) - review, "review": bool(review), **flags}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     inputs = parser.add_mutually_exclusive_group(required=True)
@@ -726,16 +790,17 @@ def main(argv=None):
     inputs.add_argument("--tally", type=Path, action=SingleInput, help="written figures and one column mark per person")
     inputs.add_argument("--months", type=Path, action=SingleInput, help="monthly totals and event rows in a separate JSON file")
     inputs.add_argument("--pairs", type=Path, action=SingleInput, help="row counts and candidate pairs in a separate JSON file")
+    inputs.add_argument("--references", type=Path, action=SingleInput, help="image index and citations to check")
     inputs.add_argument("--rows", type=Path, action=SingleInput, help="two readings by image in a separate JSON file")
     parser.add_argument("--root", type=Path, action=SingleInput, help="image directory, defaults to the manifest directory")
     parser.add_argument("--before", type=Path, action=SingleInput, help="previous manifest, its images are not needed")
     args = parser.parse_args(argv)
-    if args.numbers or args.tally or args.months or args.pairs or args.rows:
+    if args.numbers or args.tally or args.months or args.pairs or args.rows or args.references:
         if args.before or args.root:
             parser.error("--before and --root require a scan manifest")
         path, evaluate = next((path, check_fn) for path, check_fn in (
             (args.numbers, numbering), (args.months, monthly_counts), (args.pairs, pair_counts),
-            (args.rows, compare_rows), (args.tally, tally_counts),
+            (args.rows, compare_rows), (args.tally, tally_counts), (args.references, check_references),
         ) if path is not None)
         try:
             column = loads_unique(path.read_text(encoding="utf-8-sig"))

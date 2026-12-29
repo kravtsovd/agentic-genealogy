@@ -181,6 +181,58 @@ Exit code 1 asks for review. Code 2 means the input is invalid. Code 0 means the
 cells match under these checks. Two readers can make the same mistake or see the same hints.
 Run the manifest check separately to verify the images. Neither check proves identity or independence.
 
+## Check a citation on the image
+
+A correct page number can hide a wrong citation. Two columns may use the same
+numbers. One column may even repeat a number. Ask a reader to list the numbered
+slots in page order before showing them the citations.
+
+Use the original image hash from the verified manifest. For each slot write
+`[column, number]`. Name the printed column, even when the text describes someone
+of another sex. Keep that observation separately. Use `null` for an unreadable
+cell. List both slots for a pair of twins with two numbers. Count slots from 1.
+Use the same slot order in the citations. Do not count a heading.
+
+Here a reviewer cites 9 on the right. Only the left column has a 9.
+The second citation needs a row because 8 occurs twice. The third gives one.
+
+```json
+{
+  "images": {
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+      "complete": true,
+      "rows": [["L", 7], ["R", 7], ["L", 8], ["L", 8], ["L", 9]]
+    }
+  },
+  "references": [
+    {"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "column": "R", "number": 9},
+    {"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "column": "L", "number": 8},
+    {"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "column": "L", "number": 8, "row": 4}
+  ]
+}
+```
+
+Save this as `references.json`. Run `python3 tools/check_scans.py --references references.json`.
+The result gives `other_column: [1]`, `ambiguous: [2]` and one match. Each list points to
+citations, starting at 1. Column labels must match exactly. Use positive whole numbers.
+Check suffixes and words by hand, keeping the original spelling in the transcription.
+
+Mark an image complete only after checking every slot. A skipped page, a partial list
+and a possible match hidden by unreadable cells need review. They appear under
+`unknown_image`, `incomplete` and `uncertain`. With a row specified, only that slot can match.
+If the pair is elsewhere on the image, check `wrong_row`. An out-of-range row also goes there.
+`absent` means the supplied list lacks that number in the requested scope.
+Check the source before amending the citation.
+
+An entry can continue onto another page. Check the number on the page where
+the entry starts. Cite the continuation separately for the words on that page.
+Keep nearby pages as context. Never add a number to them just to make a citation pass.
+
+Exit code 1 asks for review. Invalid input gives 2. A zero only confirms that the
+addresses fit the supplied list. This check reads no images. A copied error in
+both lists can pass, as can a valid citation to a different person.
+
+
 ## Check a numbered column
 
 Copy each printed number in page order. Keep each year, section and
