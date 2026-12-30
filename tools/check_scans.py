@@ -359,8 +359,14 @@ def numbering(data):
         gaps.append([start, last])
     repeats = [{"number": n, "rows": hits} for n, hits in rows.items() if len(hits) > 1]
     matches = len(numbers) == data["total"] if "total" in data else None
+
+    # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. Only a full set of rows fixes each label's position.
+    misplaced = None
+    if len(numbers) == last - first + 1:
+        misplaced = [i for i, n in enumerate(numbers, 1) if n is not None and n != first + i - 1]
     return {
         "rows": len(numbers), "matches_total": matches, "missing_ranges": gaps, "repeats": repeats,
+        "can_complete_in_order": misplaced is not None and not misplaced, "position_mismatch_at": misplaced,
         "unread_rows": unknown, "outside_rows": outside, "backwards_at": backwards,
         "review": bool(gaps or repeats or unknown or outside or backwards or matches is False),
     }

@@ -495,6 +495,20 @@ include both endpoints. Numbers and bounds are positive integers. The optional t
 can be zero. Omit `total` when unknown. This leaves `matches_total` unknown.
 Every specified range expects at least one entry, so an empty list always needs review.
 Record a genuinely empty section in the log. Save the file as UTF-8 JSON.
+
+Test the position of a blank before suggesting a number. Compare these two lists
+for the same range of 7 through 11. Both lack 10. Both have five rows.
+
+- `[7, 8, 9, null, 11]` could run in order.
+- `[7, null, 8, 9, 11]` cannot. No number fits between 7 and 8.
+  Rows 3 and 4 fall out of place.
+
+`can_complete_in_order` asks whether the listed rows could cover the range exactly
+once in order with the visible numbers unchanged. It is independent of the reported total.
+With the expected row count, `position_mismatch_at` lists the readable rows that
+disagree with that order. Those positions help you inspect the page. An earlier
+omission or repeat can shift several later rows. With extra or missing rows the list
+is `null`. The check leaves every unread number open for review.
 Run a separate command for each column. Use each option only once.
 
 Exit code 1 asks for review. Look at the original rows and their neighbours.

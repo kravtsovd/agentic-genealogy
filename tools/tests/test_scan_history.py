@@ -1780,6 +1780,55 @@ class Numbering(unittest.TestCase):
         self.assertEqual(status["backwards_at"], [4])
         self.assertEqual(check_scans.numbering(dict(first=1, last=2, numbers=[2, 1]))["backwards_at"], [2])
 
+    def test_gap_may_be_in_the_wrong_place_before_trying_to_fill_it(self):
+        common = dict(first=7, last=11, total=5)
+        for numbers, positions in (([7, None, 8, 9, 11], [3, 4]), ([7, 8, 9, None, 11], [])):
+            result = self.run_numbers(json.dumps(dict(common, numbers=numbers)))
+            self.assertEqual(result.returncode, 1)
+            status = json.loads(result.stdout)
+            self.assertTrue(status["matches_total"])
+            self.assertEqual(status["missing_ranges"], [[10, 10]])
+            self.assertEqual(status["backwards_at"], [])
+            self.assertEqual(status["position_mismatch_at"], positions)
+            self.assertIs(status["can_complete_in_order"], not positions)
+            self.assertTrue(status["review"])
+
+    def test_count_disagreement_does_not_change_position_evidence(self):
+        for values in ([None, 8, None], [None] * 3, [7, 8, 9]):
+            status = check_scans.numbering(dict(first=7, last=9, numbers=values, total=2))
+            self.assertFalse(status["matches_total"])
+            self.assertTrue(status["can_complete_in_order"])
+            self.assertEqual(status["position_mismatch_at"], [])
+            self.assertTrue(status["review"])
+
+    def test_do_not_attribute_the_shift_when_rows_are_missing_or_extra(self):
+        for end, values in ((9, []), (9, [7, 9]), (9, [7, 7, 8, 9]), (10**12, [None])):
+            status = check_scans.numbering(dict(first=7, last=end, numbers=values, total=len(values)))
+            self.assertTrue(status["matches_total"])
+            self.assertFalse(status["can_complete_in_order"])
+            self.assertIsNone(status["position_mismatch_at"])
+            self.assertTrue(status["review"])
+
+    def test_positions_against_every_possible_ordered_completion(self):
+        for size in range(1, 5):
+            labels = list(range(7, 7 + size))
+            for values in product([None, 6, *labels, 7 + size], repeat=size):
+                known = {n for n in values if n is not None}
+                blanks = [i for i, n in enumerate(values) if n is None]
+                missing = [n for n in labels if n not in known]
+                candidate = list(values)
+                # In a strictly increasing sequence the absent values must also be increasing.
+                for i, n in zip(blanks, missing):
+                    candidate[i] = n
+                possible = candidate == labels
+                data = dict(first=labels[0], last=labels[-1], numbers=list(values))
+                status = check_scans.numbering(data)
+                self.assertEqual(data["numbers"], list(values))
+                self.assertIs(status["can_complete_in_order"], possible)
+                self.assertTrue(set(status["position_mismatch_at"]).isdisjoint(status["unread_rows"]))
+                if not possible or blanks:
+                    self.assertTrue(status["review"])
+
     def test_empty_column_and_large_gap_stay_compact(self):
         for values, expected in (([], [[1, 10**12]]), ([1, 10**12], [[2, 10**12 - 1]])):
             self.assertEqual(check_scans.numbering(dict(first=1, last=10**12, numbers=values))["missing_ranges"],
