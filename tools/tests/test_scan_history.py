@@ -1902,6 +1902,110 @@ class ReferenceChecks(unittest.TestCase):
                 check(raw, 2, *extra)
 
 
+class Sections(unittest.TestCase):
+    def setUp(self):
+        self.want = ["East", 1901, "births"]
+        self.other = ["East", 1901, "marriages"]
+        self.gap = ["East", None, "births"]
+        self.frames = [[self.want, self.other], [self.other], [self.want], [self.want]]
+        self.data = dict(target=self.want, frames=self.frames, selected=[[1, 1], [1, 2]])
+
+    def test_heading_mid_image_and_later_return(self):
+        saved = deepcopy(self.data)
+        got = check_scans.check_sections(self.data)
+        self.assertEqual(self.data, saved)
+        self.assertEqual(got, dict(
+            images=4, observations=5, selected=2, matched=3,
+            runs=[[[1, 1], [1, 1]], [[3, 1], [4, 1]]], resumed_at=[[3, 1]],
+            missed_at=[[3, 1], [4, 1]], outside_at=[[1, 2]], unknown_in=[], unknown_out=[],
+            review=True))
+        self.data["selected"] = [[4, 1], [1, 1], [3, 1]]
+        after = check_scans.check_sections(self.data)
+        self.assertFalse(after["review"])
+        self.assertEqual(after["runs"], got["runs"])
+        self.assertEqual(after["resumed_at"], got["resumed_at"])
+
+    def test_gaps_break_a_run_but_cannot_prove_a_change(self):
+        self.frames[:] = [[self.want, self.gap], [[None, None, None]], [self.want]]
+        got = check_scans.check_sections(self.data)
+        self.assertEqual(got["runs"], [[[1, 1], [1, 1]], [[3, 1], [3, 1]]])
+        self.assertEqual(got["resumed_at"], [])
+        self.assertEqual(got["unknown_in"], [[1, 2]])
+        self.assertEqual(got["unknown_out"], [[2, 1]])
+        self.assertEqual(got["missed_at"], [[3, 1]])
+        self.assertTrue(got["review"])
+        self.frames[0].append(self.other)
+        self.assertEqual(check_scans.check_sections(self.data)["resumed_at"], [[3, 1]])
+
+    def test_different_heading_rules_out_the_target_even_with_a_blank(self):
+        for part in (["east", 1901, "births"], ["West", None, "births"],
+                     ["East", 1902, None], [None, 1901, "deaths"]):
+            self.frames[:] = [[self.want, part]]
+            out = check_scans.check_sections(self.data)
+            self.assertEqual(out["outside_at"], [[1, 2]])
+            self.assertFalse(out["unknown_in"])
+            self.assertTrue(out["review"])
+            self.assertFalse(check_scans.check_sections(dict(self.data, selected=[[1, 1]]))["review"])
+
+    def test_no_match_is_never_a_pass(self):
+        out = check_scans.check_sections(dict(self.data, frames=[[self.other]], selected=[]))
+        self.assertEqual(out["matched"], 0)
+        self.assertTrue(out["review"])
+
+    def test_all_short_sequences_and_selections(self):
+        for n in range(1, 5):
+            for parts in product([self.want, self.other, self.gap], repeat=n):
+                need = [[1, i] for i, v in enumerate(parts, 1) if v == self.want]
+                for used in product((True, False), repeat=n):
+                    chosen = [[1, i] for i, take in enumerate(used, 1) if take]
+                    got = check_scans.check_sections(dict(self.data, frames=[list(parts)], selected=chosen))
+                    self.assertEqual(not got["review"], bool(need) and self.gap not in parts and need == chosen)
+                    self.assertEqual(got["missed_at"], [v for v in need if v not in chosen])
+                    self.assertEqual(got["outside_at"], [v for v in chosen if parts[v[1] - 1] == self.other])
+
+    def test_bad_labels_and_shapes(self):
+        for bad in (None, {}, [], dict(self.data, extra=1), {"frames": self.frames},
+                    dict(self.data, target=self.gap), dict(self.data, frames=[]),
+                    dict(self.data, frames=[[], self.frames[0]]), dict(self.data, frames="bad"),
+                    dict(self.data, frames=[self.want]), dict(self.data, selected=None)):
+            with self.assertRaises(ValueError):
+                check_scans.check_sections(bad)
+        for value in (None, {}, "xyz", [], self.want + ["extra"], ["?", 1, "births"],
+                      ["[east]", 1, "births"], ["East ", 1, "births"], ["East", 1, "…"],
+                      ["East", 1, {}], ["", 1, "births"], [1, 1, "births"],
+                      *[["East", x, "births"] for x in (True, 0, 1.0, "1901", 10000, -1, [])]):
+            for data in (dict(self.data, target=value), dict(self.data, frames=[[self.want, value]])):
+                with self.assertRaises(ValueError):
+                    check_scans.check_sections(data)
+        for value in (None, "11", {}, [], [True, 1], [1, 0], [0, 1], [2, 2], [1, -1], [1],
+                      [5, 1], [1, 1.0], [1, 1, 1], [1, []], [1, 2]):
+            with self.assertRaises(ValueError):
+                check_scans.check_sections(dict(self.data, selected=[[1, 2], value]))
+
+    def test_cli_private_and_exclusive(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "input.json"
+            def run(text, code, *extra):
+                path.write_text(text, encoding="utf-8")
+                cmd = [sys.executable, str(ROOT / "tools/check_scans.py"), "--sections", path.name]
+                p = subprocess.run(cmd + list(extra), cwd=temp, capture_output=True, text=True)
+                self.assertEqual(p.returncode, code, p.stderr)
+                for secret in (QUOTE, "1901", "marriages", "births"):
+                    self.assertNotIn(secret, p.stdout + p.stderr)
+                return p.stdout
+
+            self.want[0] = QUOTE
+            raw = json.dumps(self.data)
+            self.assertEqual(json.loads(run(raw, 1))["outside_at"], [[1, 2]])
+            clean = dict(self.data, selected=[[1, 1], [3, 1], [4, 1]])
+            self.assertFalse(json.loads(run("\ufeff" + json.dumps(clean), 0))["review"])
+            run('{"target":[],' + raw[1:], 2)
+            run(raw + QUOTE, 2)
+            run(json.dumps(dict(self.data, selected=[[1, QUOTE]])), 2)
+            for option in ("--root", "--before", "--sections", "--folios", "--numbers"):
+                run(raw, 2, option, path.name)
+
+
 class Folios(unittest.TestCase):
     def setUp(self):
         self.labels = ["7v", "8", "8v", "8а", "8аv", "9"]

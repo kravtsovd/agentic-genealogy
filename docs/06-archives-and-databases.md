@@ -316,6 +316,56 @@ Code 2 means the input is invalid. The command checks labels exactly.
 It cannot spot a side left out of both lists or verify image files.
 Run the manifest check too. A missing match may be an unreadable page.
 
+## Does the section resume?
+
+A title can start on the right while the old list ends on the left.
+The list may continue after a summary or in another part of the book.
+A complete sequence of page numbers can hide that break.
+
+Keep the images in the order checked above. Save a first selection.
+Have a second reader survey the **whole** run without seeing that selection.
+Include title pages, blank sides, signatures, tables and the next title.
+Use a separate observation wherever the heading or purpose changes, even on one side.
+Check the place, year and section against the book. Record the evidence for each
+label separately. Never fill an uncertain field from the previous page.
+
+Save this invented survey as `sections.json`:
+
+```json
+{
+  "target": ["East", 1901, "births"],
+  "frames": [
+    [["East", 1901, "births"], ["East", 1901, "marriages"]],
+    [["East", 1901, "summary"]],
+    [["East", 1901, "births"]],
+    [["East", null, "births"], ["West", 1901, "births"]]
+  ],
+  "selected": [[1, 1], [1, 2]]
+}
+```
+
+Run `python3 tools/check_scans.py --sections sections.json`. Each observation
+lists the place, year and section. Use consistent labels and a year from
+1 through 9999. Write `null` for each unknown field. The target needs all three.
+A position gives the image number and the observation number on it, both from 1.
+List each selected position once, in any order.
+
+- `outside_at` reports `[1, 2]`. The selection includes marriages.
+- `missed_at` reports `[3, 1]`. The selection skipped the later births.
+- `runs` gives the first and last positions of each stretch of exact matches.
+  `resumed_at` reports `[3, 1]` because a different heading intervenes.
+  A gap alone splits a run but cannot establish a return.
+- `unknown_out` reports `[4, 1]`. Its year needs checking. Selecting that
+  position would move it to `unknown_in`. One clear difference rules a position
+  out even if another field is blank. That makes exact spelling important.
+
+Exit code 1 asks for review if the tool finds no match, a missed or extra
+position, or an unresolved observation. Code 2 flags bad input. Code 0 means
+the selection agrees with the supplied survey. Save both versions when you
+change it. Compare the last and first entries across a break. Check the
+officiants, witnesses and totals in another copy. A match cannot prove how
+the pages were bound, or find an image missing from both lists.
+
 ## Check a citation on the image
 
 A correct page number can hide a wrong citation. Two columns may use the same

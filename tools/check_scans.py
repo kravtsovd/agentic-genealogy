@@ -8,6 +8,7 @@ Use --months separately to check date columns, month headings or the four groups
 Use --ages separately to compare a written age with the dates of birth, baptism, death and burial.
 Use --pairs separately to check one-to-one links and compare two sets of proposed pairs.
 Use --folios separately to compare book order with page labels on each image.
+Use --sections separately to compare a selection with a survey of the whole binding.
 Use --references separately to check a citation against the numbered slots on the cited image.
 Use --repeats separately to find rows that agree as you add columns across the register.
 Use --partial-repeats to keep comparing legible fields after a gap in a later column.
@@ -1153,6 +1154,11 @@ def compare_rows(data):
     }
 
 
+def _legible_label(value):
+    return (nonempty(value) and value == value.strip() and value.isprintable()
+            and not any(mark in value for mark in ("?", "[", "]", "...", "…", "\ufffd")))
+
+
 # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A catalogue can misplace an inserted leaf even if every file passes its checksum.
 def check_folios(data):
     """Compare the sides seen on each image with an independently ordered list."""
@@ -1160,11 +1166,7 @@ def check_folios(data):
         raise ValueError("expected an ordered page list and frames")
     expected, frames = data["expected"], data["frames"]
 
-    def label(value):
-        return (nonempty(value) and value == value.strip() and value.isprintable()
-                and not any(mark in value for mark in ("?", "[", "]", "...", "…", "\ufffd")))
-
-    if not isinstance(expected, list) or not expected or not all(map(label, expected)):
+    if not isinstance(expected, list) or not expected or not all(map(_legible_label, expected)):
         raise ValueError("give distinct legible page labels without outer spaces")
     order = {key: index for index, key in enumerate(expected, 1)}
     if len(order) != len(expected) or not isinstance(frames, list):
@@ -1187,7 +1189,7 @@ def check_folios(data):
             if name is None:
                 unread.append(loc)
                 continue
-            if not label(name):
+            if not _legible_label(name):
                 raise ValueError("use a page label or null")
             if name not in order:
                 outside.append(loc)
@@ -1206,6 +1208,78 @@ def check_folios(data):
         "missing": gaps, "repeated_at": repeats, "reused_images": reused,
         "unread_at": unread, "outside_at": outside, "backwards_at": backwards,
         "review": bool(gaps or repeats or reused or unread or outside or backwards),
+    }
+
+
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A new title can share an image with the end of a previous section.
+def _section(value, *, target=False):
+    if not isinstance(value, list) or len(value) != 3:
+        raise ValueError("give place, year and section in that order")
+    for i, field in enumerate(value):
+        if field is None and not target:
+            continue
+        if i == 1:
+            if type(field) is not int or not 1 <= field <= 9999:
+                raise ValueError("use a year from 1 through 9999")
+        elif not _legible_label(field):
+            raise ValueError("give clear labels or null for an unknown field")
+
+
+def check_sections(data):
+    """Compare a selection with a separate survey of the headings in reading order."""
+    if not isinstance(data, dict) or set(data) != {"target", "frames", "selected"}:
+        raise ValueError("expected target, frames and selected")
+    target, frames, selected = data["target"], data["frames"], data["selected"]
+    _section(target, target=True)
+    if not isinstance(frames, list) or not frames or not all(isinstance(f, list) and f for f in frames):
+        raise ValueError("give at least one observation per image")
+    if not isinstance(selected, list):
+        raise ValueError("give a list of selected positions")
+    chosen = set()
+    for pos in selected:
+        if (not isinstance(pos, list) or len(pos) != 2 or not all(type(v) is int for v in pos)
+                or not 1 <= pos[0] <= len(frames) or not 1 <= pos[1] <= len(frames[pos[0] - 1])):
+            raise ValueError("use image and observation numbers starting at one")
+        chosen.add(tuple(pos))
+    if len(chosen) != len(selected):
+        raise ValueError("a position was selected twice")
+
+    runs, resumed, missed, outside = [], [], [], []
+    unknown_in, unknown_out = [], []
+    total = matched = 0
+    adjacent = different = False
+    for image, frame in enumerate(frames, 1):
+        for part, seen in enumerate(frame, 1):
+            _section(seen)
+            total += 1
+            pos = [image, part]
+            included = (image, part) in chosen
+            if any(v is not None and v != t for v, t in zip(seen, target)):
+                if included:
+                    outside.append(pos)
+                adjacent = False
+                different = True
+            elif None in seen:
+                (unknown_in if included else unknown_out).append(pos)
+                adjacent = False
+            else:
+                matched += 1
+                if not included:
+                    missed.append(pos)
+                if adjacent:
+                    runs[-1][1] = pos
+                else:
+                    if runs and different:
+                        resumed.append(pos)
+                    runs.append([pos, pos])
+                adjacent = True
+                different = False
+
+    return {
+        "images": len(frames), "observations": total, "selected": len(chosen), "matched": matched,
+        "runs": runs, "resumed_at": resumed, "missed_at": missed, "outside_at": outside,
+        "unknown_in": unknown_in, "unknown_out": unknown_out,
+        "review": not matched or bool(missed or outside or unknown_in or unknown_out),
     }
 
 
@@ -1283,6 +1357,7 @@ def main(argv=None):
         "months": (monthly_counts, "monthly totals and event rows in a separate JSON file"),
         "ages": (age_counts, "ages and dates in a separate JSON file"),
         "pairs": (pair_counts, "row counts, candidates and an optional test_pair in JSON"),
+        "sections": (check_sections, "compare the selected positions with a separate survey of headings"),
         "folios": (check_folios, "expected page order and sides seen on each image"),
         "references": (check_references, "image index and citations to check"),
         "repeats": (repeat_counts, "one reading with ordered groups of columns"),
