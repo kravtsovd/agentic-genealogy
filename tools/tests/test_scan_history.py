@@ -1738,6 +1738,91 @@ class RowsByImage(unittest.TestCase):
             run(2)
 
 
+class ExtraRow(unittest.TestCase):
+    def setUp(self):
+        self.data = dict(first=7, last=10, numbers=[7, 8, 8, 9, 10],
+                         rows=["f", "m", "f", "f", "m"], written=[1, 3])
+
+    def test_tied_labels_and_a_unique_fit_do_not_permit_deletion(self):
+        original = deepcopy(self.data)
+        report = check_scans.extra_row_counts(self.data)
+        self.assertEqual(report["fits_order_at"], [2, 3])
+        self.assertEqual(report["fits_counts_at"], [2, 5])
+        self.assertEqual(report["fits_both_at"], [2])
+        self.assertTrue(report["review"])
+        self.assertEqual(self.data, original)
+        self.data["rows"][2] = "m"
+        self.data["written"] = [2, 2]
+        self.assertEqual(check_scans.extra_row_counts(self.data)["fits_both_at"], [2, 3])
+
+    def test_totals_and_serials_are_independent(self):
+        data = dict(self.data, written=[None, None])
+        report = check_scans.extra_row_counts(data)
+        self.assertIsNone(report["fits_counts_at"])
+        self.assertIsNone(report["fits_both_at"])
+        report = check_scans.extra_row_counts(dict(data, total=4))
+        self.assertEqual(report["fits_counts_at"], [1, 2, 3, 4, 5])
+        self.assertEqual(report["fits_both_at"], [2, 3])
+        report = check_scans.extra_row_counts(dict(self.data, total=5))
+        self.assertEqual(report["fits_order_at"], [2, 3])
+        self.assertEqual(report["fits_counts_at"], [])
+        self.assertEqual(report["fits_both_at"], [])
+
+    def test_blanks_and_a_label_outside_the_section(self):
+        data = dict(self.data, numbers=[7, None, 9, 10, 20], rows=["m", None, "f", "f", "f"],
+                    written=[None, 3])
+        report = check_scans.extra_row_counts(data)
+        self.assertEqual(report["fits_order_at"], [5])
+        self.assertEqual(report["fits_both_at"], [5])
+        self.assertEqual(report["unread_rows"], [2])
+        self.assertEqual(report["unknown_at"], [2])
+        self.assertEqual(check_scans.extra_row_counts(dict(data, numbers=[6, 7, 8, 9, 10]))["fits_both_at"], [1])
+        self.assertFalse(check_scans.extra_row_counts(dict(data, numbers=[6, 7, 8, 10, 20]))["fits_order_at"])
+        data.update(numbers=[None] * 5, rows=[None] * 5, written=[2, 3])
+        self.assertEqual(check_scans.extra_row_counts(data)["fits_counts_at"], [])
+
+    def test_compare_every_skip_with_recounting_small_books(self):
+        for labels in product([None, 1, 2, 3], repeat=3):
+            for marks in product(["m", "f", None], repeat=3):
+                for written in ([None, 1], [2, None], [1, 1], [1, 0]):
+                    data = dict(first=1, last=2, numbers=list(labels), rows=list(marks), written=written)
+                    order, counts = [], []
+                    for i in range(3):
+                        pair = marks[:i] + marks[i + 1:]
+                        if all(n in (None, j) for j, n in enumerate(labels[:i] + labels[i + 1:], 1)):
+                            order.append(i + 1)
+                        for a, b in product("mf", repeat=2):
+                            if pair[0] in (a, None) and pair[1] in (b, None):
+                                if all(w in (None, (a + b).count(m)) for m, w in zip("mf", written)):
+                                    counts.append(i + 1)
+                                    break
+                    report = check_scans.extra_row_counts(data)
+                    self.assertEqual(report["fits_order_at"], order)
+                    self.assertEqual(report["fits_counts_at"], counts)
+                    self.assertEqual(report["fits_both_at"], sorted(set(order) & set(counts)))
+
+    def test_reject_private_or_misaligned_input(self):
+        for bad in [None, [], {}, dict(self.data, first=6), dict(self.data, last=True),
+                    dict(self.data, numbers=[7, 8, 9, 10]), dict(self.data, rows=[None]),
+                    dict(self.data, written=[1, -2]), dict(self.data, total=True),
+                    dict(self.data, extra="private"), dict(self.data, numbers=[None] * 4 + [True])]:
+            with self.assertRaises(ValueError):
+                check_scans.extra_row_counts(bad)
+
+    def test_command_line_and_private_error(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rows.json"
+            cmd = [sys.executable, str(ROOT / "tools" / "check_scans.py"), "--extra-row", str(path)]
+            path.write_text(json.dumps(self.data), encoding="utf-8")
+            report = subprocess.run(cmd, text=True, capture_output=True)
+            self.assertEqual(report.returncode, 1)
+            self.assertEqual(json.loads(report.stdout)["fits_both_at"], [2])
+            path.write_text(json.dumps(dict(self.data, rows=["secret-name"])), encoding="utf-8")
+            report = subprocess.run(cmd, text=True, capture_output=True)
+            self.assertEqual(report.returncode, 2)
+            self.assertNotIn("secret-name", report.stdout + report.stderr)
+
+
 class Numbering(unittest.TestCase):
     def run_numbers(self, text, *extra):
         with TemporaryDirectory() as td:

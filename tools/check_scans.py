@@ -408,6 +408,46 @@ def tally_counts(data):
             **limits, "review": bool(not rows or unknown or None in written or not limits["possible"])}
 
 
+def extra_row_counts(data):
+    """Set one row aside at a time in a single series. Keep even a unique fit open for review."""
+    keys = {"first", "last", "numbers", "written", "rows"}
+    if not isinstance(data, dict) or set(data) - {"total"} != keys:
+        raise ValueError("expected first, last, numbers, written, rows and optional total")
+    series = numbering({key: data[key] for key in ("first", "last", "numbers")})
+    counts = tally_counts({key: data[key] for key in ("written", "rows", "total") if key in data})
+    first, size = data["first"], len(data["numbers"])
+    if size != data["last"] - first + 2 or size != counts["rows"]:
+        raise ValueError("expected one row beyond the range and one mark per row")
+
+    # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A readable label must fit its original place
+    # before the skipped row, or the preceding place after it. The skipped row can fail both.
+    low, high = 1, size
+    for i, label in enumerate(data["numbers"], 1):
+        if label is None:
+            continue
+        if label != first + i - 1:
+            high = min(high, i)
+        if label != first + i - 2:
+            low = i
+    order = list(range(low, high + 1))
+
+    by_counts = both = None
+    written, total = counts["written"], counts["written_total"]
+    if written != [None, None] or total is not None:
+        m, f = counts["minimum"]
+        unknown = len(counts["unknown_at"])
+        # Only the mark on the skipped row can change the bounds.
+        allowed = {mark for mark in ("m", "f", None) if mark in data["rows"] and _bounds(
+            [m - (mark == "m"), f - (mark == "f")], unknown - (mark is None), written, total
+        )["possible"]}
+        by_counts = [i for i, mark in enumerate(data["rows"], 1) if mark in allowed]
+        both = [i for i in by_counts if low <= i <= high]
+    return {
+        "rows": size, "unread_rows": series["unread_rows"], "unknown_at": counts["unknown_at"],
+        "fits_order_at": order, "fits_counts_at": by_counts, "fits_both_at": both, "review": True,
+    }
+
+
 def _month(key):
     return (isinstance(key, str) and not key.startswith("0000") and
             re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", key) is not None)
@@ -1432,6 +1472,7 @@ def main(argv=None):
     inputs.add_argument("manifest", type=Path, nargs="?")
     checks = {
         "numbers": (numbering, "one numbered column in book order, in a separate JSON file"),
+        "extra_row": (extra_row_counts, "test one surplus row against order and written figures"),
         "tally": (tally_counts, "written figures and one column mark per person"),
         "allocations": (allocation_counts, "written totals and possible columns for each person"),
         "months": (monthly_counts, "monthly totals and event rows in a separate JSON file"),

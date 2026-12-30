@@ -519,6 +519,35 @@ It cannot rule out a missing page, a repeated event or a wrongly chosen range.
 Exit code 2 means the input or command could not be read.
 This check runs separately from the image and history checks.
 
+## Test one extra row
+
+Suppose a section has five rows for four consecutive numbers. Which row could
+you set aside and still match the sequence and the written counts?
+Test this only for one shared sequence, with one mark per person.
+Keep the original rows and use a separate file. Here is a fictional example.
+
+```json
+{"first":7,"last":10,"numbers":[7,8,8,9,10],"rows":["f","m","f","f","m"],"written":[1,3]}
+```
+
+Run `python3 tools/check_scans.py --extra-row extra.json`. Look at row positions
+starting at 1. The program considers each position separately.
+
+- `fits_order_at` gives 2 and 3. Either leaves the numbers in order.
+- `fits_counts_at` gives 2 and 5. Either leaves one male and three female marks.
+- `fits_both_at` gives 2. Keeping the first 8 by default would lose the wrong mark.
+
+The two lists must have the same length, exactly one more than the inclusive
+range. Use `null` for an unread number, mark or count. The counts follow
+[`--tally`](#check-a-count-with-blanks). An optional `total` also applies to the
+rows left in each trial. A total alone cannot tell which row to set aside.
+With no written figures the last two results are `null`. An empty list means
+no position fits that test. Blanks need only admit a possible reading.
+
+Every result calls for review (exit 1). The book might contain two real
+entries with the same number. Compare the neighbouring entries, the people
+and the correction list. Keep any proposed change separate from the reading.
+
 ## Check a count with blanks
 
 Can the written figures still be right? Count one complete section first.
