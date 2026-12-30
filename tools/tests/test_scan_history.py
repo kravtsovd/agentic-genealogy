@@ -2108,5 +2108,112 @@ class Folios(unittest.TestCase):
                 run(raw, 2, option, path.name)
 
 
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. Keep the same rows even when the omitted group is the sole reason a reading is uncertain.
+class OmitOneTests(unittest.TestCase):
+    def evaluate(self, rows, sizes=None):
+        sizes = sizes or [1] * len(rows[0])
+        steps = [[f"group{i}col{j}" for j in range(k)] for i, k in enumerate(sizes)]
+        data = {"steps": steps, "rows": rows}
+        original = deepcopy(data)
+        result = check_scans.omit_one_counts(data)
+        self.assertEqual(data, original)
+        self.assertEqual(result["same"] + result["one_step"] + result["several_steps"], result["pairs"])
+        return result
+
+    def test_guide(self):
+        out = self.evaluate([["Ada", "4 May", "Mill", "Ben"], ["Ada", "4 May", "Mill", "Roy"],
+                             ["Ada", "4 May", "Hill", "Ben"], ["Ada", "4 May", None, "Ben"]], [2, 1, 1])
+        self.assertEqual(out["compared"], 3)
+        self.assertEqual(out["excluded_at"], [4])
+        self.assertEqual((out["pairs"], out["same"], out["one_step"], out["several_steps"]), (3, 0, 2, 1))
+        self.assertEqual([s["only_difference"] for s in out["steps"]], [0, 1, 1])
+        self.assertEqual([s["depends_on"] for s in out["steps"]], [[], [1, 3], [1, 2]])
+        self.assertTrue(out["review"])
+
+    def test_one_row_affects_every_split(self):
+        out = self.evaluate([["A", "3"], ["A", "3"], ["A", "5"], ["B", "2"]])
+        self.assertEqual(out["groups"], [[1, 2]])
+        self.assertEqual(out["steps"][1], {"step": 2, "pairs_without": 3, "only_difference": 2,
+                                          "affected_at": [1, 2, 3], "depends_on": [3]})
+        self.assertEqual(out["steps"][0]["depends_on"], [])
+
+    def test_two_groups_with_no_common_row(self):
+        out = self.evaluate([["X", "1"], ["Y", "1"], ["X", "2"], ["Y", "2"]])
+        for step in out["steps"]:
+            self.assertEqual(step["only_difference"], 2)
+            self.assertEqual(step["affected_at"], [1, 2, 3, 4])
+            self.assertEqual(step["depends_on"], [])
+
+    def test_column_groups_are_atomic(self):
+        rows = [["a", "b", "3"], ["a", "B", "3 "]]
+        self.assertFalse(self.evaluate(rows)["review"])
+        out = self.evaluate(rows, [1, 2])
+        self.assertEqual(out["one_step"], 1)
+        self.assertEqual(out["steps"][1]["depends_on"], [1, 2])
+        self.assertTrue(out["review"])
+
+    def test_indexing_after_exclusions(self):
+        out = self.evaluate([["[x]", "1"], ["X", "1"], ["X", "…"], [None, "1"], ["X", "2"]])
+        self.assertEqual(out["compared"], 2)
+        self.assertEqual(out["missing_at"], [[4, 1]])
+        self.assertEqual(out["uncertain_at"], [[1, 1], [3, 2]])
+        self.assertEqual(out["excluded_at"], [1, 3, 4])
+        self.assertEqual(out["steps"][1]["affected_at"], [2, 5])
+
+    def test_no_comparable_rows(self):
+        out = self.evaluate([[None, None], ["A", "[B]"]])
+        self.assertTrue(out["review"])
+        self.assertEqual((out["compared"], out["pairs"], out["groups"]), (0, 0, []))
+        self.assertEqual(out["steps"][0]["pairs_without"], 0)
+        self.assertEqual(out["steps"][1]["depends_on"], [])
+
+    def test_one_step_or_one_row(self):
+        out = self.evaluate([["a"], ["b"], ["b"]])
+        self.assertEqual(out["groups"], [[2, 3]])
+        self.assertEqual(out["steps"][0]["pairs_without"], 3)
+        self.assertEqual(out["steps"][0]["depends_on"], [1])
+        self.assertFalse(self.evaluate([["a"]])["review"])
+
+    def test_large_group_and_distinct_column_values(self):
+        size = 16000
+        out = self.evaluate([["fixed", str(i)] for i in range(size)])
+        self.assertEqual(out["one_step"], size * (size - 1) // 2)
+        self.assertEqual(len(out["steps"][1]["affected_at"]), size)
+        self.assertEqual(out["steps"][1]["depends_on"], [])
+
+    def test_step_order_changes_only_the_position(self):
+        rows = [["a", "b", "a"], ["a", "b", "b"], ["b", "b", "a"], ["a", "b", "a"], ["b", None, "a"]]
+        first = self.evaluate(rows)
+        last = self.evaluate([r[::-1] for r in rows])
+        self.assertEqual(first["groups"], [[1, 4]])
+        self.assertEqual(first["groups"], last["groups"])
+        for step, other in zip(first["steps"], reversed(last["steps"])):
+            self.assertEqual({**step, "step": other["step"]}, other)
+
+    def test_cli(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "input.json"
+            cmd = [sys.executable, str(ROOT / "tools/check_scans.py"), "--omit-one", str(path)]
+
+            def run(source, status, *flags):
+                path.write_text(source, encoding="utf-8")
+                out = subprocess.run(cmd + list(flags), text=True, capture_output=True)
+                self.assertEqual(out.returncode, status, out.stderr)
+                self.assertNotIn("PrivateValue", out.stdout + out.stderr)
+                self.assertNotIn("PrivateField", out.stdout + out.stderr)
+                return out.stdout
+
+            data = {"steps": [["PrivateField"], ["b"]], "rows": [["PrivateValue", "1"], ["x", "2"]]}
+            self.assertFalse(json.loads(run(json.dumps(data), 0))["review"])
+            data["rows"][1][1] = "1"
+            self.assertEqual(json.loads(run(json.dumps(data), 1))["steps"][0]["depends_on"], [1, 2])
+            for option in ("--omit-one", "--repeats", "--partial-repeats", "--root", "--before"):
+                run(json.dumps(data), 2, option, str(path))
+            data["steps"][1][0] = "PrivateField "
+            run(json.dumps(data), 2)
+            run('{"rows":[],"steps":[],"rows":"PrivateValue"}', 2)
+            run('{"rows":[[true]],"steps":[["PrivateField"]]}', 2)
+
+
 if __name__ == "__main__":
     unittest.main()

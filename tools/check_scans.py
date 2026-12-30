@@ -1098,6 +1098,58 @@ def partial_repeat_counts(data):
             "excluded_at": excluded, "review": bool(anchors or missing or uncertain)}
 
 
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. Assign equal halves equal integers. Match a prefix and suffix without copying every other field on every pass.
+def _extend_keys(previous, rows, start, end):
+    classes = {}
+    return [classes.setdefault((key, tuple(row[start:end])), len(classes))
+            for key, row in zip(previous, rows)]
+
+
+def omit_one_counts(data):
+    """Which pairs rely on a single step, and which readings create every such difference?"""
+    steps, rows, missing, uncertain = _repeat_input(data)
+    excluded = {i for i, j in missing + uncertain}
+    positions = [i for i in range(1, len(rows) + 1) if i not in excluded]
+    clear = [rows[i - 1] for i in positions]
+    size = len(clear)
+    ranges, start = [], 0
+    for step in steps:
+        ranges.append((start, start + len(step)))
+        start += len(step)
+    suffixes = [[0] * size]
+    for start, end in reversed(ranges):
+        suffixes.append(_extend_keys(suffixes[-1], clear, start, end))
+    full = suffixes.pop()
+    groups = {}
+    for i, key in zip(positions, full):
+        groups.setdefault(key, []).append(i)
+    same = sum(len(g) * (len(g) - 1) // 2 for g in groups.values())
+    prefix, checks, single = [0] * size, [], 0
+    for j, (start, end) in enumerate(ranges, 1):
+        keys = list(zip(prefix, suffixes.pop()))
+        counts = {}
+        for key in keys:
+            counts[key] = counts.get(key, 0) + 1
+        # A row gains all neighbours in its wider group except those already identical.
+        gains = [counts[key] - len(groups[k]) for key, k in zip(keys, full)]
+        extra = sum(gains) // 2
+        single += extra
+        checks.append({
+            "step": j, "pairs_without": same + extra, "only_difference": extra,
+            "affected_at": [i for i, gain in zip(positions, gains) if gain],
+            "depends_on": [i for i, gain in zip(positions, gains) if gain and gain == extra],
+        })
+        prefix = _extend_keys(prefix, clear, start, end)
+    pairs = size * (size - 1) // 2
+    return {
+        "rows": len(rows), "compared": size, "excluded_at": sorted(excluded),
+        "missing_at": missing, "uncertain_at": uncertain,
+        "pairs": pairs, "same": same, "one_step": single, "several_steps": pairs - same - single,
+        "groups": [g for g in groups.values() if len(g) > 1], "steps": checks,
+        "review": bool(excluded or same or single),
+    }
+
+
 def compare_rows(data):
     """Compare only complete frames, in the order fixed before transcription. Print positions only."""
     if not isinstance(data, dict) or set(data) != {"columns", "expected", "first", "second"}:
@@ -1360,6 +1412,7 @@ def main(argv=None):
         "sections": (check_sections, "compare the selected positions with a separate survey of headings"),
         "folios": (check_folios, "expected page order and sides seen on each image"),
         "references": (check_references, "image index and citations to check"),
+        "omit_one": (omit_one_counts, "omit each step on the same clear rows and count pairs that depend on it"),
         "repeats": (repeat_counts, "one reading with ordered groups of columns"),
         "partial_repeats": (partial_repeat_counts, "a clear first key followed by possibly incomplete fields"),
         "rows": (compare_rows, "two readings by image in a separate JSON file"),

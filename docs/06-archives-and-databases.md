@@ -272,6 +272,39 @@ Both commands return positions only. Both use the same exit codes.
 A difference in spelling can come from the writer or the reader.
 The program leaves the decision to you and keeps every row.
 
+### Which field do you need to read again?
+
+Run `python3 tools/check_scans.py --omit-one repeats.json` on the same input.
+Each step forms one unit, even when it has several columns.
+The tool omits each unit in turn and keeps the same rows throughout.
+A row with any blank or marked cell stays out of every comparison.
+Check `excluded_at` and return to the partial check for those rows.
+
+In the example, row 4 stays out. Three rows give three pairs.
+Place alone separates rows 1 and 3. Parent alone separates rows 1 and 2.
+Rows 2 and 3 differ in both. Read those first two differences again.
+Changing the order of the steps preserves the results for each unit.
+
+- `pairs` counts every pair among the `compared` rows.
+  `same`, `one_step` and `several_steps` divide them by how many units differ.
+  `groups` lists rows that agree throughout.
+- `pairs_without` includes those that already agreed. The increase over `same`
+  is `only_difference`. Check the rows in `affected_at` for that increase.
+- A row in `depends_on` occurs in every pair that this step alone separates.
+  If two rows say the same thing and a third differs in one field,
+  both differences rest on that third row. If just one pair relies on the step,
+  check both rows. With no such pairs the list stays empty.
+  All positions start at 1.
+
+Try this on two ages from the same register. If the writer added a fixed
+number of years, the second column may add no new distinction.
+That pattern alone cannot tell you how the writer obtained the figures.
+
+Exit code 1 means a row needs review for a gap, an editorial mark,
+an exact match or just one differing step. Code 2 means invalid input.
+Even several differences can come from one copying error.
+A zero exit code makes no claim about identity or independence.
+
 ## Check page order
 
 A scan can pass its checksum even if it sits in the wrong place.
