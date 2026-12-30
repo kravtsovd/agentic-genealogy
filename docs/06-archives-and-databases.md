@@ -557,6 +557,16 @@ Save this example as `bands.json`. Run `python3 tools/check_scans.py --allocatio
   column 1. For each disputed row, `choices` lists the columns it can occupy
   in at least one exact solution. The choices cannot be combined freely.
   With no solution, `multiple` is null and there is no list of choices.
+- Suppose there are as many people as places, but one person cannot fit.
+  `one_more` lists every way a single extra option could make the counts agree.
+  Pick any one of its `rows` and any one of its `columns`. Positions start at 1.
+  Other people may have to move within their existing choices. `options` counts
+  these row and column pairs. The original result stays `possible: false`.
+  If everyone fits or no single addition can work, this field is absent.
+- For example, with `{"written":[1,1,1],"rows":[[1],[1],[2,3]]}`, either of
+  the first two people could be reconsidered for either of the last two bands.
+  That gives four leads. The total alone cannot tell which entry to reread.
+  The clerk's total itself may be wrong. Never change a row just to make it fit.
 - Exchanging two people within a column does not change a count. Even a unique
   assignment does not prove the original reading or distinguish ages within a band.
   Check the image and a separate event before correcting anything.

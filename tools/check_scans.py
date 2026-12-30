@@ -12,6 +12,7 @@ Use --sections separately to compare a selection with a survey of the whole bind
 Use --references separately to check a citation against the numbered slots on the cited image.
 Use --repeats separately to find rows that agree as you add columns across the register.
 Use --partial-repeats to keep comparing legible fields after a gap in a later column.
+Use --omit-one to test how much each step distinguishes rows on the same complete sample.
 Use --rows separately to compare two readings by image, position and column.
 """
 import argparse
@@ -826,6 +827,22 @@ def _exchange_groups(options, match):
     return groups
 
 
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. Follow displacements backwards from free places. A full column can free a place if one occupant can move.
+def _spare_columns(options, written, match, holders):
+    incoming = {}
+    for row, chosen in match.items():
+        for col in options[row]:
+            incoming.setdefault(col, set()).add(chosen)
+    queue = [c for c, limit in enumerate(written, 1) if len(holders.get(c, ())) < limit]
+    seen = set(queue)
+    for col in queue:
+        for prev in incoming.get(col, ()):
+            if prev not in seen:
+                seen.add(prev)
+                queue.append(prev)
+    return sorted(seen)
+
+
 def allocation_counts(data):
     """Can independent choices of column for each person reproduce all the figures at once?"""
     if not isinstance(data, dict) or set(data) != {"written", "rows"}:
@@ -865,6 +882,11 @@ def allocation_counts(data):
                     blocked.extend(holders.get(col, ()))
         report["shortage"] = dict(rows=sorted(blocked), columns=sorted(cols),
                                   places=sum(written[c - 1] for c in cols))
+        if len(match) + 1 == len(rows) == sum(written):
+            # Each way to place one more person must cross from a blocked row to a column
+            # that can free a place. These searches cannot overlap in a maximum placement.
+            spare = _spare_columns(options, written, match, holders)
+            report["one_more"] = dict(rows=sorted(blocked), columns=spare, options=len(blocked) * len(spare))
     return report
 
 

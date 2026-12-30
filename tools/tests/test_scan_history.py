@@ -1334,6 +1334,21 @@ class AllocationCounts(unittest.TestCase):
         self.assertTrue(report["review"])
         self.assertFalse(check_scans.allocation_counts(dict(written=[2], rows=[[1], [1]]))["review"])
 
+    def test_one_extra_option_can_trigger_exchanges_in_both_directions(self):
+        rows = [[1], [1, 2], [2], [3, 4], [4, 5]]
+        report = check_scans.allocation_counts(dict(written=[1]*5, rows=rows))
+        self.assertEqual(report["one_more"], dict(rows=[1, 2, 3], columns=[3, 4, 5], options=9))
+        self.assertFalse(report["possible"])
+        self.assertTrue(report["review"])
+        self.assertEqual(rows, [[1], [1, 2], [2], [3, 4], [4, 5]])
+
+    def test_one_extra_option_requires_one_gap_and_equal_totals(self):
+        for written, rows in [([2], [[1]]), ([1], [[1], [1]]), ([0, 2], [[1], [1]]),
+                              ([10**20, 0], [[2]]), ([1, 1], [[1, 2], [2]])]:
+            self.assertNotIn("one_more", check_scans.allocation_counts(dict(written=written, rows=rows)))
+        report = check_scans.allocation_counts(dict(written=[0, 1], rows=[[]]))
+        self.assertEqual(report["one_more"], dict(rows=[1], columns=[2], options=1))
+
     def test_every_column_looks_possible_but_the_rows_compete(self):
         rows = [[1, 2]] * 3 + [[3, 4]]
         report = check_scans.allocation_counts(dict(written=[1] * 4, rows=rows))
@@ -1370,6 +1385,22 @@ class AllocationCounts(unittest.TestCase):
                             dict(row=i+1, columns=sorted({p[i] for p in exact}))
                             for i, r in enumerate(rows) if len(r) > 1
                         ])
+                    if not exact and sum(totals) == size:
+                        # Enumerate even forbidden placements, retaining those with just one exception.
+                        missing = set()
+                        for way in product((1, 2), repeat=size):
+                            if way.count(1) == totals[0]:
+                                errors = [(i, c) for i, c in enumerate(way, 1) if c not in rows[i-1]]
+                                if len(errors) == 1:
+                                    missing.add(errors[0])
+                        if missing:
+                            extra = result["one_more"]
+                            self.assertEqual(extra["options"], len(missing))
+                            self.assertEqual(set(product(extra["rows"], extra["columns"])), missing)
+                        else:
+                            self.assertNotIn("one_more", result)
+                    else:
+                        self.assertNotIn("one_more", result)
                     if result["max_placed"] < size:
                         shortage = result["shortage"]
                         cols = {c for i in shortage["rows"] for c in rows[i-1]}
