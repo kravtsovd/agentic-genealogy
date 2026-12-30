@@ -188,6 +188,56 @@ Exit code 1 asks for review. Code 2 means the input is invalid. Code 0 means the
 cells match under these checks. Two readers can make the same mistake or see the same hints.
 Run the manifest check separately to verify the images. Neither check proves identity or independence.
 
+## Which details separate two entries?
+
+Choose the register and the order of the checks before comparing names.
+Keep every row in book order, even across image boundaries.
+Use one row per child. Record the image and entry number in your private notes.
+Make a new input for a second reading. Keep both readings unchanged.
+
+In this fictional example four children share a name and a birth day.
+One place differs. Another place is missing. Only the first two rows
+still agree on every supplied detail before we check the parent.
+
+```json
+{
+  "steps": [["child", "birth"], ["place"], ["parent"]],
+  "rows": [
+    ["Ada", "4 May", "Mill", "Ben"],
+    ["Ada", "4 May", "Mill", "Roy"],
+    ["Ada", "4 May", "Hill", "Ben"],
+    ["Ada", "4 May", null, "Ben"]
+  ]
+}
+```
+
+Save this as `repeats.json`. Run `python3 tools/check_scans.py --repeats repeats.json`.
+Each step adds columns to the earlier ones. Supply each column once, in order.
+Use literal strings, including the year if you compare several years.
+Write `null` for an unreadable or absent cell.
+
+| Columns used so far | Rows with values | Pairs still alike | Pairs now different | Pairs lost to missing cells |
+|---|---:|---:|---:|---:|
+| Child and birth | 4 | 6 | 0 | 0 |
+| Add place | 3 | 1 | 2 | 3 |
+| Add parent | 3 | 0 | 1 | 0 |
+
+The check starts with every pair. Each step splits the remaining pairs into
+`pairs`, `different` and `lost_to_missing`. A pair lost at one step stays out.
+Here row 4 could still describe the child in row 1 or row 3.
+Recheck the scan. Try a separate run that puts parent before place.
+
+The report lists matching row numbers in `groups`, starting at 1.
+A group of three means three pairs. The check preserves case, spelling and spaces.
+`complete_rows` and `pairs` include literal readings with editorial marks.
+`unmarked_rows` and `unmarked_pairs` leave out readings with the uncertainty marks listed above.
+`missing_at` and `uncertain_at` give row and column positions. No cell values appear.
+
+Exit code 1 calls for review if the first step finds a pair or any cell is missing or marked.
+Code 2 means invalid input. Code 0 can still miss a copied entry with a spelling change.
+Look for a cancellation or a note in the margin. Even a copied entry can name a different witness.
+Keep both rows and the reason for counting an event once.
+
 ## Check page order
 
 A scan can pass its checksum even if it sits in the wrong place.

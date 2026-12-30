@@ -1315,6 +1315,101 @@ class PairCounts(unittest.TestCase):
                 self.assertEqual(run(*extra).returncode, 2)
 
 
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A missing field can hide a competing pair even if the final groups look unique.
+class Repeats(unittest.TestCase):
+    def test_field_added_or_evidence_missing(self):
+        data = dict(steps=[["child", "day"], ["place"], ["parent"]],
+                    rows=[["A", "2", "Mill", "P"], ["A", "2", "Mill", "Q"],
+                          ["A", "2", "Hill", "P"], ["A", "2", None, "P"],
+                          ["B", "2", "Hill", "P"]])
+        before = deepcopy(data)
+        result = check_scans.repeat_counts(data)
+        self.assertEqual(data, before)
+        self.assertTrue(result["review"])
+        self.assertEqual(result["missing_at"], [[4, 3]])
+        self.assertEqual([s["columns"] for s in result["steps"]], [2, 3, 4])
+        self.assertEqual([s["groups"] for s in result["steps"]], [[[1, 2, 3, 4]], [[1, 2]], []])
+        self.assertEqual([(s["pairs"], s["different"], s["lost_to_missing"]) for s in result["steps"]],
+                         [(6, 4, 0), (1, 2, 3), (0, 1, 0)])
+
+    def test_literal_and_unmarked_counts_and_order(self):
+        data = dict(steps=[["a"], ["b"]], rows=[
+            ["A", "Q"], ["a", "Q"], ["a", "Q"], ["A", "Z"], ["A", "Q"],
+            ["A ", "Q"], ["[A]", "Q"], ["[A]", "Q"], [None, "Q"], [None, "Q"],
+        ])
+        result = check_scans.repeat_counts(data)
+        self.assertTrue(result["review"])
+        self.assertEqual(result["uncertain_at"], [[7, 1], [8, 1]])
+        self.assertEqual(result["missing_at"], [[9, 1], [10, 1]])
+        first, last = result["steps"]
+        self.assertEqual(first["groups"], [[1, 4, 5], [2, 3], [7, 8]])
+        self.assertEqual(last["groups"], [[1, 5], [2, 3], [7, 8]])
+        self.assertEqual([(s["complete_rows"], s["unmarked_rows"], s["pairs"], s["unmarked_pairs"])
+                          for s in (first, last)], [(8, 6, 5, 4), (8, 6, 3, 2)])
+
+    def test_brute_force_oracle_for_incomplete_rows(self):
+        for cells in product((None, "X", "Y", "[Z]"), repeat=6):
+            rows = [list(cells[i:i+2]) for i in (0, 2, 4)]
+            got = check_scans.repeat_counts(dict(steps=[["a"], ["b"]], rows=rows))
+            earlier = set(combinations(range(3), 2))
+            for width, result in enumerate(got["steps"], 1):
+                complete = {i for i in range(3) if None not in rows[i][:width]}
+                clear = {i for i in complete if "[Z]" not in rows[i][:width]}
+                seen = {(i, j) for i, j in earlier if i in complete and j in complete}
+                pairs = {(i, j) for i, j in seen if rows[i][:width] == rows[j][:width]}
+                self.assertEqual({(i-1, j-1) for group in result["groups"] for i, j in combinations(group, 2)}, pairs)
+                self.assertEqual(result["complete_rows"], len(complete))
+                self.assertEqual(result["unmarked_rows"], len(clear))
+                self.assertEqual(result["pairs"], len(pairs))
+                self.assertEqual(result["unmarked_pairs"], sum(i in clear and j in clear for i, j in pairs))
+                self.assertEqual(result["different"], len(seen - pairs))
+                self.assertEqual(result["lost_to_missing"], len(earlier - seen))
+                earlier = pairs
+
+    def test_one_large_group_returns_positions_once(self):
+        count = 20000
+        step, = check_scans.repeat_counts(dict(steps=[["k"]], rows=[["x"]] * count))["steps"]
+        self.assertEqual(step["pairs"], count * (count - 1) // 2)
+        self.assertEqual(step["groups"], [list(range(1, count + 1))])
+
+    def test_empty_uncertain_or_different_first_step(self):
+        for value in (None, "X...", "X…", "[X]", "X?", "\ufffd", "X]"):
+            result = check_scans.repeat_counts(dict(steps=[["key"]], rows=[["Y"], [value]]))
+            self.assertTrue(result["review"])
+            self.assertEqual(result["missing_at" if value is None else "uncertain_at"], [[2, 1]])
+        for rows in ([["X"]], [["X"], ["x"]], [["01"], ["1"]]):
+            self.assertFalse(check_scans.repeat_counts(dict(steps=[["key"]], rows=rows))["review"])
+
+    def test_shape(self):
+        good = dict(steps=[["key"]], rows=[["x"]])
+        bad_steps = [None, "x", [True], [], [[]], ["x"], [[3]], [[" "]], [["a", "a"]], [["x"], [" x"]]]
+        bad_rows = [None, [], "x", ["x"], [{}], [[]], [["x", "z"]], [[1]], [[False]], [[""]], [[" "]], [[{}]]]
+        for case in [None, {}, [], dict(good, extra=1)] + [dict(good, steps=x) for x in bad_steps] + [
+                dict(good, rows=x) for x in bad_rows]:
+            with self.assertRaises(ValueError):
+                check_scans.repeat_counts(case)
+
+    def test_cli_rejects_mixed_options_and_prints_no_values(self):
+        with TemporaryDirectory() as td:
+            p = Path(td) / "book.json"
+            cmd = [sys.executable, str(ROOT / "tools/check_scans.py"), "--repeats", str(p)]
+            def run(raw, code, *extra):
+                p.write_text(raw, encoding="utf-8-sig")
+                res = subprocess.run(cmd + list(extra), capture_output=True, text=True)
+                self.assertEqual(res.returncode, code, res.stderr)
+                self.assertNotIn("private", res.stdout + res.stderr)
+                return res.stdout
+
+            one = dict(steps=[["private-column"]], rows=[["private-reading"]])
+            self.assertFalse(json.loads(run(json.dumps(one), 0))["review"])
+            two = json.dumps(dict(one, rows=one["rows"] * 2))
+            self.assertEqual(json.loads(run(two, 1))["steps"][0]["pairs"], 1)
+            run('{"private": 1, "private": 2}', 2)
+            run(json.dumps(dict(one, rows=[["private", "extra"]])), 2)
+            for flag in ("--root", "--before", "--rows", "--repeats", "--pairs"):
+                run(two, 2, flag, str(p))
+
+
 class RowsByImage(unittest.TestCase):
     def setUp(self):
         self.a, self.b = (sha256(c).hexdigest() for c in (b"a", b"b"))

@@ -8,6 +8,7 @@ Use --ages separately to compare a written age with the dates of birth, baptism,
 Use --pairs separately to check one-to-one links and compare two sets of proposed pairs.
 Use --folios separately to compare book order with page labels on each image.
 Use --references separately to check a citation against the numbered slots on the cited image.
+Use --repeats separately to find rows that agree as you add columns across the register.
 Use --rows separately to compare two readings by image, position and column.
 """
 import argparse
@@ -866,6 +867,73 @@ def pair_counts(data):
 
 
 # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A missing row shifts the rest of one image. Never align it by a clerk's repeated number.
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. Two unknown values cannot link records. Keep editorial marks visible even when the literal strings agree.
+def _marked(cell):
+    return re.search(r"[?\[\]…\ufffd]|\.{3}", cell) is not None
+
+
+def repeat_counts(data):
+    """Refine groups in register order. Report positions only, even for uncertain readings."""
+    if not isinstance(data, dict) or set(data) != {"steps", "rows"}:
+        raise ValueError("expected steps and rows")
+    steps, rows = data["steps"], data["rows"]
+    if (not isinstance(steps, list) or not steps
+            or not all(isinstance(step, list) and step and all(map(nonempty, step)) for step in steps)):
+        raise ValueError("each step needs a nonempty list of column names")
+    columns = [name.strip() for step in steps for name in step]
+    if len(set(columns)) != len(columns):
+        raise ValueError("use each column only once")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("give at least one row")
+    missing, uncertain = [], []
+    for i, row in enumerate(rows, 1):
+        if not isinstance(row, list) or len(row) != len(columns):
+            raise ValueError("each row needs one cell for every column")
+        for j, cell in enumerate(row, 1):
+            if cell is None:
+                missing.append([i, j])
+            elif not nonempty(cell):
+                raise ValueError("each cell needs a literal string or null")
+            elif _marked(cell):
+                uncertain.append([i, j])
+
+    # The previous group and just the new cells suffice. Never build a list of all pairs.
+    previous = {i: 0 for i in range(1, len(rows) + 1)}
+    previous_pairs = len(rows) * (len(rows) - 1) // 2
+    start, results, marked = 0, [], set()
+    for step in steps:
+        stop = start + len(step)
+        partitions, eligible, clean, updated = {}, {}, {}, {}
+        comparable_pairs = pairs = unmarked_pairs = 0
+        for i, group in previous.items():
+            cells = tuple(rows[i - 1][start:stop])
+            if None in cells:
+                continue
+            if any(map(_marked, cells)):
+                marked.add(i)
+            earlier = eligible.get(group, 0)
+            comparable_pairs += earlier
+            eligible[group] = earlier + 1
+            members = partitions.setdefault((group, cells), [])
+            pairs += len(members)
+            members.append(i)
+            updated[i] = members[0]
+            if i not in marked:
+                count = clean.get(members[0], 0)
+                unmarked_pairs += count
+                clean[members[0]] = count + 1
+        results.append({
+            "columns": stop, "complete_rows": len(updated), "unmarked_rows": sum(clean.values()),
+            "pairs": pairs, "unmarked_pairs": unmarked_pairs,
+            "lost_to_missing": previous_pairs - comparable_pairs,
+            "different": comparable_pairs - pairs,
+            "groups": [v for v in partitions.values() if len(v) > 1],
+        })
+        previous, previous_pairs, start = updated, pairs, stop
+    return {"rows": len(rows), "steps": results, "missing_at": missing, "uncertain_at": uncertain,
+            "review": bool(results[0]["pairs"] or missing or uncertain)}
+
+
 def compare_rows(data):
     """Compare only complete frames, in the order fixed before transcription. Print positions only."""
     if not isinstance(data, dict) or set(data) != {"columns", "expected", "first", "second"}:
@@ -911,7 +979,7 @@ def compare_rows(data):
                 if first != i:
                     repeats.append({"image": position, "reading": side, "rows": [first, i]})
             for j, (a, b) in enumerate(zip(left, right), 1):
-                if any(s is None or re.search(r"[?\[\]…\ufffd]|\.{3}", s) for s in (a, b)):
+                if any(s is None or _marked(s) for s in (a, b)):
                     uncertain.append([position, i, j])
                 elif a != b:
                     different.append([position, i, j])
@@ -1052,18 +1120,19 @@ def main(argv=None):
     inputs.add_argument("--pairs", type=Path, action=SingleInput, help="row counts, candidates and an optional test_pair in JSON")
     inputs.add_argument("--folios", type=Path, action=SingleInput, help="expected page order and sides seen on each image")
     inputs.add_argument("--references", type=Path, action=SingleInput, help="image index and citations to check")
+    inputs.add_argument("--repeats", type=Path, action=SingleInput, help="one reading with ordered groups of columns")
     inputs.add_argument("--rows", type=Path, action=SingleInput, help="two readings by image in a separate JSON file")
     parser.add_argument("--root", type=Path, action=SingleInput, help="image directory, defaults to the manifest directory")
     parser.add_argument("--before", type=Path, action=SingleInput, help="previous manifest, its images are not needed")
     args = parser.parse_args(argv)
     if (args.numbers or args.tally or args.months or args.ages or args.pairs or args.rows
-            or args.references or args.folios):
+            or args.references or args.folios or args.repeats):
         if args.before or args.root:
             parser.error("--before and --root require a scan manifest")
         path, evaluate = next((path, check_fn) for path, check_fn in (
             (args.numbers, numbering), (args.months, monthly_counts), (args.pairs, pair_counts),
             (args.rows, compare_rows), (args.tally, tally_counts), (args.references, check_references),
-            (args.folios, check_folios), (args.ages, age_counts),
+            (args.folios, check_folios), (args.ages, age_counts), (args.repeats, repeat_counts),
         ) if path is not None)
         try:
             column = loads_unique(path.read_text(encoding="utf-8-sig"))
