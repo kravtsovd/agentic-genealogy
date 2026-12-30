@@ -3,6 +3,7 @@
 
 With --before, compare with a previous manifest. Use --numbers separately to check one numbered column.
 Use --tally separately to test a count of people with unreadable column marks.
+Use --allocations separately to find different ways to fill the same column counts.
 Use --months separately to check date columns, month headings or the four groups in a wedding summary.
 Use --ages separately to compare a written age with the dates of birth, baptism, death and burial.
 Use --pairs separately to check one-to-one links and compare two sets of proposed pairs.
@@ -752,9 +753,9 @@ def monthly_counts(data):
 
 
 # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A child can fit each of two death entries separately, but cannot fill both.
-def _maximum_pairs(options):
-    """Reassign earlier choices along an alternating path. Never publish the chosen pairing."""
-    match, owner = {}, {}
+def _fill(options, limits=None):
+    """Maximise placements without creating a separate slot for each written person."""
+    match, holders = {}, {}
 
     def augment(start):
         queue, via = [start], {}
@@ -763,18 +764,105 @@ def _maximum_pairs(options):
                 if right in via:
                     continue
                 via[right] = left
-                if right in owner:
-                    queue.append(owner[right])
+                held = holders.setdefault(right, set())
+                capacity = 1 if limits is None else limits[right - 1]
+                if len(held) == capacity:
+                    queue.extend(held)
                     continue
                 while right is not None:
                     left = via[right]
-                    owner[right] = left
-                    match[left], right = right, match.get(left)
+                    old = match.get(left)
+                    if old is not None:
+                        holders[old].remove(left)
+                    holders[right].add(left)
+                    match[left], right = right, old
                 return
 
+    ceiling = sum(limits) if limits is not None else len(options)
     for start in options:
+        if len(match) == ceiling:
+            break
         augment(start)
-    return match, owner
+    return match, holders
+
+
+def _maximum_pairs(options):
+    match, holders = _fill(options)
+    return match, {col: next(iter(rows)) for col, rows in holders.items()}
+
+
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A row can move to another full column only along a closed sequence of exchanges.
+def _exchange_groups(options, match):
+    """Find mutually reachable columns without recursion or a table of every possible assignment."""
+    graph, back = {}, {}
+    for row, chosen in match.items():
+        for col in options[row]:
+            graph.setdefault(chosen, set()).add(col)
+            back.setdefault(col, set()).add(chosen)
+    seen, order = set(), []
+    for first in graph:
+        stack = [(first, False)]
+        while stack:
+            node, finished = stack.pop()
+            if finished:
+                order.append(node)
+            elif node not in seen:
+                seen.add(node)
+                stack.append((node, True))
+                stack.extend((other, False) for other in graph.get(node, ()) if other not in seen)
+    groups = {}
+    for first in reversed(order):
+        if first not in groups:
+            groups[first] = first
+            queue = [first]
+            for node in queue:
+                for other in back.get(node, ()):
+                    if other not in groups:
+                        groups[other] = first
+                        queue.append(other)
+    return groups
+
+
+def allocation_counts(data):
+    """Can independent choices of column for each person reproduce all the figures at once?"""
+    if not isinstance(data, dict) or set(data) != {"written", "rows"}:
+        raise ValueError("expected written and rows")
+    written, rows = data["written"], data["rows"]
+    if (not isinstance(written, list) or not written
+            or any(type(n) is not int or n < 0 for n in written)):
+        raise ValueError("expected a nonempty list of nonnegative column counts")
+    if not isinstance(rows, list):
+        raise ValueError("expected a list of rows")
+    for row in rows:
+        if (not isinstance(row, list)
+                or any(type(x) is not int or not 1 <= x <= len(written) for x in row)
+                or len(set(row)) != len(row)):
+            raise ValueError("expected distinct column positions for each row, starting at 1")
+    options = dict(enumerate(rows, 1))
+    match, holders = _fill(options, written)
+    possible = len(match) == len(rows) == sum(written)
+    report = dict(rows=len(rows), written=written.copy(), max_placed=len(match), possible=possible,
+                  multiple=None, review=not possible or not rows or any(len(row) != 1 for row in rows))
+    if possible:
+        groups = _exchange_groups(options, match)
+        choices = []
+        for i, row in options.items():
+            if len(row) > 1:
+                allowed = sorted(c for c in row if groups[c] == groups[match[i]])
+                choices.append(dict(row=i, columns=allowed))
+        report.update(choices=choices, multiple=any(len(c["columns"]) > 1 for c in choices))
+    elif len(match) < len(rows):
+        # Every column reachable from an unplaced row is full. Its occupants must be counted too.
+        blocked = [i for i in options if i not in match]
+        cols = set()
+        for i in blocked:
+            for col in options[i]:
+                if col not in cols:
+                    cols.add(col)
+                    blocked.extend(holders.get(col, ()))
+        report["shortage"] = dict(rows=sorted(blocked), columns=sorted(cols),
+                                  places=sum(written[c - 1] for c in cols))
+    return report
 
 
 def _has_alternative(options, incoming, match, owner):
@@ -1113,27 +1201,28 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("manifest", type=Path, nargs="?")
-    inputs.add_argument("--numbers", type=Path, action=SingleInput, help="one numbered column in book order, in a separate JSON file")
-    inputs.add_argument("--tally", type=Path, action=SingleInput, help="written figures and one column mark per person")
-    inputs.add_argument("--months", type=Path, action=SingleInput, help="monthly totals and event rows in a separate JSON file")
-    inputs.add_argument("--ages", type=Path, action=SingleInput, help="ages and dates in a separate JSON file")
-    inputs.add_argument("--pairs", type=Path, action=SingleInput, help="row counts, candidates and an optional test_pair in JSON")
-    inputs.add_argument("--folios", type=Path, action=SingleInput, help="expected page order and sides seen on each image")
-    inputs.add_argument("--references", type=Path, action=SingleInput, help="image index and citations to check")
-    inputs.add_argument("--repeats", type=Path, action=SingleInput, help="one reading with ordered groups of columns")
-    inputs.add_argument("--rows", type=Path, action=SingleInput, help="two readings by image in a separate JSON file")
+    checks = {
+        "numbers": (numbering, "one numbered column in book order, in a separate JSON file"),
+        "tally": (tally_counts, "written figures and one column mark per person"),
+        "allocations": (allocation_counts, "written totals and possible columns for each person"),
+        "months": (monthly_counts, "monthly totals and event rows in a separate JSON file"),
+        "ages": (age_counts, "ages and dates in a separate JSON file"),
+        "pairs": (pair_counts, "row counts, candidates and an optional test_pair in JSON"),
+        "folios": (check_folios, "expected page order and sides seen on each image"),
+        "references": (check_references, "image index and citations to check"),
+        "repeats": (repeat_counts, "one reading with ordered groups of columns"),
+        "rows": (compare_rows, "two readings by image in a separate JSON file"),
+    }
+    for name, (_, description) in checks.items():
+        inputs.add_argument("--" + name, type=Path, action=SingleInput, help=description)
     parser.add_argument("--root", type=Path, action=SingleInput, help="image directory, defaults to the manifest directory")
     parser.add_argument("--before", type=Path, action=SingleInput, help="previous manifest, its images are not needed")
     args = parser.parse_args(argv)
-    if (args.numbers or args.tally or args.months or args.ages or args.pairs or args.rows
-            or args.references or args.folios or args.repeats):
+    if args.manifest is None:
         if args.before or args.root:
             parser.error("--before and --root require a scan manifest")
-        path, evaluate = next((path, check_fn) for path, check_fn in (
-            (args.numbers, numbering), (args.months, monthly_counts), (args.pairs, pair_counts),
-            (args.rows, compare_rows), (args.tally, tally_counts), (args.references, check_references),
-            (args.folios, check_folios), (args.ages, age_counts), (args.repeats, repeat_counts),
-        ) if path is not None)
+        name = next(key for key in checks if getattr(args, key) is not None)
+        path, evaluate = getattr(args, name), checks[name][0]
         try:
             column = loads_unique(path.read_text(encoding="utf-8-sig"))
         except (OSError, ValueError, RecursionError):

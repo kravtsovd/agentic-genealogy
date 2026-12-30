@@ -1315,6 +1315,110 @@ class PairCounts(unittest.TestCase):
                 self.assertEqual(run(*extra).returncode, 2)
 
 
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. Compare sets of attainable columns, never one solver's choice.
+class AllocationCounts(unittest.TestCase):
+    def test_fixed_rows_and_an_exchange(self):
+        data = dict(written=[2, 1, 1], rows=[[1], [1], [3, 2], [1, 2, 3]])
+        old = deepcopy(data)
+        report = check_scans.allocation_counts(data)
+        self.assertEqual(data, old)
+        self.assertEqual(report, dict(rows=4, written=[2, 1, 1], max_placed=4, possible=True,
+                                      multiple=True, review=True,
+                                      choices=[dict(row=3, columns=[2, 3]), dict(row=4, columns=[2, 3])]))
+        self.assertEqual(report, check_scans.allocation_counts(dict(data, rows=[sorted(r) for r in data["rows"]])))
+
+    def test_two_people_in_one_column_do_not_mean_two_solutions(self):
+        report = check_scans.allocation_counts(dict(written=[2, 0], rows=[[1, 2], [1]]))
+        self.assertEqual(report["choices"], [dict(row=1, columns=[1])])
+        self.assertFalse(report["multiple"])
+        self.assertTrue(report["review"])
+        self.assertFalse(check_scans.allocation_counts(dict(written=[2], rows=[[1], [1]]))["review"])
+
+    def test_every_column_looks_possible_but_the_rows_compete(self):
+        rows = [[1, 2]] * 3 + [[3, 4]]
+        report = check_scans.allocation_counts(dict(written=[1] * 4, rows=rows))
+        self.assertFalse(report["possible"])
+        self.assertIsNone(report["multiple"])
+        self.assertEqual(report["max_placed"], 3)
+        self.assertNotIn("choices", report)
+        self.assertEqual(report["shortage"], dict(rows=[1, 2, 3], columns=[1, 2], places=2))
+
+    def test_missing_reading_and_incomplete_book(self):
+        gap = check_scans.allocation_counts(dict(written=[1], rows=[[]]))
+        self.assertEqual(gap["shortage"], dict(rows=[1], columns=[], places=0))
+        huge = check_scans.allocation_counts(dict(written=[10**30], rows=[[1]]))
+        self.assertFalse(huge["possible"])
+        self.assertNotIn("shortage", huge)
+        empty = check_scans.allocation_counts(dict(written=[0], rows=[]))
+        self.assertTrue(empty["review"])
+        self.assertFalse(empty["multiple"])
+
+    def test_all_small_inputs_against_direct_enumeration(self):
+        for size in range(4):
+            for rows in product([[], [1], [2], [2, 1]], repeat=size):
+                for totals in product(range(4), repeat=2):
+                    data = dict(written=list(totals), rows=list(rows))
+                    all_ways = [p for p in product(*[[0] + r for r in rows])
+                                if all(p.count(c) <= totals[c-1] for c in (1, 2))]
+                    exact = [p for p in all_ways if 0 not in p and size == sum(totals)]
+                    result = check_scans.allocation_counts(data)
+                    self.assertEqual(result["max_placed"], size - min(p.count(0) for p in all_ways))
+                    self.assertEqual(result["possible"], bool(exact))
+                    self.assertEqual(result["multiple"], len(exact) > 1 if exact else None)
+                    if exact:
+                        self.assertEqual(result["choices"], [
+                            dict(row=i+1, columns=sorted({p[i] for p in exact}))
+                            for i, r in enumerate(rows) if len(r) > 1
+                        ])
+                    if result["max_placed"] < size:
+                        shortage = result["shortage"]
+                        cols = {c for i in shortage["rows"] for c in rows[i-1]}
+                        self.assertEqual(shortage["columns"], sorted(cols))
+                        self.assertEqual(len(shortage["rows"]) - sum(totals[c-1] for c in cols),
+                                         size - result["max_placed"])
+
+    def test_long_chains_and_cycles(self):
+        n = 2200
+        chain = [[i, i+1] for i in range(1, n)]
+        forced = check_scans.allocation_counts(dict(written=[1]*n, rows=chain + [[1]]))
+        self.assertEqual(forced["choices"][-1], dict(row=n-1, columns=[n]))
+        self.assertFalse(forced["multiple"])
+        cycle = check_scans.allocation_counts(dict(written=[1]*n, rows=chain + [[1, n]]))
+        self.assertTrue(cycle["multiple"])
+        self.assertEqual(len(cycle["choices"]), n)
+        self.assertTrue(all(len(r["columns"]) == 2 for r in cycle["choices"]))
+
+    def test_bad_inputs(self):
+        base = dict(written=[1], rows=[[1]])
+        cases = [[], None, {}, dict(base, extra=True), dict(rows=[])]
+        cases.extend(dict(base, written=x) for x in (True, None, [], [None], [False], [-1], [0.0], ["1"]))
+        cases.extend(dict(base, rows=x) for x in (
+            None, True, [False], [0], [None], ["1"], [[0]], [[-1]], [[True]], [[1.0]], [[1, 1]], [[2]], [[{}]]))
+        for item in cases:
+            with self.assertRaises(ValueError):
+                check_scans.allocation_counts(item)
+
+    def test_command_privacy_and_status(self):
+        with TemporaryDirectory() as td:
+            p = Path(td) / "book.json"
+            cmd = [sys.executable, str(ROOT / "tools/check_scans.py"), "--allocations", str(p)]
+            def run(raw, code, *extra):
+                p.write_text(raw, encoding="utf-8-sig")
+                res = subprocess.run(cmd + list(extra), capture_output=True, text=True)
+                self.assertEqual(res.returncode, code, res.stderr)
+                self.assertNotIn("private", res.stdout + res.stderr)
+                return res.stdout
+
+            ok = '{"written":[1],"rows":[[1]]}'
+            self.assertFalse(json.loads(run(ok, 0))["review"])
+            self.assertTrue(json.loads(run('{"written":[1,1],"rows":[[1,2],[1,2]]}', 1))["multiple"])
+            self.assertFalse(json.loads(run('{"written":[1],"rows":[]}', 1))["possible"])
+            run('{"written":[1],"rows":[["private"]]}', 2)
+            run('{"written":[1],"rows":[],"rows":[[1]]}', 2)
+            for flag in ("--root", "--before", "--tally", "--allocations", "--pairs"):
+                run(ok, 2, flag, str(p))
+
+
 # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A missing field can hide a competing pair even if the final groups look unique.
 class Repeats(unittest.TestCase):
     def test_field_added_or_evidence_missing(self):

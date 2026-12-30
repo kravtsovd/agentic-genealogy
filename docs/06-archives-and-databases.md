@@ -413,6 +413,39 @@ Run `python3 tools/check_scans.py --tally counts.json` on a file like this one.
   Exit 1 calls for review, including a possible count with gaps. Exit 2 means invalid input.
   Recheck the images, district boundaries and your transcription before questioning the book.
 
+## Can the same totals come from different readings?
+
+Consider four people and a table with three age bands. The clerk counted two,
+one and one. Two people clearly belong in the first band. Either of the
+others might fit the last band. Keep your original readings. Copy the band
+numbers each person could fit into a separate file.
+
+Save this example as `bands.json`. Run `python3 tools/check_scans.py --allocations bands.json`.
+
+```json
+{"written": [2, 1, 1], "rows": [[1], [1], [2, 3], [1, 2, 3]]}
+```
+
+- Use the same book, period, population and units for the rows and the written counts.
+  Count people once, even when several names share a line. Each person must fit one
+  column. Column numbers start at 1. Include zero counts. Do not guess missing totals.
+- List each possible column once per person. An empty list means no choice fits.
+  For a completely unreadable row, list every column that could still apply.
+  If one change would move several people together, run each version separately.
+- `max_placed` counts how many people fit without exceeding any figure.
+  `possible` asks whether all the figures can be met exactly. If too few people
+  were transcribed, even placing everyone can leave a gap. If some cannot
+  fit, `shortage` shows a set of competing rows, their columns and the available places.
+- Here `multiple` is true. Rows 3 and 4 can trade places. Row 4 cannot go in
+  column 1. For each disputed row, `choices` lists the columns it can occupy
+  in at least one exact solution. The choices cannot be combined freely.
+  With no solution, `multiple` is null and there is no list of choices.
+- Exchanging two people within a column does not change a count. Even a unique
+  assignment does not prove the original reading or distinguish ages within a band.
+  Check the image and a separate event before correcting anything.
+- Exit 0 requires an exact count and one stated choice per person in a nonempty book.
+  Exit 1 means review, including an exact count with disputed rows. Exit 2 means invalid input.
+
 ## Check a monthly total
 
 Copy the totals before changing any disputed row. Count births and baptisms separately.
