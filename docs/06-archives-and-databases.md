@@ -238,6 +238,40 @@ Code 2 means invalid input. Code 0 can still miss a copied entry with a spelling
 Look for a cancellation or a note in the margin. Even a copied entry can name a different witness.
 Keep both rows and the reason for counting an event once.
 
+### When another field is still readable
+
+Run `python3 tools/check_scans.py --partial-repeats repeats.json` on the same input.
+Row 4 lacks a place. It still gives a parent.
+That parent differs from row 2 and agrees with rows 1 and 3.
+Read the scan again for rows 1, 3 and 4. Keep the two possible pairs separate.
+Rows 1 and 3 give different places.
+
+Choose a first step that you trust. A blank or marked cell in that step
+excludes the row from comparison. Find these rows in `excluded_at`.
+Inspect them separately. A later blank or marked cell leaves a question open.
+Compare every other field that both rows supply.
+
+| Step | Clear pairs | Open pairs | Newly different | Of those, with gaps |
+|---|---:|---:|---:|---:|
+| Child and birth | 6 | 0 | 0 | 0 |
+| Add place | 1 | 3 | 2 | 0 |
+| Add parent | 0 | 2 | 2 | 1 |
+
+- `complete_rows`, `pairs` and `groups` now require clear values throughout.
+  Each group has at least two rows. `at_risk` counts the rows in these groups.
+  Keeping one row per group would remove `would_discard` rows.
+  For four equal rows, that means three removals, even though they make six pairs.
+- `open_pairs` counts pairs with a gap and no readable difference so far.
+  `open_at` lists their row numbers once each. It does not group them.
+- `different` counts pairs separated at this step. `different_with_gaps` is the part
+  with at least one blank or marked cell so far. Those pairs stay separate.
+  Initially the check compares every pair of rows outside `excluded_at`.
+  Each later step starts with the previous clear and open pairs.
+
+Both commands return positions only. Both use the same exit codes.
+A difference in spelling can come from the writer or the reader.
+The program leaves the decision to you and keeps every row.
+
 ## Check page order
 
 A scan can pass its checksum even if it sits in the wrong place.

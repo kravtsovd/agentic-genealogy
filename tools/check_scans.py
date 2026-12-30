@@ -10,10 +10,12 @@ Use --pairs separately to check one-to-one links and compare two sets of propose
 Use --folios separately to compare book order with page labels on each image.
 Use --references separately to check a citation against the numbered slots on the cited image.
 Use --repeats separately to find rows that agree as you add columns across the register.
+Use --partial-repeats to keep comparing legible fields after a gap in a later column.
 Use --rows separately to compare two readings by image, position and column.
 """
 import argparse
 from hashlib import sha256
+from itertools import combinations
 import json
 from pathlib import Path
 import re
@@ -962,6 +964,13 @@ def _marked(cell):
 
 def repeat_counts(data):
     """Refine groups in register order. Report positions only, even for uncertain readings."""
+    steps, rows, missing, uncertain = _repeat_input(data)
+    results = _repeat_steps(steps, rows)
+    return {"rows": len(rows), "steps": results, "missing_at": missing, "uncertain_at": uncertain,
+            "review": bool(results[0]["pairs"] or missing or uncertain)}
+
+
+def _repeat_input(data):
     if not isinstance(data, dict) or set(data) != {"steps", "rows"}:
         raise ValueError("expected steps and rows")
     steps, rows = data["steps"], data["rows"]
@@ -984,7 +993,10 @@ def repeat_counts(data):
                 raise ValueError("each cell needs a literal string or null")
             elif _marked(cell):
                 uncertain.append([i, j])
+    return steps, rows, missing, uncertain
 
+
+def _repeat_steps(steps, rows):
     # The previous group and just the new cells suffice. Never build a list of all pairs.
     previous = {i: 0 for i in range(1, len(rows) + 1)}
     previous_pairs = len(rows) * (len(rows) - 1) // 2
@@ -1018,8 +1030,71 @@ def repeat_counts(data):
             "groups": [v for v in partitions.values() if len(v) > 1],
         })
         previous, previous_pairs, start = updated, pairs, stop
+    return results
+
+
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. "No readable difference" is not transitive. Project each pair of patterns onto their shared columns.
+def _open_repeats(rows, anchors, start, stop):
+    """Count only pairs with a gap. Never build a list of pairs or combine overlapping sets of hits."""
+    def index(positions, columns):
+        buckets = {}
+        for i in positions:
+            key = tuple(rows[i - 1][j] for j in columns)
+            buckets.setdefault(key, []).append(i)
+        return buckets
+
+    pending, affected = 0, set()
+    for group in anchors:
+        patterns = {}
+        for i in group:
+            fields = tuple(j for j in range(start, stop) if rows[i - 1][j] is not None)
+            patterns.setdefault(fields, []).append(i)
+        for fields, positions in patterns.items():
+            if len(fields) == stop - start:
+                continue
+            for hits in index(positions, fields).values():
+                if len(hits) > 1:
+                    pending += len(hits) * (len(hits) - 1) // 2
+                    affected.update(hits)
+        for (left, a), (right, b) in combinations(patterns.items(), 2):
+            shared = sorted(set(left).intersection(right))
+            first = index(a, shared)
+            for key, hits in index(b, shared).items():
+                if key in first:
+                    pending += len(first[key]) * len(hits)
+                    affected.update(first[key])
+                    affected.update(hits)
+    return pending, sorted(affected)
+
+
+def partial_repeat_counts(data):
+    """Start with a clear key. Keep checking later fields even when one is missing or marked."""
+    steps, rows, missing, uncertain = _repeat_input(data)
+    rows = [r.copy() for r in rows]
+    for i, j in uncertain:
+        rows[i - 1][j - 1] = None
+    counts = _repeat_steps(steps, rows)
+    start = counts[0]["columns"]
+    excluded = sorted({i for i, j in missing + uncertain if j <= start})
+    anchors = counts[0]["groups"]
+    results, pending = [], 0
+    for step in counts:
+        stop, groups = step["columns"], step["groups"]
+        at_risk = sum(map(len, groups))
+        # Each pair with a gap either stayed open or separated on a column both rows supplied.
+        # A gap in the first key excludes a row from the start. It cannot open any pair.
+        now, positions = _open_repeats(rows, anchors, start, stop) if stop > start else (0, [])
+        separated = pending + step["lost_to_missing"] - now if stop > start else 0
+        results.append({
+            "columns": stop, "complete_rows": step["complete_rows"],
+            "pairs": step["pairs"], "groups": groups, "at_risk": at_risk,
+            "would_discard": at_risk - len(groups),
+            "open_pairs": now, "open_at": positions,
+            "different": step["different"] + separated, "different_with_gaps": separated,
+        })
+        pending = now
     return {"rows": len(rows), "steps": results, "missing_at": missing, "uncertain_at": uncertain,
-            "review": bool(results[0]["pairs"] or missing or uncertain)}
+            "excluded_at": excluded, "review": bool(anchors or missing or uncertain)}
 
 
 def compare_rows(data):
@@ -1211,10 +1286,11 @@ def main(argv=None):
         "folios": (check_folios, "expected page order and sides seen on each image"),
         "references": (check_references, "image index and citations to check"),
         "repeats": (repeat_counts, "one reading with ordered groups of columns"),
+        "partial_repeats": (partial_repeat_counts, "a clear first key followed by possibly incomplete fields"),
         "rows": (compare_rows, "two readings by image in a separate JSON file"),
     }
     for name, (_, description) in checks.items():
-        inputs.add_argument("--" + name, type=Path, action=SingleInput, help=description)
+        inputs.add_argument("--" + name.replace("_", "-"), type=Path, action=SingleInput, help=description)
     parser.add_argument("--root", type=Path, action=SingleInput, help="image directory, defaults to the manifest directory")
     parser.add_argument("--before", type=Path, action=SingleInput, help="previous manifest, its images are not needed")
     args = parser.parse_args(argv)

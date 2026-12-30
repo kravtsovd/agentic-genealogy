@@ -1420,6 +1420,100 @@ class AllocationCounts(unittest.TestCase):
 
 
 # 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A missing field can hide a competing pair even if the final groups look unique.
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. Cover the case where a later difference is the only way to separate two incomplete rows.
+class PartialRepeats(unittest.TestCase):
+    def test_one_blank_cannot_join_two_different_places(self):
+        data = dict(steps=[["child", "day"], ["place"], ["parent"]],
+                    rows=[["A", "2", "Mill", "P"], ["A", "2", "Mill", "Q"],
+                          ["A", "2", "Hill", "P"], ["A", "2", None, "P"]])
+        before = deepcopy(data)
+        report = check_scans.partial_repeat_counts(data)
+        self.assertEqual(data, before)
+        first, middle, last = report["steps"]
+        self.assertEqual(first["groups"], [[1, 2, 3, 4]])
+        self.assertEqual((first["pairs"], first["at_risk"], first["would_discard"]), (6, 4, 3))
+        self.assertEqual((middle["pairs"], middle["open_pairs"], middle["different"]), (1, 3, 2))
+        self.assertEqual(last["groups"], [])
+        self.assertEqual((last["open_pairs"], last["open_at"]), (2, [1, 3, 4]))
+        self.assertEqual((last["different"], last["different_with_gaps"]), (2, 1))
+        self.assertTrue(report["review"])
+
+    def test_only_later_gaps_are_carried(self):
+        data = dict(steps=[["a", "b"], ["c", "d"]], rows=[
+            ["X", "[u]", "C", "M"], ["X", None, "C", "M"], ["X", "u", "[C]", "M"],
+            ["X", "u", "C", "N"], ["X", "v", "C", "M"], ["X", "u", None, "M"],
+        ])
+        report = check_scans.partial_repeat_counts(data)
+        self.assertEqual(report["excluded_at"], [1, 2])
+        self.assertEqual(report["uncertain_at"], [[1, 2], [3, 3]])
+        self.assertEqual(report["missing_at"], [[2, 2], [6, 3]])
+        first, last = report["steps"]
+        self.assertEqual((first["pairs"], first["different"]), (3, 3))
+        self.assertEqual((last["open_at"], last["different_with_gaps"]), ([3, 6], 2))
+        self.assertEqual(last["complete_rows"], 2)
+        self.assertEqual(last["pairs"], 0)
+        self.assertEqual(last["would_discard"], 0)
+        self.assertEqual(data["rows"][2][2], "[C]")
+
+    def test_pairwise_oracle(self):
+        for cells in product((None, "A", "B", "A…"), repeat=6):
+            rows = [["key", *cells[i:i+2]] for i in (0, 2, 4)]
+            got = check_scans.partial_repeat_counts(dict(steps=[["a"], ["b"], ["c"]], rows=rows))
+            live = set(combinations(range(3), 2))
+            for width, step in enumerate(got["steps"], 1):
+                same, diff, gaps = set(), set(), set()
+                for i, j in live:
+                    cols = list(zip(rows[i][:width], rows[j][:width]))
+                    known = [(x, y) for x, y in cols if x not in (None, "A…") and y not in (None, "A…")]
+                    if len(known) < width:
+                        gaps.add((i, j))
+                    if any(x != y for x, y in known):
+                        diff.add((i, j))
+                    elif len(known) == width:
+                        same.add((i, j))
+                opened = gaps - diff
+                self.assertEqual(step["pairs"], len(same))
+                self.assertEqual(step["open_pairs"], len(opened))
+                self.assertEqual(step["open_at"], sorted({i + 1 for p in opened for i in p}))
+                self.assertEqual(step["different"], len(diff))
+                self.assertEqual(step["different_with_gaps"], len(diff & gaps))
+                live -= diff
+
+    def test_one_step_empty_keys_or_large_blocks(self):
+        for value in (None, "X…", "X?", "X...", "[X]", "\ufffd"):
+            got = check_scans.partial_repeat_counts(dict(steps=[["a"]], rows=[[value], [value]]))
+            self.assertEqual(got["excluded_at"], [1, 2])
+            self.assertEqual(got["steps"][0]["open_pairs"], 0)
+            self.assertTrue(got["review"])
+        size = 10000
+        got = check_scans.partial_repeat_counts(dict(steps=[["a"], ["b", "c"]], rows=(
+            [["a", "x", None]] * size + [["a", None, "y"]] * size)))
+        last = got["steps"][-1]
+        self.assertEqual(last["open_pairs"], size * (2 * size - 1))
+        self.assertEqual(last["open_at"], list(range(1, 2 * size + 1)))
+        self.assertEqual(last["groups"], [])
+
+    def test_private_cli_and_bad_inputs(self):
+        with TemporaryDirectory() as d:
+            path = Path(d) / "rows.json"
+            cmd = [sys.executable, str(ROOT / "tools/check_scans.py"), "--partial-repeats", str(path)]
+            def run(rows, *extra):
+                path.write_text(json.dumps(dict(steps=[["hidden"], ["later"]], rows=rows)), encoding="utf-8")
+                out = subprocess.run(cmd + list(extra), text=True, capture_output=True)
+                for word in ("hidden", "privatedata", "later"):
+                    self.assertNotIn(word, out.stdout + out.stderr)
+                return out
+            rows = [["privatedata", "x"], ["PrivateData", "x"]]
+            self.assertEqual(run(rows).returncode, 0)
+            rows[1] = ["privatedata", None]
+            result = run(rows)
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(json.loads(result.stdout)["steps"][-1]["open_pairs"], 1)
+            self.assertEqual(run([["privatedata"]]).returncode, 2)
+            self.assertEqual(run(rows, "--repeats", str(path)).returncode, 2)
+            self.assertEqual(run(rows, "--partial-repeats", str(path)).returncode, 2)
+
+
 class Repeats(unittest.TestCase):
     def test_field_added_or_evidence_missing(self):
         data = dict(steps=[["child", "day"], ["place"], ["parent"]],
