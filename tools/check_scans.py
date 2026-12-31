@@ -7,6 +7,7 @@ Use --allocations separately to find different ways to fill the same column coun
 Use --months separately to check date columns, month headings or the four groups in a wedding summary.
 Use --ages separately to compare a written age with the dates of birth, baptism, death and burial.
 Use --pairs separately to check one-to-one links and compare two sets of proposed pairs.
+Use --catalogue separately to compare an independent list of sides with catalogue captions.
 Use --folios separately to compare book order with page labels on each image.
 Use --sections separately to compare a selection with a survey of the whole binding.
 Use --references separately to check a citation against the numbered slots on the cited image.
@@ -1286,24 +1287,58 @@ def check_folios(data):
         raise ValueError("expected an ordered page list and frames")
     expected, frames = data["expected"], data["frames"]
 
-    if not isinstance(expected, list) or not expected or not all(map(_legible_label, expected)):
-        raise ValueError("give distinct legible page labels without outer spaces")
-    order = {key: index for index, key in enumerate(expected, 1)}
-    if len(order) != len(expected) or not isinstance(frames, list):
-        raise ValueError("give unique expected labels and a list of frames")
-
-    seen, copies = {}, {}
-    unread, outside, backwards = [], [], []
-    previous = None
+    if not isinstance(frames, list):
+        raise ValueError("give a list of frames")
+    groups, copies = [], {}
     for image, frame in enumerate(frames, 1):
         if not isinstance(frame, dict) or set(frame) != {"sha256", "pages"}:
             raise ValueError("each frame needs sha256 and pages")
-        key, pages = frame["sha256"], frame["pages"]
+        key = frame["sha256"]
         if not isinstance(key, str) or not re.fullmatch("[a-f0-9]{64}", key):
             raise ValueError("expected a lowercase SHA-256 digest")
+        copies.setdefault(key, []).append(image)
+        groups.append(frame["pages"])
+    report = _side_positions(expected, groups)
+    reused = [positions for positions in copies.values() if len(positions) > 1]
+    report.update(images=len(groups), reused_images=reused, review=report["review"] or bool(reused))
+    return report
+
+
+# 01a2b7fc-8ab4-7fd0-b864-dd5da0bbec52. A repeat can hide a gap in equal totals.
+# Each unread slot can cover at most one missing side, at any position if order is ignored.
+def catalogue_counts(data):
+    """Test the captions before inspecting the images. Never invent a checksum for an unseen scan."""
+    if not isinstance(data, dict) or set(data) != {"expected", "captions"}:
+        raise ValueError("expected an ordered side list and catalogue captions")
+    expected, captions = data["expected"], data["captions"]
+    if not isinstance(captions, list):
+        raise ValueError("give a list of captions")
+    report = _side_positions(expected, captions)
+    listed = sum(map(len, captions))
+    in_order = listed == len(expected) and all(
+        value is None or value == known
+        for value, known in zip((side for group in captions for side in group), expected)
+    )
+    report.update(
+        captions=len(captions), listed=listed, fits_order=in_order,
+        minimum_missing=max(0, len(report["missing"]) - len(report["unread_at"])),
+    )
+    return report
+
+
+def _side_positions(expected, groups):
+    if not isinstance(expected, list) or not expected or not all(map(_legible_label, expected)):
+        raise ValueError("give distinct legible page labels without outer spaces")
+    order = {key: index for index, key in enumerate(expected, 1)}
+    if len(order) != len(expected):
+        raise ValueError("give unique expected labels")
+
+    seen = {}
+    unread, outside, backwards = [], [], []
+    previous = None
+    for image, pages in enumerate(groups, 1):
         if not isinstance(pages, list) or not pages:
             raise ValueError("give page labels or null for each unreadable side")
-        copies.setdefault(key, []).append(image)
         for side, name in enumerate(pages, 1):
             loc = [image, side]
             if name is None:
@@ -1322,12 +1357,11 @@ def check_folios(data):
 
     gaps = [index for index in order.values() if index not in seen]
     repeats = [positions for positions in seen.values() if len(positions) > 1]
-    reused = [positions for positions in copies.values() if len(positions) > 1]
     return {
-        "expected": len(order), "images": len(frames), "seen": len(seen),
-        "missing": gaps, "repeated_at": repeats, "reused_images": reused,
+        "expected": len(order), "seen": len(seen),
+        "missing": gaps, "repeated_at": repeats,
         "unread_at": unread, "outside_at": outside, "backwards_at": backwards,
-        "review": bool(gaps or repeats or reused or unread or outside or backwards),
+        "review": bool(gaps or repeats or unread or outside or backwards),
     }
 
 
@@ -1479,6 +1513,7 @@ def main(argv=None):
         "ages": (age_counts, "ages and dates in a separate JSON file"),
         "pairs": (pair_counts, "row counts, candidates and an optional test_pair in JSON"),
         "sections": (check_sections, "compare the selected positions with a separate survey of headings"),
+        "catalogue": (catalogue_counts, "compare catalogue captions with expected sides before download"),
         "folios": (check_folios, "expected page order and sides seen on each image"),
         "references": (check_references, "image index and citations to check"),
         "omit_one": (omit_one_counts, "omit each step on the same clear rows and count pairs that depend on it"),

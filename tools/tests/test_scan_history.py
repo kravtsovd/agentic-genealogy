@@ -1738,6 +1738,101 @@ class RowsByImage(unittest.TestCase):
             run(2)
 
 
+class CaptionCoverage(unittest.TestCase):
+    def setUp(self):
+        self.data = dict(expected=["5v", "6", "6v", "7", "7v", "8"],
+                         captions=[["5v", "6"], ["7v", "8"], ["7v", "8"]])
+
+    def test_equal_counts_conceal_a_missing_spread(self):
+        original = deepcopy(self.data)
+        report = check_scans.catalogue_counts(self.data)
+        self.assertEqual(self.data, original)
+        self.assertEqual(report, {
+            "expected": 6, "captions": 3, "listed": 6, "seen": 4,
+            "missing": [3, 4], "minimum_missing": 2,
+            "repeated_at": [[[2, 1], [3, 1]], [[2, 2], [3, 2]]],
+            "outside_at": [], "unread_at": [], "backwards_at": [[3, 1]],
+            "fits_order": False, "review": True,
+        })
+
+    def test_one_unread_slot_cannot_account_for_two_missing_labels(self):
+        self.data["captions"][1] = [None, "8"]
+        report = check_scans.catalogue_counts(self.data)
+        self.assertEqual(report["unread_at"], [[2, 1]])
+        self.assertEqual(report["minimum_missing"], 1)
+        self.assertEqual(report["missing"], [3, 4])
+        self.assertFalse(report["fits_order"])
+
+    def test_the_right_blank_count_does_not_fix_the_order(self):
+        self.data["captions"] = [["5v", "6"], ["7v", None], [None, "8"]]
+        report = check_scans.catalogue_counts(self.data)
+        self.assertEqual(report["minimum_missing"], 0)
+        self.assertFalse(report["fits_order"])
+        self.assertTrue(report["review"])
+        self.assertFalse(report["backwards_at"])
+        self.data["captions"] = [["5v"], ["6", None], [None], ["7v", "8"]]
+        report = check_scans.catalogue_counts(self.data)
+        self.assertTrue(report["fits_order"])
+        self.assertTrue(report["review"])
+
+    def test_empty_catalogue_and_unexpected_side(self):
+        self.data["captions"] = []
+        report = check_scans.catalogue_counts(self.data)
+        self.assertEqual(report["minimum_missing"], 6)
+        self.assertFalse(report["fits_order"])
+        self.data["captions"] = [["5v", "6", "6v", "7", "7v", "X"]]
+        report = check_scans.catalogue_counts(self.data)
+        self.assertEqual(report["outside_at"], [[1, 6]])
+        self.assertEqual(report["minimum_missing"], 1)
+        self.assertNotIn("X", json.dumps(report))
+
+    def test_folios_still_require_checksums(self):
+        with self.assertRaises(ValueError):
+            check_scans.check_folios(self.data)
+        with self.assertRaises(ValueError):
+            check_scans.check_folios(dict(expected=["a"], frames=[{"pages": ["a"]}]))
+        frames = [{"pages": ["a"], "sha256": "d" * 64}, {"pages": ["b"], "sha256": "d" * 64}]
+        report = check_scans.check_folios(dict(expected=["a", "b"], frames=frames))
+        self.assertEqual(report["reused_images"], [[1, 2]])
+        self.assertTrue(report["review"])
+        self.assertNotIn("captions", report)
+
+    def test_ambiguous_labels_and_wrong_types(self):
+        for bad in [None, True, [], {}, dict(self.data, extra=3),
+                    dict(self.data, expected=["a", "a"]), dict(self.data, expected=["a", None]),
+                    dict(self.data, expected=["a", ""]), dict(self.data, captions=None),
+                    dict(self.data, captions=[[]]), dict(self.data, captions=["a"]),
+                    dict(self.data, captions=[[{}]]), dict(self.data, captions=[[False]]),
+                    dict(self.data, captions=[[" 6"]]), dict(self.data, captions=[["[6]"]])]:
+            with self.assertRaises(ValueError):
+                check_scans.catalogue_counts(bad)
+
+    def test_cli_and_privacy(self):
+        with TemporaryDirectory() as root:
+            file = Path(root) / "captions.json"
+            def run(*opts):
+                return subprocess.run([sys.executable, str(ROOT / "tools/check_scans.py"),
+                                       "--catalogue", str(file), *opts],
+                                      capture_output=True, text=True, check=False)
+            file.write_text(json.dumps(self.data), encoding="utf-8")
+            result = run()
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(json.loads(result.stdout), check_scans.catalogue_counts(self.data))
+            self.data["captions"][1] = ["6v", "7"]
+            file.write_text(json.dumps(self.data), encoding="utf-8")
+            result = run()
+            self.assertEqual(result.returncode, 0)
+            self.assertTrue(json.loads(result.stdout)["fits_order"])
+            for flag in ("--root", "--before", "--folios", "--catalogue"):
+                self.assertEqual(run(flag, str(file)).returncode, 2)
+            for text in ('{"expected":["secret"],"captions":[],"captions":[]}',
+                         '{"expected":["secret"],"captions":[["[secret]"]]}'):
+                file.write_text(text, encoding="utf-8")
+                result = run()
+                self.assertEqual(result.returncode, 2)
+                self.assertNotIn("secret", result.stdout + result.stderr)
+
+
 class ExtraRow(unittest.TestCase):
     def setUp(self):
         self.data = dict(first=7, last=10, numbers=[7, 8, 8, 9, 10],

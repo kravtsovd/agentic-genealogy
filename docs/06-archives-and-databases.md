@@ -305,6 +305,45 @@ an exact match or just one differing step. Code 2 means invalid input.
 Even several differences can come from one copying error.
 A zero exit code makes no claim about identity or independence.
 
+## Check catalogue captions
+
+One repeated spread can hide a missing spread. The total stays the same.
+Check the list even if you cannot open the images yet.
+
+Work from one volume. Build the expected list from a separate source,
+such as the archive's signed count and its notes on skipped numbers.
+Include both sides within your search. In this example, `v` means the back.
+List each catalogue caption as a group of sides, in the order shown.
+Keep a record of covers and counting notes outside the numbered sequence.
+Use `null` for one unclear side only when you know the space represents one side.
+
+```json
+{
+  "expected": ["5v", "6", "6v", "7", "7v", "8"],
+  "captions": [["5v", "6"], ["7v", "8"], ["7v", "8"]]
+}
+```
+
+Save this as `captions.json`. Run `python3 tools/check_scans.py --catalogue captions.json`.
+The three captions list six sides (`listed`). Four expected labels occur (`seen`).
+Positions 3 and 4 are missing. Both sides of the last spread appear twice.
+All positions start at 1. The first number in each pair identifies the caption.
+The second gives the position within it.
+
+- `missing` lists expected positions with no known match.
+  `minimum_missing` counts how many would still be absent if each blank could
+  cover one missing label anywhere. It ignores order.
+- `fits_order` asks whether filling the blanks in place could give the exact list.
+  For example, use `[["5v","6"],["7v",null],[null,"8"]]`.
+  Two blanks could cover both missing labels. The first `7v` still comes too early.
+- `repeated_at`, `unread_at`, `outside_at` and `backwards_at` locate repeat
+  labels, blanks, unexpected labels and steps back among known labels.
+
+Code 0 means the captions match. Code 1 asks for review, including any blanks.
+Code 2 means invalid input. Check the images and the notes in the volume next.
+A wrong caption can make a page look lost. A repeated caption alone cannot
+tell you whether two files show the same image.
+
 ## Check page order
 
 A scan can pass its checksum even if it sits in the wrong place.
