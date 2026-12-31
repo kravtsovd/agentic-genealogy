@@ -11,6 +11,7 @@ A project close to ours shows that this works. [ex-ussr-kinship-research](https:
 | Change | Script | Agent | Merge |
 |---|---|---|---|
 | Small note or correction in `field-notes/` or `sources/`, only known websites | checks | reviews | **Bot**, when `AUTO_MERGE` is on |
+| Change to a field note label, or a new note claiming `repeated` or `confirmed` | flags | reviews | Maintainer checks the reports |
 | The same with a new website, more than 3 files or more than 150 lines | checks | reviews | Maintainer |
 | `docs/`, `formats/`, `example/`, `README.md` and all other files | checks | reviews | Maintainer |
 | `agents/`, `tools/`, `.github/`, `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, license, these rules | checks | reviews | Maintainer, line by line |
@@ -42,7 +43,10 @@ To stop merging at any moment: `gh variable set AUTO_MERGE --body off`. Turn it 
 - Answer everything the daily review passed on. Say yes, ask one question, or say no with a reason.
 - Turn good issues into changes. Add `Co-authored-by: Name <id+login@users.noreply.github.com>` so that the author gets the credit.
 - Send in one lesson from our own search, through the same path and without family data.
-- Move a method from `tried once` to `confirmed` when another person reports a result.
+- Before marking a method `confirmed`, check another person's report and link to it.
+  A changed label needs a maintainer even if the review agent accepts the patch.
+  A new field note of more than one line needs the template's `Label: tried once`
+  for automatic review. A short one-line tip can stand alone.
 - Read what the bot merged. Revert first and discuss after.
 
 Watch two numbers: the median time to the first answer, and how many people sent a second contribution.

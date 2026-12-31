@@ -9,6 +9,7 @@ Judge these things:
 3. Does it claim more than it shows? "One page of results" must not become "the archive has nothing". Two copies of one record are not two proofs.
 4. Does it contain private data? Set `private_data` to true for a name, date, address, contact, photo or DNA identifier that can belong to a living or private person. Public contacts of an archive are fine. When unsure, choose true.
 5. Is it already in the project? Name the existing file in `duplicate_of`, or leave it empty.
+6. Send a label change to a maintainer. A new note may start at `tried once`. For `confirmed`, someone else must have tried the method and reported the result.
 
 Choose one decision:
 

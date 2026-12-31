@@ -2,41 +2,139 @@
   "researcher": "line-1 researcher",
   "date": "2026-12-15",
   "summary": [
-    "SYNTHETIC DEMO. The 1916 parish book names Maria Ivanovna Sokolova as the mother of the grandmother's line.",
-    "The grandmother's own birth year is still disputed between the certificate (1915) and the family (~1918); a request is out.",
-    "A 45 cM DNA match carries the surname Sokolov in the right region. A first letter has been sent. The link is a hypothesis, not a fact.",
+    "SYNTHETIC DEMO. The 1916 parish book names Maria Ivanovna Sokolova as the mother of a child named Vera.",
+    "Vera’s own birth year is disputed between a certificate (1915) and family recollections (around 1918). A request is out.",
+    "A 45 cM DNA match carries the surname Sokolov in the right region. The relationship remains open.",
     "One namesake in a WWII database was checked and rejected."
   ],
   "people": {
     "demo-great-grandmother": {
       "facts": [
-        {"text": "Named as the mother in the 1916 baptism in the Verkhniy Log parish.", "certainty": "record", "source": "digitized parish books, 1916", "url": "https://example-archive.org/case/abc/frame/41"}
+        {
+          "text": "Named as the mother in the 1916 baptism in the Verkhniy Log parish.",
+          "certainty": "record",
+          "source": "digitized parish books, 1916",
+          "url": "https://example-archive.org/case/abc/frame/41",
+          "coverage": "frame 41 of 212, child and parents",
+          "independence_group": "sokolov-1916-baptism",
+          "locator": "frame 41, baptism entry, child and parents",
+          "quote": "Vera, daughter of Maria Ivanovna Sokolova",
+          "claim": [
+            "parent",
+            "demo-great-grandmother",
+            "demo-grandmother"
+          ]
+        }
       ],
       "photos": []
     },
     "demo-grandmother": {
       "facts": [
-        {"text": "Daughter of Maria Ivanovna per the 1916 baptism.", "certainty": "record", "source": "digitized parish books, 1916", "url": "https://example-archive.org/case/abc/frame/41"},
-        {"text": "The family says she was born about 1918, a few years after the date on her papers.", "certainty": "family", "source": "family account", "url": ""},
-        {"text": "The certificate carries 1915.", "certainty": "conflict", "source": "the certificate", "url": ""}
+        {
+          "text": "Daughter of Maria Ivanovna per the 1916 baptism.",
+          "certainty": "record",
+          "source": "digitized parish books, 1916",
+          "url": "https://example-archive.org/case/abc/frame/41",
+          "coverage": "frame 41 of 212, child and parents",
+          "independence_group": "sokolov-1916-baptism",
+          "locator": "frame 41, baptism entry, child and parents",
+          "quote": "Vera, daughter of Maria Ivanovna Sokolova",
+          "claim": [
+            "parent",
+            "demo-great-grandmother",
+            "demo-grandmother"
+          ]
+        },
+        {
+          "text": "The family says she was born about 1918, a few years after the date on her papers.",
+          "certainty": "family",
+          "source": "family account",
+          "url": "",
+          "coverage": "three accounts in one family, origin not established separately",
+          "independence_group": "family-memory"
+        },
+        {
+          "text": "The certificate carries 1915.",
+          "certainty": "conflict",
+          "source": "the certificate",
+          "url": "",
+          "coverage": "birth year on one certificate",
+          "independence_group": "grandmother-certificate",
+          "conflicts_with": "Family recollections put the birth around 1918."
+        },
+        {
+          "text": "The family names Vera as the mother of the father in this example.",
+          "certainty": "family",
+          "source": "family account",
+          "url": "",
+          "independence_group": "family-memory",
+          "coverage": "one family account of the parent and child",
+          "claim": [
+            "parent",
+            "demo-grandmother",
+            "demo-father"
+          ]
+        }
       ],
       "photos": []
     },
     "line1": {
       "facts": [
-        {"text": "The Sokolov line is tied to Verkhniy Log from at least 1916.", "certainty": "record", "source": "digitized parish books, 1916", "url": "https://example-archive.org/case/abc/frame/41"}
+        {
+          "text": "The Sokolov line is tied to Verkhniy Log from at least 1916.",
+          "certainty": "record",
+          "source": "digitized parish books, 1916",
+          "url": "https://example-archive.org/case/abc/frame/41",
+          "coverage": "frame 41 of 212, child and parents",
+          "independence_group": "sokolov-1916-baptism",
+          "locator": "frame 41, baptism entry, child and parents",
+          "quote": "Vera, daughter of Maria Ivanovna Sokolova"
+        }
+      ],
+      "photos": []
+    },
+    "demo-dna-match": {
+      "facts": [
+        {
+          "text": "A named match may connect to the family through Verkhniy Log.",
+          "certainty": "lead",
+          "source": "a consumer DNA service",
+          "url": "https://example-dna.test/match/9f2",
+          "independence_group": "dna-match-9f2",
+          "coverage": "match and three visible generations",
+          "would_settle": "Find a record naming a shared ancestor and check the links on both sides."
+        }
       ],
       "photos": []
     }
   },
   "places": [
-    {"name": "Verkhniy Log", "lat": 0.0, "lon": 0.0, "text": "The parish where the 1916 baptism was recorded. Coordinates are a placeholder in this demo.", "url": "https://example-archive.org/case/abc"}
+    {
+      "name": "Verkhniy Log",
+      "lat": 0.0,
+      "lon": 0.0,
+      "text": "The parish where the 1916 baptism was recorded. Coordinates are a placeholder in this demo.",
+      "url": "https://example-archive.org/case/abc"
+    }
   ],
   "next_steps": [
-    {"text": "Read back the archive's reply on the grandmother's birth record; it separates 1915 from 1918.", "who": "regional state archive", "cost": "free to modest", "url": ""},
-    {"text": "Wait for the DNA match's tree manager to answer the first letter.", "who": "the DNA match", "cost": "free", "url": ""}
+    {
+      "text": "Read back the archive's reply on the grandmother's birth record; it separates 1915 from 1918.",
+      "who": "regional state archive",
+      "cost": "free to modest",
+      "url": ""
+    },
+    {
+      "text": "Wait for the DNA match's tree manager to answer the first letter.",
+      "who": "the DNA match",
+      "cost": "free",
+      "url": ""
+    }
   ],
   "rejected": [
-    {"text": "A Sokolov in a WWII loss database, born in another region: no second matching point. Not ours.", "url": "https://example-archive.org/search?q=Sokolov"}
+    {
+      "text": "A Sokolov in a WWII loss database, born in another region: no second matching point. Not ours.",
+      "url": "https://example-archive.org/search?q=Sokolov"
+    }
   ]
 }

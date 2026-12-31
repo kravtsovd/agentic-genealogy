@@ -25,18 +25,27 @@ They are short on purpose. The reasoning behind the sharpest ones is in
 
 ## How to weigh evidence
 
-5. **Namesakes.** Common surnames produce look-alikes. Call someone *ours* only when at least
-   **two independent points** match — a patronymic and a year, a place, a named relative.
-   Otherwise it is a `lead` or a logged, rejected namesake (log the rejection with the reason,
-   so nobody checks it again).
-6. **Independence is the origin of the information.** An index, the scan under it, and an extract
-   from the same act are **one** source, not three. Two signs count only when their documents were
-   created for different occasions and neither copies the other.
-7. **Two questions, never one.** *"Is this the same person?"* is answered by an exact date and a
-   concrete place. *"Is he her father?"* needs a source that names both with their roles.
-   Living in the same town proves neither parenthood.
-8. **Witnesses and godparents are fields, not kin.** Write out each one's role, place, and
-   patronymic. They tie a person to an *event*. Kinship only where the document states the degree.
+5. **Look for a second candidate.** Before joining people across records, seek at least two
+   independent points of agreement. A name, date and place can fit two people. List other
+   households, remarriages, migration and reuse of a child's name. Leave the identity open if a
+   rival fits just as well. Record where you looked and what you could not check.
+   Two children born on the same day in the same village can have fathers who are brothers.
+   Compare the occupation, rank and spouse in each row before assigning a later death.
+6. **Trace the information back to its origin.** An index, photograph, extract and repeated readings
+   of one act share one `independence_group`. A separate source must have its own origin.
+   Two relatives may be repeating the same story.
+7. **Separate kinship from identity.** A line saying "her son" can establish a relationship
+   inside that entry. Connecting either person to a later household is a second claim.
+   For a direct link save both people and roles, a short literal quote, the exact location
+   and the part of the record you could read.
+8. **Preserve roles.** Write down each witness and godparent, their residence and patronymic.
+   At a wedding, record which spouse each witness stood for. If the side is unclear, say so.
+   Two witnesses can appear again even when one of the spouses has changed.
+   A witness at a wedding could be a sibling, neighbour or namesake. Quote the relationship
+   if the clerk states one. Name both ends of it. A godmother described as "his sister"
+   could be the godfather's sister. Keep both readings if "his" is ambiguous.
+   A spouse can be a stepparent. Two parents named on a birth record do not establish a registered marriage.
+
 9. **A family story and a document never merge into one fact.** They stand side by side, each with
    its own status. "Grandmother said" is `family`; "the 1907 baptism says" is `record`.
 
@@ -45,16 +54,19 @@ They are short on purpose. The reasoning behind the sharpest ones is in
 10. **Say what you actually looked at.** "Found 4 matches" is not a check. "First page of seven,
     20 records of 134" is. The reviewed part of a tree is not the whole tree; the first page of
     results is not all the results. See [03](03-evidence-and-coverage.md).
+    [Compare the people behind a total](06-archives-and-databases.md#check-a-monthly-total).
+    Births and baptisms can balance while counting different children. Read both sides of the year boundary.
+    Count names and physical lines separately. Two siblings can share one line.
+    Follow a sentence across the fold and back before reading a number as final.
 11. **Coverage before the word "nothing".** Say what the source would have had to contain for its
     silence to mean anything. A land tax list does not name inhabitants; its silence about a person
-    is not evidence of absence. If the source could not have held our person even if he were there,
-    the outcome is `blocked` or `context`, never `nothing`.
+    is not evidence of absence. Use `context` in the findings for background and `blocked`
+    in the log for material you could not inspect. A negative search needs an `expected` field.
 12. **The seen-mark belongs to the frame, not the case.** An opened frame is not a read frame.
     Record the film/case id, the frame numbers as the viewer shows them, which columns you read,
     and the frame to resume from.
-13. **A 403 is not a country block.** An automated fetch is often refused where an ordinary browser
-    opens the same file. Never log an archive as `blocked` from automated attempts alone; if you
-    have no browser, log it as "not checked in a browser" and hand it on.
+13. **Name the limit of access.** A timeout or a 403 describes one attempt. Report the method,
+    time and exact material still unread. Check the archive's stated rules before trying another route.
 
 ## Search mechanics
 
@@ -62,8 +74,8 @@ They are short on purpose. The reasoning behind the sharpest ones is in
     a Latin transliteration often returns zero where the Cyrillic returns several. After a hit, open
     the record and read which exact spelling matched, and log that spelling. See
     [06 — Archives and databases](06-archives-and-databases.md).
-15. **Two failed tries on one source are enough.** Try the browser-like request, then plain http,
-    then the Internet Archive copy. Then log it and move on.
+15. **Look for a different copy.** Check other authorized collections, printed editions and
+    inventories. Note whether each copy derives from the same act. Never bypass an access restriction.
 
 ## Money and people
 
@@ -79,9 +91,23 @@ They are short on purpose. The reasoning behind the sharpest ones is in
 
 ## When data changes
 
-19. **Write the raw observation before the conclusion.** Never overwrite a newer result from a stale
-    copy you loaded long ago. When you revise a conclusion, record it as *supersedes* the old line —
-    do not delete the old line. See [03](03-evidence-and-coverage.md).
+19. **Keep the earlier reading.** Save a dated observation before interpreting it. Append the
+    correction with the old entry's id, date, author and reason in `supersedes`.
+    Update each place that repeats the old conclusion. Preserve the original image.
+    If only the row number changes, keep the first address for anyone following an older citation.
+    Record the corrected address and the reading that supports it. It still counts as one observation.
+    Check the person id too. Two people on one branch can share a name.
+    If you already know the generation, write it down before selecting the card.
+    [Check the log against the registry](../formats/research-log.md#check-which-card-the-log-points-to).
+20. **Read before comparing.** Give a second reader the spread and the row. Hide the proposed
+    answer until the independent reading is saved. Keep disagreements and unreadable letters.
+    [Use this brief](06-archives-and-databases.md#read-a-scan-twice).
+21. **Try to disprove the link.** Name the strongest competing explanation and the record that
+    would distinguish it. Search that record first. An unopened volume leaves the question open.
+22. **Review the effect of a change.** Run the [offline checks](../README.md#try-the-checks).
+    Compare the previous version, inspect any branch gained or lost, and record who accepted
+    the change and why. Keep rejected variants. An agent proposes a change. A reviewer decides
+    it from the cited passages. Only a human authorizes spending, contact or disclosure.
 
 ---
 

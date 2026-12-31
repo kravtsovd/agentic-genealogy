@@ -49,6 +49,30 @@ def added(patch):
     return "\n".join(line[1:] for line in (patch or "").splitlines() if line.startswith("+"))
 
 
+LABEL = re.compile(r"^[#>\s*+_|\x60-]*(?:label|метка)[\s*_\x60]*(?:[:：|]|$)", re.I)
+RATING = re.compile(r"^(?:confirmed|repeated|подтвержден[ао]?|проверено повторно)\b", re.I)
+
+
+def needs_label_review(file):
+    """A diff cannot prove who independently repeated a method."""
+    new = file.get("status") == "added"
+    labels = 0
+    patch = file.get("patch") or ""
+    for line in patch.splitlines():
+        if not line.startswith(("+", "-")):
+            continue
+        body = line[1:].replace("ё", "е").replace("Ё", "Е")
+        if LABEL.match(body):
+            labels += 1
+            words = re.findall(r"\w+", body.lower().replace("_", " "))
+            if not new or words != ["label", "tried", "once"]:
+                return True
+        elif RATING.match(body.lstrip(" #>*+_|-\t\x60")):
+            return True
+    # A short, single-line tip can stand alone. Full notes follow the template.
+    return new and len(added(patch).strip().splitlines()) > 1 and labels != 1
+
+
 def check(files, known):
     reasons, private = [], []
     protected = False
@@ -70,6 +94,8 @@ def check(files, known):
             reasons.append("it renames or removes a file")
         if not f.get("patch"):
             reasons.append("a file is too large or is not text")
+        if name.startswith("field-notes/") and needs_label_review(f):
+            reasons.append("a maintainer must check the evidence for the method label")
         text = added(f.get("patch"))
         private += [label for label, rx in PRIVATE.items() if rx.search(CHECKED_ON.sub("", URL.sub("", text)))]
         reasons += [f"it contains {label}" for label, rx in ACTIVE.items() if rx.search(text)]

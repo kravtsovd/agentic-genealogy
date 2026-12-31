@@ -23,8 +23,8 @@ It is written for the former USSR (Russian Empire, Soviet Union, and the countri
 where records are scattered, half-digitized, in Cyrillic, and often behind a archive desk —
 but the discipline is general.
 
-This repository is the **method, the data formats, and the archive catalog**. It contains
-**no family data** — only a small synthetic example so you can run it.
+This repository includes the method, formats, archive catalog and **offline checks**.
+The example is synthetic. Keep your own files in a private folder outside the checkout.
 
 > **Tried it on your family? Tell us what was different.** Five sentences are enough, no Git needed.
 > [Send a note](CONTRIBUTING.md).
@@ -58,11 +58,9 @@ Both paths use the exact rules in this repo. The product just removes the setup.
 
 ## Why a discipline, not just "ask the AI"
 
-An agent that researches your family will, left alone, make a find sound bigger than it was,
-hand you a big table instead of a result, mistake a spelling coincidence for kinship, and quietly
-fail to tell you how much of a source it actually read. These are not hypotheticals — they are the
-five real failures catalogued in
-[`docs/02-how-an-agent-misleads-you.md`](docs/02-how-an-agent-misleads-you.md).
+A correct transcription can still point to the wrong person. A birth record can name two parents
+without establishing their marriage. Asking a second reader helps catch a misread letter.
+Both readers still saw the same act. See [eight ways a search goes wrong](docs/02-how-an-agent-misleads-you.md).
 
 The whole method is one rule, applied everywhere:
 
@@ -82,7 +80,7 @@ The whole method is one rule, applied everywhere:
 |---|---|
 | [atlas/](atlas/) | The zoom map of every document type, where it is kept and when it existed |
 | [01 Principles](docs/01-principles.md) | The hard rules every agent and researcher follows |
-| [02 How an agent misleads you](docs/02-how-an-agent-misleads-you.md) | The five real failures, and the check against each |
+| [02 How an agent misleads you](docs/02-how-an-agent-misleads-you.md) | Five field reports and three checks you can repeat |
 | [03 Evidence and coverage](docs/03-evidence-and-coverage.md) | Source + coverage + status; independence; namesakes |
 | [04 DNA](docs/04-dna.md) | Why a small named match beats a big anonymous one; no cM threshold |
 | [05 Privacy](docs/05-privacy.md) | Living people, masking, text-only contact, read-only agents |
@@ -91,6 +89,9 @@ The whole method is one rule, applied everywhere:
 | [08 Geography and time](docs/08-geography-and-time.md) | Mapping people onto places and a timeline |
 | [guide/ru/](guide/ru/README.md) | A short guide in Russian: eight pages, one per common question or objection |
 | [tools/check_tree.py](tools/check_tree.py) | Checks a tree (this format or GEDCOM) with arithmetic, and builds a page where you open and tick every link |
+| [tools/validate_method.py](tools/validate_method.py) | Checks source, coverage, status, origin, locator, and quote fields in the portable formats |
+| [tools/check_plausibility.py](tools/check_plausibility.py) | Reports parent-age, birth-spacing, death, and marriage timeline warnings |
+| [tools/check_scans.py](tools/check_scans.py) | Checks the local inventory of scans, their contents and the readings attached to each entry |
 | [formats/](formats/) | `people.json` registry, research log, and findings formats |
 | [example/](example/) | A synthetic family so the formats are runnable |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to send back what you learned — three ways, one of them needs no Git |
@@ -118,25 +119,77 @@ Two short films show this method on one family. Each link opens at the moment wh
 1. Read [`docs/01-principles.md`](docs/01-principles.md) and
    [`docs/02-how-an-agent-misleads-you.md`](docs/02-how-an-agent-misleads-you.md). Twenty minutes.
    Everything else is reference.
-2. Copy [`example/people.json`](example/people.json) to your own case folder **outside this repo**
-   and replace the synthetic family with the two or three people you are sure of.
-3. Give your agent this repo and the task: *"Research person X. Follow every rule in docs/.
-   Log every check in the research-log format. Never state kinship on one source."*
-4. Read back the log. If a conclusion has no coverage, it is not a conclusion yet.
-5. Let code check the arithmetic, then check the rest with your own eyes:
-   `python3 tools/check_tree.py people.json --html review.html`. It finds parents who are too young, births after a death,
-   patronymics that do not match, and links without a source. The page shows each link of the chain with its quote and address.
-   It works with a GEDCOM file too. It finds the impossible; it does not prove kinship.
+2. Try the commands below on the five invented people. Use Python 3.10 or later.
+   The checks use the standard library. They run locally and send no requests.
+3. Keep a private case folder with a registry, findings and a journal. Copy the
+   [example](example/) there, then replace the example records before starting a real case.
+4. Give one reader a full spread and an entry number. Withhold the expected names.
+   Save their literal reading before comparing it with the family story.
+5. Ask a second researcher to find a reason the link might be wrong. Have them list the other
+   candidates, the fields they could read and the next record that would settle the question.
+6. Review the changes before adding a person or merging records. Keep each rejected explanation
+   with its reason. See [the evidence rules](docs/03-evidence-and-coverage.md).
+
+### Try the checks
+
+Run these from the repository root.
+
+```sh
+python3 tools/validate_method.py --registry example/people.json --findings example/findings_demo.json --log example/research_log/log_demo.jsonl
+python3 tools/check_tree.py example/people.json
+python3 tools/check_plausibility.py example/people.json --strict
+python3 -m unittest discover -s tools/tests
+```
+
+**What to expect.** The example has three possible ancestors. Two links have direct citations,
+but only one ancestor has a continuous cited path from the root. The middle link rests on a family
+account. Removing it from the calculation disconnects two ancestors. No person is deleted.
+
+- `validate_method.py` checks the fields, both ends of each cited relation, and the journal.
+  Pass every linked findings file with its own `--findings` and each log with its own `--log`.
+  Give one registry per run. Add `--before old.json` once to compare with the last accepted version.
+  `source_checks.not_crosschecked` counts citations that still require an external or paper check.
+  Supply the original log before its corrections. Check `journal_checks.supplied` and
+  `direct_origins_unlogged`. In the example the home certificate has no journal row.
+  Two readers may correct one row. If their results disagree, resolve the disagreement
+  [in the log](formats/research-log.md#supersedes) before counting the link.
+  If a reader reassigns the entry to a namesake, revisit each link to the former person.
+  Compare each save to the last accepted version. Keep the hypothesis attached while two
+  accounts remain open, even when you downgrade a link to a family account.
+  Changing an origin label cannot settle a disagreement about the same people on the same frame.
+- `check_tree.py` also accepts GEDCOM. Add `--html review.html` for a private page with
+  links to the sources. Each path has its own weakest link. A changed passage, role or person
+  resets the check mark. An older tree with only a source address still needs a reading.
+  The page flags [different roles for one pair](formats/registry.md#a-relation).
+  Run the validator with `--log` and, when revising a tree, `--before`.
+  The standalone page reads neither the journal nor the previous tree.
+  A step or adoptive link does not extend the birth line.
+  GEDCOM links marked `disproven` are excluded. A `challenged` link stays visible as disputed.
+  Keep generated pages private. A quote about a deceased person may name a living relative.
+- `check_plausibility.py` reports warnings, checks performed and comparisons skipped.
+  `--strict` returns a nonzero exit code for warnings. Missing dates remain visible in `skipped`.
+  Review `assumptions` for date comparisons that passed only if the calendars were the same.
+  Put each wedding in the marriage's `start` field. Leave an unknown `end` blank.
+  It can also catch a grandchild born before a grandparent across a gap in the dates.
+- For local photographs, [make a scan inventory](docs/06-archives-and-databases.md#read-a-scan-twice)
+  and run `python3 tools/check_scans.py path/to/manifest.json`. On each revision add
+  `--before path/to/previous-manifest.json` to detect replaced images and lost readings.
+  Review scan disagreements against the registry yourself. The two checks run separately.
+  [Compare two readings by image](docs/06-archives-and-databases.md#compare-two-readings-by-image).
+  One entry on the wrong image can leave the total unchanged.
+  For a numbered register, [check each column in order](docs/06-archives-and-databases.md#check-a-numbered-column).
+  A repeated number and a skipped number can leave the total unchanged.
+  The example contains no archive images.
 
 > **Did a step fail, or did you find a better one?** Ask your agent:
 > *"Read `agents/contribute-back.md` and draft a note."* You see the text before anything is sent.
 
 ## A word on honesty
 
-This method exists because an AI agent is a fast, tireless researcher that is also a confident liar
-when you let it be. The rules here are the scar tissue: each one comes from a real way an agent, or a
-human in a hurry, got a family tree wrong. Keep them and the agent becomes trustworthy. Drop them and
-you will build a beautiful tree of people who were never related.
+The scripts compare claims you give them. They cannot read handwriting, verify that a source
+is authentic, or establish that a child and an adult with the same name are one person.
+A successful check means the supplied evidence is consistent with the rules that ran. Open the
+original and check which roles it actually names.
 
 ## License
 

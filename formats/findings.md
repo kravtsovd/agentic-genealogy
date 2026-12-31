@@ -17,8 +17,21 @@ File: `research_log/findings_<researcher-id>.json` — valid JSON. A runnable ex
   "people": {
     "demo-grandmother": {
       "facts": [
-        {"text": "one or two short sentences", "certainty": "record",
-         "source": "source name", "url": "https://..."}
+        {
+          "text": "Daughter of Maria Ivanovna per the 1916 baptism.",
+          "certainty": "record",
+          "source": "digitized parish books, 1916",
+          "url": "https://example-archive.org/case/abc/frame/41",
+          "coverage": "frame 41 of 212, child and parents",
+          "independence_group": "sokolov-1916-baptism",
+          "locator": "frame 41, baptism entry, child and parents",
+          "quote": "Vera, daughter of Maria Ivanovna Sokolova",
+          "claim": [
+            "parent",
+            "demo-great-grandmother",
+            "demo-grandmother"
+          ]
+        }
       ],
       "photos": [
         {"file": "candidates/<id>/name.jpg", "caption": "who or what it shows",
@@ -43,10 +56,26 @@ File: `research_log/findings_<researcher-id>.json` — valid JSON. A runnable ex
 
 ## Rules
 
+- Each fact needs its own `text`, `certainty`, `source`, `coverage` and `independence_group`.
+  An extract and a scan of one act keep the same group. For a `conflict`, name the competing account
+  in `conflicts_with`. A conflict about a date can leave the parents unchanged.
+- Include the [relation's claim](registry.md#a-relation) for a kinship fact.
+  A referenced `record` repeats the same literal `quote` and `locator` as the citation.
+  Put a conflict about that link under the same claim. Keep the reader's interpretation in `text`.
+  The role and both endpoints must match a registered link. Describe a competing parent
+  in `conflicts_with` and keep that alternative in a hypothesis.
+  Even a family account needs `review: "conflict"` and a hypothesis when a source disputes it.
+  Do not register a second birth mother to record the disagreement.
+- A single passage can appear on both people's cards. Use the same certainty for the same
+  claim, origin and locator on each copy. If one copy says `lead` and another says `record`,
+  check the image and resolve the disagreement. Keep the earlier reading in the journal.
+
 - Keys under `people` are registry `id`s (see [registry.md](registry.md)); use `line1`...`lineN`
   for facts about a whole line.
 - `certainty` is one of the five status words from
   [docs/03](../docs/03-evidence-and-coverage.md): `record`, `lead`, `context`, `family`, `conflict`.
+- `coverage` is required for every fact. Say which frame, page, result set, tree depth, or family
+  account was read. A `lead` also states one concrete `would_settle` check.
 - A **family story and a document never merge** into one fact. They are two facts, side by side,
   each with its own `certainty`.
 - Give coordinates only when you read them from a source. "Somewhere in the region" is a region,
